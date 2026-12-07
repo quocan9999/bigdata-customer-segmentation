@@ -1,0 +1,68 @@
+# Phiếu bàn giao công việc cho thành viên phụ trách Word + PPT
+
+**Bối cảnh:** Đồ án môn Nhập môn Big Data, nhóm 2 người, đề tài 6 "Phân khúc khách hàng từ dữ liệu giao dịch lớn".
+
+## Công việc có thể làm NGAY, không cần chờ code
+
+### A. Báo cáo Word — viết nội dung đã có căn cứ
+
+1. Trang bìa theo mẫu của trường/giảng viên.
+2. Bảng kế hoạch làm việc tuần (ghi là *kế hoạch*; chưa ghi các việc dự kiến như đã hoàn tất).
+3. Bảng phân công nhóm: người 1 chịu trách nhiệm kiến trúc, Docker, HDFS, Spark, ETL, RFM, MLlib, dashboard; người 2 chịu trách nhiệm thu thập tài liệu, tổng hợp lý thuyết, soạn Word/PPT và kiểm tra tính nhất quán. Cả hai cùng thuyết trình/kiểm tra nội dung.
+4. Mục lục tự động dùng heading styles.
+5. Giới thiệu đề tài: động cơ kinh doanh, vấn đề tiếp thị đại trà, mục tiêu, đối tượng phân tích, phạm vi, đầu vào/đầu ra, ý nghĩa ứng dụng.
+6. Cơ sở lý thuyết:
+   - Big Data và đặc tính Volume/Velocity/Variety/Veracity/Value (theo giáo trình môn học).
+   - HDFS: NameNode, DataNode, block, replication, DFS (sơ đồ trích dẫn nguồn).
+   - Apache Spark: Spark Driver/Executors, DataFrame, transformation/action, shuffle.
+   - Mô hình RFM và công thức R/F/M; khái niệm CustomerID khác InvoiceNo.
+   - Unsupervised Learning, K-means, centroid, cách chọn K, chuẩn hóa đặc trưng.
+   - Silhouette Score và ý nghĩa; hạn chế đối với dữ liệu lệch/outlier.
+   - Tổng quan công nghệ Docker Compose, Streamlit, Plotly dùng trong dự án.
+7. Phần phương pháp **dự kiến**: sơ đồ pipeline và giải thích công đoạn. Chưa ghi kết quả chạy, số lượng cụm hoặc giá trị Silhouette.
+8. Tài liệu tham khảo, trích dẫn đầy đủ có nguồn.
+
+### B. PowerPoint — chuẩn bị slide sớm
+
+- Slide 1: Tên đề tài và nhóm.
+- Slide 2: Đặt vấn đề thực tiễn.
+- Slide 3: Mục tiêu và phạm vi.
+- Slide 4: Bộ dữ liệu UCI Online Retail (nguồn, thời gian, schema).
+- Slide 5: Kiến trúc HDFS – Spark – MLlib – Dashboard (vẽ như thiết kế, ghi rõ thiết kế nếu chưa chạy).
+- Slide 6: HDFS / Spark phân tán.
+- Slide 7: RFM và ví dụ tính minh họa (đánh dấu ví dụ).
+- Slide 8: K-means, chuẩn hóa và cách chọn K.
+- Slide 9: Quy trình thực nghiệm.
+- Slide 10: Thống kê dữ liệu làm sạch [CHỜ LOG].
+- Slide 11: Đánh giá K-means [CHỜ SỐ LIỆU].
+- Slide 12: Đặc trưng cụm và chiến lược tiếp thị [CHỜ KẾT QUẢ].
+- Slide 13: Dashboard và ảnh demo [CHỜ CHỤP MÀN HÌNH].
+- Slide 14: Kết luận/hạn chế/hướng phát triển [CHỜ THỰC NGHIỆM].
+
+## Những điều TUYỆT ĐỐI không được điền trước khi có pipeline thực
+
+- Không tự ghi đã xử lý bao nhiêu bản ghi, bao nhiêu khách hàng sau cleaning.
+- Không tự ghi K tối ưu, silhouette, runtime, speedup, doanh thu từng cụm.
+- Không tự áp tên VIP/trung thành/có nguy cơ vào các nhãn cụm khi chưa xem RFM thực tế.
+- Không nói 1 NameNode + 1 DataNode có HDFS replication 3 hay chịu lỗi khi mất DataNode.
+- Không quảng bá phân cụm lịch sử 2011 như kết quả marketing hiện tại 2026.
+
+## Mẫu đoạn văn đặt vấn đề (có thể biên tập lại)
+
+Trong hoạt động bán lẻ và thương mại điện tử, dữ liệu giao dịch ghi nhận lịch sử mua hàng của khách hàng theo thời gian. Khi lượng giao dịch tăng lên, doanh nghiệp cần phân tích hành vi mua sắm để phân biệt nhóm khách hàng có giá trị cao, nhóm mua thường xuyên, nhóm ít tương tác và những khách hàng có nguy cơ không quay lại. Việc áp dụng cùng một chính sách tiếp thị cho tất cả khách hàng có thể làm tăng chi phí và giảm hiệu quả chăm sóc.
+
+Đồ án nghiên cứu quy trình phân khúc khách hàng từ dữ liệu giao dịch bằng các công nghệ lưu trữ và xử lý dữ liệu lớn. Dữ liệu đầu vào là bộ Online Retail của UCI Machine Learning Repository, gồm các dòng mặt hàng theo hóa đơn, được công bố dưới dạng dữ liệu giao dịch của một doanh nghiệp bán lẻ tại Anh trong giai đoạn 2010–2011. Nhóm dự kiến sử dụng Hadoop HDFS để lưu trữ, Apache Spark để làm sạch và tổng hợp hành vi mua hàng, xây dựng các đặc trưng Recency, Frequency và Monetary (RFM), sau đó sử dụng thuật toán K-means trong Spark MLlib để phân cụm khách hàng. Kết quả được phân tích và trực quan hóa nhằm đưa ra các gợi ý chăm sóc khách hàng phù hợp với đặc trưng từng nhóm.
+
+Đồ án giới hạn ở phân tích dữ liệu lịch sử và minh họa khả năng ứng dụng phương pháp phân khúc; không triển khai gửi chiến dịch marketing thực tế hoặc dự báo hành vi tương lai. Chất lượng phân cụm và đặc điểm từng nhóm sẽ được xác định sau quá trình thực nghiệm.
+
+## Tài liệu nên tham khảo và ghi nguồn
+
+- Đề cương và rubric: `Ke hoach Do an mon hoc Nhap mon Big data_SV.docx` do giảng viên cung cấp.
+- Giáo trình nội bộ: `Chuong_3_Ky_thuat_luu_tru_Du_lieu_lon.pdf`, `Chuong_4_Xu_ly_du_lieu_lon_tren_Apache_Spark.pdf`.
+- Spark: Bill Chambers và Matei Zaharia, *Spark: The Definitive Guide* (O'Reilly, 2018) để tham khảo API và kiến trúc (lưu ý sách dùng các phiên bản Spark cũ).
+- Dữ liệu: Chen, D. (2015), Online Retail, UCI Machine Learning Repository, DOI https://doi.org/10.24432/C5BW33.
+- Data mining: Leskovec, Rajaraman, Ullman, *Mining of Massive Datasets* (2019), phần clustering.
+
+## Điểm giao tiếp giữa hai thành viên
+
+Khi hoàn tất mỗi công đoạn, thành viên kỹ thuật chuyển: file log hoặc thống kê có nguồn, mô tả cách chạy, biểu đồ có nguồn số liệu và ảnh demo. Thành viên Word/PPT cập nhật đúng số liệu đó, hỏi lại những con số chưa rõ, không điền bằng giả định.

@@ -1,0 +1,89 @@
+name: customer-segmentation-bigdata
+
+services:
+  # One-shot ownership fix for persistent HDFS named volumes.
+  hdfs-init:
+    image: busybox:1.36
+    command: ["sh", "-c", "chown -R 1000:100 /namenode /datanode"]
+    volumes:
+      - namenode-data:/namenode
+      - datanode-data:/datanode
+    networks: [bigdata]
+
+  namenode:
+    image: apache/hadoop:3.4.2
+    hostname: namenode
+    command: ["hdfs", "namenode"]
+    env_file: ./infra/hadoop/hadoop.env
+    environment:
+      ENSURE_NAMENODE_DIR: /tmp/hadoop-root/dfs/name/current
+    depends_on:
+      hdfs-init:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:9870:9870"
+    volumes:
+      - namenode-data:/tmp/hadoop-root/dfs/name
+    networks: [bigdata]
+    mem_limit: 2300m
+
+  datanode:
+    image: apache/hadoop:3.4.2
+    hostname: datanode
+    command: ["hdfs", "datanode"]
+    env_file: ./infra/hadoop/hadoop.env
+    depends_on:
+      namenode:
+        condition: service_started
+      hdfs-init:
+        condition: service_completed_successfully
+    volumes:
+      - datanode-data:/tmp/hadoop-root/dfs/data
+    networks: [bigdata]
+    mem_limit: 1600m
+
+  spark-master:
+    image: apache/spark:3.5.7-python3
+    hostname: spark-master
+    entrypoint: ["/opt/spark/bin/spark-class"]
+    command: ["org.apache.spark.deploy.master.Master"]
+    environment:
+      SPARK_MASTER_HOST: spark-master
+      HADOOP_CONF_DIR: /opt/hadoop-conf
+      PYSPARK_PYTHON: python3
+      PYSPARK_DRIVER_PYTHON: python3
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./infra/hadoop/core-site.xml:/opt/hadoop-conf/core-site.xml:ro
+      - ./infra/hadoop/hdfs-site.xml:/opt/hadoop-conf/hdfs-site.xml:ro
+      - ./jobs:/opt/project/jobs:ro
+    networks: [bigdata]
+    mem_limit: 2000m
+
+  spark-worker:
+    image: apache/spark:3.5.7-python3
+    hostname: spark-worker
+    entrypoint: ["/opt/spark/bin/spark-class"]
+    command: ["org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077"]
+    environment:
+      SPARK_WORKER_MEMORY: 3g
+      SPARK_WORKER_CORES: "2"
+      HADOOP_CONF_DIR: /opt/hadoop-conf
+      PYSPARK_PYTHON: python3
+    ports:
+      - "127.0.0.1:8081:8081"
+    volumes:
+      - ./infra/hadoop/core-site.xml:/opt/hadoop-conf/core-site.xml:ro
+      - ./infra/hadoop/hdfs-site.xml:/opt/hadoop-conf/hdfs-site.xml:ro
+    depends_on: [spark-master, namenode, datanode]
+    networks: [bigdata]
+    mem_limit: 4100m
+
+networks:
+  bigdata:
+    driver: bridge
+
+volumes:
+  namenode-data:
+  datanode-data:

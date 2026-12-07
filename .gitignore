@@ -1,0 +1,16 @@
+# Keep public source reproducible, without local datasets and generated artifacts.
+data/raw/*
+!data/raw/.gitkeep
+outputs/*
+!outputs/.gitkeep
+*.xlsx
+*.parquet
+*.csv
+*.log
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.idea/
+.vscode/
+.DS_Store
