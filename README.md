@@ -19,13 +19,13 @@ Bộ đặc tả được lập dựa trên [kế hoạch đồ án chính thứ
 | [HANDOFF_WORD_PPT](docs/HANDOFF_WORD_PPT.md) | Bàn giao báo cáo và PPT |
 | [AGENTS.md](AGENTS.md) | Quy tắc làm việc cho coding agent |
 
-**Trạng thái ngày 08/12/2026:** P1 đã đạt AC-02 và được người dùng xác nhận nghiệm thu; đã bổ sung đủ [4 ảnh UI thực tế chụp thủ công](report/screenshots/P1/). Xem [biên bản P1](docs/P1_ENVIRONMENT_REPORT.md), run_id `p1-20261208T022333`. Chưa có ETL, RFM, mô hình, dashboard hay kết quả phân khúc. P0 còn các xác nhận của nhóm; P2 chờ prompt tiếp theo của người dùng.
+**Trạng thái ngày 08/12/2026:** P1 đã được nghiệm thu AC-02 và commit riêng `942ffb4`; đủ [4 ảnh UI thực tế](report/screenshots/P1/). P2 đã đạt **AC-03 về kỹ thuật** trên dataset UCI dự kiến, run `p2-20261208T025322`; xem [biên bản P2](docs/P2_DATA_ACQUISITION_REPORT.md). **Giảng viên chưa duyệt dataset, AC-01 chưa đạt.** Chưa làm ETL, RFM, mô hình hoặc dashboard. Người dùng đã nghiệm thu P2 đạt AC-03 kỹ thuật và cho phép triển khai P3; AC-01 vẫn mở.
 
 ## 0. Phạm vi kiến trúc
 
 - Apache Hadoop 3.4.2: 1 NameNode + 1 DataNode, HDFS replication = 1. Một tác vụ `hdfs-init` chạy một lần để đặt quyền dữ liệu persistent.
 - Apache Spark 3.5.7 Python3: 1 Master + 1 Worker (2 cores, 3 GB).
-- Tập dữ liệu thực nghiệm dự kiến: UCI Online Retail (541.909 dòng, file Excel).
+- Dataset ứng viên: UCI Online Retail; P2 đã đo 541.909 dòng Excel/CSV/HDFS, chưa có xác nhận giảng viên duyệt.
 - Khi triển khai xử lý: `.xlsx` -> `.csv` (đổi định dạng duy nhất bằng Python), CSV upload HDFS -> Spark làm sạch -> Parquet HDFS -> Spark RFM -> Spark MLlib K-means -> dashboard.
 - Không có YARN, Kafka, phân quyền hoặc HA trong môi trường này. Không triển khai production.
 - Mạng vẫn là bridge `bigdata`; subnet mặc định `10.203.6.0/24` được thêm sau lỗi cạn pool Docker. Có thể đặt biến `BIGDATA_SUBNET` thành một CIDR không trùng LAN/VPN/mạng Docker khác trước khi tạo mạng. Không xóa mạng của project khác để giải quyết lỗi này.
@@ -100,7 +100,7 @@ Nếu gặp lỗi:
 docker compose logs --tail=100 namenode datanode spark-master spark-worker
 ```
 
-## 4. Dữ liệu nghiên cứu (bước tiếp theo)
+## 4. Dữ liệu nghiên cứu (P2 đã khảo sát kỹ thuật)
 
 - Nguồn: https://archive.ics.uci.edu/dataset/352/online+retail
 - Trích dẫn: Chen, D. (2015). Online Retail. UCI Machine Learning Repository. https://doi.org/10.24432/C5BW33
@@ -120,5 +120,50 @@ docker compose down
 
 - Đã kiểm chứng thực tế ngày 08/12/2026: Compose, HDFS 3.4.2, Spark 3.5.7 standalone, UI HTTP 200, đọc–ghi HDFS và hai trường hợp lỗi có chủ đích. Xem [biên bản P1](docs/P1_ENVIRONMENT_REPORT.md).
 - Log đầy đủ, JSON trạng thái UI và HTML thực nằm trong `outputs/p1-20261208T022333/` (Git ignore theo chủ đích); bộ minh chứng nén tại `outputs/p1-20261208T022333-evidence.zip`.
-- Đã bổ sung đủ 4 ảnh UI thực tế do người dùng chụp thủ công tại `report/screenshots/P1/`, kèm manifest nguồn/hash. Bộ ZIP gốc giữ nguyên; ảnh và tài liệu cập nhật được đóng gói riêng tại `outputs/p1-ui-supplement-20261208.zip`. Người dùng đã nghiệm thu P1 đạt AC-02; chuẩn bị commit P1, chưa bắt đầu P2.
-- Một Worker/DataNode và probe 1 dòng chưa chứng minh hiệu năng, HA, ETL hoặc chất lượng mô hình. Chưa thực hiện P2 trở đi.
+- Đã bổ sung đủ 4 ảnh UI thực tế do người dùng chụp thủ công tại `report/screenshots/P1/`, kèm manifest nguồn/hash. Bộ ZIP gốc giữ nguyên; ảnh và tài liệu cập nhật được đóng gói riêng tại `outputs/p1-ui-supplement-20261208.zip`. P1 đã nghiệm thu và commit `942ffb4`; P2 được xác minh riêng ở mục 7.
+- Một Worker/DataNode và probe 1 dòng chưa chứng minh hiệu năng, HA, ETL hoặc chất lượng mô hình. P2 được xác minh riêng bên dưới; P3 trở đi chưa thực hiện.
+
+## 7. P2 — tải, chuyển định dạng, upload và khảo sát
+
+Chỉ dùng dataset dự kiến cho khảo sát kỹ thuật khi chưa được giảng viên duyệt. Không coi AC-03 là xác nhận AC-01. Biên bản P2 và JSON kết quả ghi rõ phạm vi raw, điều kiện chồng lấn, duplicate và giới hạn.
+
+Chạy tại worktree P1. Host cần Python và `openpyxl==3.1.5` (cài bằng `python -m pip install -r requirements-preparation.txt` nếu thiếu). Trong lần đã kiểm thử, thư viện có sẵn nên không cài thêm. Không cần pandas hoặc cài Python package vào Spark image.
+
+```powershell
+python -X utf8 -m unittest discover -s tests -v
+python -X utf8 scripts/download_dataset.py
+python -X utf8 scripts/prepare_dataset.py
+```
+
+Hai script từ chối overwrite file cũ. Nếu raw/CSV đã có, đối chiếu SHA-256 với `data/raw/download_metadata.json` và `conversion_metadata.json`, rồi dùng lại CSV đã xác minh cho một HDFS run mới. Muốn tải lại để kiểm tra, dùng thư mục mới với `download_dataset.py --output-dir data/raw/<new-directory>` và truyền `--input`, `--output`, `--metadata` tương ứng cho converter. Không xóa file để ép chạy lại.
+
+```powershell
+$runId = 'p2-' + (Get-Date -Format 'yyyyMMddTHHmmss') + '-' + ([guid]::NewGuid().ToString('N').Substring(0, 8))
+$evidenceDir = Join-Path (Get-Location) "outputs\$runId"
+& .\scripts\upload_hdfs.ps1 -CsvPath data/raw/online_retail.csv -RunId $runId -EvidenceDir $evidenceDir
+$verified = (& .\scripts\verify_p2_inputs.ps1 -ConversionMetadata data/raw/conversion_metadata.json -UploadManifest "$evidenceDir\upload\upload_manifest.json" | ConvertFrom-Json)
+if ($null -eq $verified -or $verified.status -ne 'verified') { throw 'Conversion/upload provenance not verified' }
+
+docker compose exec -T namenode hdfs dfs -mkdir -p /bigdata/results/metrics
+if ($LASTEXITCODE -ne 0) { throw 'Cannot create metrics parent' }
+docker compose exec -T namenode hdfs dfs -mkdir "/bigdata/results/metrics/$runId"
+if ($LASTEXITCODE -ne 0) { throw 'Metrics run directory must be new' }
+docker compose exec -T namenode hdfs dfs -chown spark "/bigdata/results/metrics/$runId"
+if ($LASTEXITCODE -ne 0) { throw 'Cannot set owner of new metrics directory' }
+docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 --deploy-mode client --conf spark.driver.host=spark-master --conf spark.driver.bindAddress=0.0.0.0 --conf spark.driver.memory=768m --conf spark.executor.memory=2g --conf spark.executor.cores=2 --conf spark.cores.max=2 /opt/project/jobs/01_explore_data.py --input-uri $verified.hdfs_uri --run-id $runId --expected-rows $verified.expected_rows --source-sha256 $verified.source_sha256 > "$evidenceDir\spark-explore.txt" 2>&1
+$exploreExit = $LASTEXITCODE
+Get-Content "$evidenceDir\spark-explore.txt" -Tail 10
+if ($exploreExit -ne 0) { throw "Exploration failed: exit $exploreExit" }
+docker compose exec -T namenode hdfs dfs -get "/bigdata/results/metrics/$runId/exploration" "/tmp/${runId}-metrics"
+if ($LASTEXITCODE -ne 0) { throw 'Cannot read HDFS metrics output' }
+docker compose cp "namenode:/tmp/${runId}-metrics" "$evidenceDir\hdfs-exploration"
+if ($LASTEXITCODE -ne 0) { throw 'Cannot export metrics to host' }
+```
+
+Raw được upload vào `/bigdata/raw/online_retail/<run_id>/online_retail.csv`, không ghi đè namespace đã tồn tại. Upload script kiểm byte size và SHA-256 sau khi đọc toàn file lại từ HDFS bằng user `spark`; giữ stdout, command argv và exit code trong thư mục `upload/`.
+
+Job chỉ chẩn đoán dữ liệu raw, không loại dòng. Missing = null/blank sau trim ở view thống kê. Distinct ID bỏ missing và có tính hóa đơn hủy. Duplicate có cả số nhóm, dòng trong nhóm và dòng dư trên đủ 8 cột. Chỉ aggregate nhỏ và sample tối đa 5 dòng được đưa về driver. Output thống kê ghi HDFS trước, không phải bundle RFM/ML/dashboard.
+
+Fixture tích hợp tách riêng: `python tests/exploration_fixture.py --generate outputs/<new-fixture-dir>` tạo CSV 8 dòng và expected độc lập. Upload fixture vào `/bigdata/smoke/<fixture-run>/`, chạy cùng job qua standalone với `--dataset-kind synthetic_fixture`, `--expected-rows 8` và checksum thực của fixture; không dùng namespace raw nghiên cứu. Kiểm tra JSON xuất bằng `python tests/exploration_fixture.py --verify <actual-json>`.
+
+Minh chứng thực tế: `outputs/p2-20261208T025322/` và `outputs/p2-20261208T025322-evidence.zip`, gồm command/log, metadata, hash, schema, sample và thống kê thật. Dataset raw không nằm trong ZIP minh chứng hoặc Git. Đã bổ sung đủ [5 ảnh P2 chụp thủ công](report/screenshots/P2/) nguyên bản, kèm [manifest nguồn/hash](report/screenshots/P2/manifest.json); xem chú thích Word/PPT tại [biên bản P2, mục 6.1](docs/P2_DATA_ACQUISITION_REPORT.md#61-bổ-sung-5-ảnh-thực-tế-do-người-dùng-chụp-thủ-công). Hai ảnh Terminal hiển thị lại JSON đã lưu, không chạy lại P2. Log và ZIP gốc giữ nguyên, ảnh bổ sung nằm ngoài ZIP gốc. **Chưa thực hiện P3.**

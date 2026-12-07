@@ -26,9 +26,9 @@ Nguồn: [Kế hoạch đồ án môn Nhập môn Big Data](Ke%20hoach%20Do%20an
 
 | Mã | Nội dung | Trạng thái ban đầu | Vị trí dự kiến |
 | --- | --- | --- | --- |
-| E01 | Nguồn dữ liệu, schema, checksum, duyệt dataset | Chờ xác nhận | run manifest, báo cáo |
+| E01 | Nguồn dữ liệu, schema, checksum, duyệt dataset | Người dùng đã nghiệm thu P2 đạt AC-03 kỹ thuật ngày 08/12/2026; đã có nguồn/checksum/schema/count; bổ sung đủ 5 ảnh thủ công nguyên bản, giảng viên duyệt còn chờ, AC-01 chưa đạt | [Biên bản P2](P2_DATA_ACQUISITION_REPORT.md), `outputs/p2-20261208T025322/` metadata và exploration; [ảnh P2 và manifest](../report/screenshots/P2/), chú thích Word/PPT trong biên bản; ZIP/log gốc giữ nguyên |
 | E02 | NameNode/DataNode, Master/Worker, Spark đọc/ghi HDFS | Người dùng đã nghiệm thu AC-02 ngày 08/12/2026, `p1-20261208T022333`; đủ 4 ảnh UI thực tế chụp thủ công | [Biên bản P1](P1_ENVIRONMENT_REPORT.md), [ảnh và manifest](../report/screenshots/P1/); log/JSON/HTML và ZIP gốc giữ nguyên, có ZIP bổ sung UI riêng |
-| E03 | Chất lượng dữ liệu, ETL, kiểm thử RFM | Chưa thực hiện | outputs/<run_id>/ |
+| E03 | Chất lượng dữ liệu, ETL, kiểm thử RFM | Đã khảo sát chất lượng raw P2, có ảnh Terminal hiển thị lại JSON đã lưu; ETL và RFM chưa thực hiện | [Biên bản P2](P2_DATA_ACQUISITION_REPORT.md), exploration JSON/log/fixture riêng; [Data Exploration](../report/screenshots/P2/P2_04_Data_Exploration.png), [Data Diagnostics](../report/screenshots/P2/P2_05_Data_Diagnostics.png); không chạy lại P2 |
 | E04 | Baseline, K sweep, cải tiến, kết quả model | Chưa thực hiện | metrics, logs, HDFS models |
 | E05 | Hồ sơ cụm và chiến lược | Chưa thực hiện | segment_profile, dashboard |
 | E06 | Dashboard, bộ lọc, tra cứu, export | Chưa thực hiện | dashboard, screenshots |

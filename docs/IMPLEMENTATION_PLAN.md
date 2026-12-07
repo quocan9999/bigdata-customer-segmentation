@@ -1,21 +1,21 @@
 # Kế hoạch triển khai theo giai đoạn
 
-Mục tiêu: hoàn thành Core end-to-end trước, sau đó nâng chất lượng mô hình/dashboard và bổ sung thực nghiệm. P1 được cập nhật bằng lần chạy thật ngày 08/12/2026; các phase khác vẫn giữ trạng thái chưa nghiệm thu.
+Mục tiêu: hoàn thành Core end-to-end trước, sau đó nâng chất lượng mô hình/dashboard và bổ sung thực nghiệm. P1 đã nghiệm thu/commit, P2 được xác minh kỹ thuật bằng dữ liệu thật ngày 08/12/2026; các phase sau chưa thực hiện.
 
 ## 1. Trạng thái khởi đầu
 
 - Có: README, Docker Compose, cấu hình Hadoop, job 00_verify_hdfs.py, DATA_CONTRACT, tài liệu yêu cầu, dàn ý báo cáo.
 - Đã xác nhận P1: Docker/WSL2, HDFS/Spark, tài nguyên máy, Spark đọc–ghi–đọc lại HDFS; xem [biên bản P1](P1_ENVIRONMENT_REPORT.md).
-- Chưa xác nhận: dataset đã được duyệt/tải, vai trò thành viên và lịch nộp thực tế.
-- Chưa có: ETL/RFM, ML pipeline, dashboard, test, kết quả thật, script chạy toàn bộ.
+- Đã tải/khảo sát kỹ thuật dataset UCI dự kiến ở P2; chưa có xác nhận giảng viên duyệt. Vai trò và lịch nộp còn chờ nhóm xác nhận.
+- Có kiểm thử và kết quả khảo sát P2; chưa có ETL/RFM, ML pipeline, dashboard hoặc script toàn pipeline.
 
 ## 2. Thứ tự thực hiện (mỗi phase có cổng nghiệm thu)
 
 | Phase | Công việc và tệp mục tiêu | Đầu ra / Gate | Trạng thái |
 | --- | --- | --- | --- |
 | P0 | Rà soát tài liệu đặc tả, xác nhận dataset, vai trò và lịch | PROJECT_SPEC + rubric + quyết định nhóm | Có bản đặc tả, chờ rà soát |
-| P1 | Chạy compose, kiểm tra UI/worker/live nodes; mở rộng jobs/00_verify_hdfs.py hoặc bổ sung test ghi-đọc | AC-02, log/ảnh thật; lỗi môi trường được giải quyết | Người dùng đã nghiệm thu AC-02 ngày 08/12/2026, run `p1-20261208T022333`; đủ log và 4 ảnh UI chụp thủ công; [biên bản](P1_ENVIRONMENT_REPORT.md). Chuẩn bị commit P1; P2 chờ prompt tiếp theo |
-| P2 | scripts/download_dataset.py, prepare_dataset.py, upload_hdfs.ps1; jobs/01_explore_data.py | AC-03, raw HDFS và data diagnostics | Chưa làm |
+| P1 | Chạy compose, kiểm tra UI/worker/live nodes; mở rộng jobs/00_verify_hdfs.py hoặc bổ sung test ghi-đọc | AC-02, log/ảnh thật; lỗi môi trường được giải quyết | Người dùng đã nghiệm thu AC-02 ngày 08/12/2026, run `p1-20261208T022333`; đủ log và 4 ảnh UI chụp thủ công; [biên bản](P1_ENVIRONMENT_REPORT.md). Đã commit riêng `942ffb4`; tiếp tục P2 theo yêu cầu người dùng |
+| P2 | scripts/download_dataset.py, prepare_dataset.py, upload_hdfs.ps1; jobs/01_explore_data.py | AC-03, raw HDFS và data diagnostics | Đạt AC-03 kỹ thuật ngày 08/12/2026, `p2-20261208T025322`; [biên bản P2](P2_DATA_ACQUISITION_REPORT.md). Đủ [5 ảnh chụp thủ công nguyên bản và manifest](../report/screenshots/P2/), bổ sung ngoài ZIP/log gốc; không chạy lại P2. Người dùng đã nghiệm thu AC-03 kỹ thuật và cho phép P3; dataset chưa được giảng viên duyệt |
 | P3 | jobs/02_clean_transactions.py, tests/test_cleaning.py | AC-04, clean Parquet, reject audit | Chưa làm |
 | P4 | jobs/03_build_rfm.py, tests/test_rfm.py | AC-05, bảng RFM, phân phối và unit/integration tests | Chưa làm |
 | P5 | jobs/04_train_kmeans.py, 05_compare_models.py | AC-06/07, baseline, K sweep, mô hình chọn; đối chứng nâng cao sau Core | Chưa làm |
@@ -63,4 +63,4 @@ Sau mỗi phase: lưu code, test/log, output run_id, ảnh nếu hữu ích, c�
 
 Giữ HDFS + Spark thật, ETL/RFM đúng, baseline và K-means có đánh giá, phân tích cụm, dashboard và báo cáo. Giảm benchmark 10x, đa Worker hoặc nhiều seed trước; không bỏ dashboard (2,5 điểm) để làm quá nhiều thuật toán. Bisecting K-means là nâng cao, không phải điều kiện cứng. Không tuyên bố đã hoàn thành khi chưa test.
 
-Người dùng đã xác nhận nghiệm thu **P1 đạt AC-02** và yêu cầu chuẩn bị commit P1. Bước kỹ thuật tiếp theo là **P2**, nhưng chỉ triển khai theo prompt tiếp theo của người dùng và sau khi làm rõ việc duyệt dataset. Chưa thực hiện P2 hay viết toàn bộ pipeline.
+P1 đã commit `942ffb4`; P2 đã chạy và đạt AC-03 về nguồn/đối soát kỹ thuật trên dataset dự kiến, chưa phải giảng viên duyệt dataset. Người dùng đã nghiệm thu P2 và cho phép triển khai P3; chưa triển khai P4. AC-01 và các tiêu chí ETL/RFM/ML vẫn chưa hoàn thành.

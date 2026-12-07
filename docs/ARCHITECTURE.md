@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống đề xuất
 
-Trạng thái: luồng ETL/RFM/ML/dashboard vẫn là thiết kế. Riêng hạ tầng Compose và smoke test đã được xác minh ngày 08/12/2026, run `p1-20261208T022333`, đã có đủ 4 ảnh UI thực tế do người dùng chụp thủ công và được người dùng nghiệm thu AC-02; xem [biên bản P1](P1_ENVIRONMENT_REPORT.md). Chưa có kết quả phân khúc; P2 chờ prompt tiếp theo.
+Trạng thái: luồng ETL/RFM/ML/dashboard vẫn là thiết kế. Riêng hạ tầng Compose và smoke test đã được xác minh ngày 08/12/2026, run `p1-20261208T022333`, đã có đủ 4 ảnh UI thực tế do người dùng chụp thủ công và được người dùng nghiệm thu AC-02; xem [biên bản P1](P1_ENVIRONMENT_REPORT.md). P2 đã xác minh thu thập/khảo sát kỹ thuật, [biên bản P2](P2_DATA_ACQUISITION_REPORT.md); dataset chưa được giảng viên duyệt. Người dùng đã nghiệm thu AC-03 kỹ thuật và cho phép P3; chưa có kết quả phân khúc.
 
 ## 1. Kiến trúc logic
 
@@ -39,13 +39,13 @@ Sử dụng hdfs://namenode:8020 làm filesystem mặc định trong container. 
 
 | Lớp | Đường dẫn | Định dạng / đơn vị |
 | --- | --- | --- |
-| Raw | /bigdata/raw/online_retail/ | CSV; mỗi dòng một mặt hàng |
+| Raw | /bigdata/raw/online_retail/<run_id>/online_retail.csv | CSV; mỗi dòng một mặt hàng; namespace run mới, không overwrite |
 | Clean | /bigdata/clean/transactions/<run_id>/ | Parquet; giao dịch mua hợp lệ |
 | Features | /bigdata/features/rfm/<run_id>/ | Parquet; mỗi khách hàng một dòng |
 | Models | /bigdata/models/<run_id>/ | Spark ML persistence; preprocessing và model được chọn |
 | Results | /bigdata/results/customer_segments/<run_id>/ | Parquet; CustomerID, RFM, cluster |
 | Profiles | /bigdata/results/segment_profiles/<run_id>/ | Parquet; mỗi cụm một dòng |
-| Metrics | /bigdata/results/metrics/<run_id>/ | JSON/Parquet hoặc CSV cho export; thống kê và tham số |
+| Metrics | /bigdata/results/metrics/<run_id>/ | P2 dùng thư mục con exploration cho JSON aggregate; các bước sau dùng JSON/Parquet hoặc CSV thống kê/tham số |
 | Export | /bigdata/results/exports/<run_id>/ | Các bảng CSV/JSON nhỏ, chuẩn hóa schema |
 | Benchmark | /bigdata/benchmark/<run_id>/ | Dữ liệu mô phỏng và metrics riêng |
 

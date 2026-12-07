@@ -8,7 +8,7 @@ Mục xây dựng ứng dụng nên có: kiến trúc, môi trường, dataset, 
 
 Bàn giao theo từng phase: mã nguồn, run_id, manifest và bundle thật, log, ảnh chụp thực tế, biểu đồ và giải thích. Mọi ảnh phải có chú thích, mọi bảng kết quả phải khớp cùng lần chạy. Lưu nhật ký đóng góp thật, không sao chép báo cáo nhóm khác. Các phần nâng cao và lựa chọn Streamlit là đề xuất, không phải trọng số riêng của rubric.
 
-**Bàn giao P1 ngày 08/12/2026:** người dùng đã nghiệm thu AC-02, run `p1-20261208T022333`. Đã có đủ [4 ảnh UI thực tế chụp thủ công](../report/screenshots/P1/) và manifest nguồn/hash; dùng chú thích, application ID cùng giải thích trạng thái executor trong [biên bản P1](P1_ENVIRONMENT_REPORT.md). Log và ZIP gốc không bị sửa; phần ảnh/tài liệu cập nhật có bộ bổ sung riêng. Chưa có kết quả ETL/RFM/ML; P2 chờ prompt tiếp theo.
+**Bàn giao P1 ngày 08/12/2026:** người dùng đã nghiệm thu AC-02, run `p1-20261208T022333`. Đã có đủ [4 ảnh UI thực tế chụp thủ công](../report/screenshots/P1/) và manifest nguồn/hash; dùng chú thích, application ID cùng giải thích trạng thái executor trong [biên bản P1](P1_ENVIRONMENT_REPORT.md). Log và ZIP gốc không bị sửa; phần ảnh/tài liệu cập nhật có bộ bổ sung riêng. Chưa có kết quả ETL/RFM/ML. P2 đã được triển khai kỹ thuật theo yêu cầu tiếp theo; xem biên bản P2 bên dưới.
 
 ---
 
@@ -80,3 +80,17 @@ Trong hoạt động bán lẻ và thương mại điện tử, dữ liệu giao
 ## Điểm giao tiếp giữa hai thành viên
 
 Khi hoàn tất mỗi công đoạn, thành viên kỹ thuật chuyển: file log hoặc thống kê có nguồn, mô tả cách chạy, biểu đồ có nguồn số liệu và ảnh demo. Thành viên Word/PPT cập nhật đúng số liệu đó, hỏi lại những con số chưa rõ, không điền bằng giả định.
+
+## Bàn giao P2 ngày 08/12/2026
+
+[Biên bản P2](P2_DATA_ACQUISITION_REPORT.md), run `p2-20261208T025322`, đã có nguồn/hash, Excel–CSV–HDFS đối soát 541.909 dòng, schema và thống kê raw thật từ Spark. AC-03 đạt kỹ thuật; dataset chưa được giảng viên duyệt, AC-01 chưa hoàn thành. Chỉ dùng số raw và ghi rõ điều kiện chồng lấn; không viết thành kết quả ETL/RFM/ML. Đã bổ sung đủ [5 ảnh thực tế chụp thủ công](../report/screenshots/P2/) nguyên bản, kèm [manifest nguồn/hash](../report/screenshots/P2/manifest.json). Log/JSON/ZIP gốc giữ nguyên; ảnh bổ sung nằm ngoài ZIP gốc. Người dùng đã nghiệm thu P2 về kỹ thuật và cho phép P3; dataset chưa được giảng viên duyệt.
+
+Chèn ảnh với chú thích Hình P2.1–P2.5 trong [biên bản P2, mục 6.1](P2_DATA_ACQUISITION_REPORT.md#61-bổ-sung-5-ảnh-thực-tế-do-người-dùng-chụp-thủ-công):
+
+- HDFS raw: [P2_01_HDFS_Raw_Dataset.png](../report/screenshots/P2/P2_01_HDFS_Raw_Dataset.png), dùng ở phần dataset/lưu trữ HDFS.
+- Spark Master: [P2_02_Spark_Master.png](../report/screenshots/P2/P2_02_Spark_Master.png), đối chiếu application P2 FINISHED.
+- Spark Worker: [P2_03_Spark_Worker.png](../report/screenshots/P2/P2_03_Spark_Worker.png), đối chiếu executor và app ID; giải thích KILLED theo biên bản, không suy ra job lỗi chỉ từ ảnh Worker.
+- Khảo sát raw: [P2_04_Data_Exploration.png](../report/screenshots/P2/P2_04_Data_Exploration.png), dùng cho schema, số dòng, distinct ID và dữ liệu thiếu.
+- Chẩn đoán raw: [P2_05_Data_Diagnostics.png](../report/screenshots/P2/P2_05_Data_Diagnostics.png), dùng cho duplicate, bất thường và outlier; các nhóm có thể chồng lấn.
+
+Hai ảnh Terminal chỉ hiển thị lại `exploration.json` đã lưu của cùng run, không phải chạy lại P2. Đưa vào phần khảo sát raw/slide dataset; slide kết quả cleaning/RFM/ML vẫn chờ phase tương ứng. Không chỉnh sửa ảnh nguồn; khi dàn trang giữ tỷ lệ ảnh và chú thích rõ phạm vi.
