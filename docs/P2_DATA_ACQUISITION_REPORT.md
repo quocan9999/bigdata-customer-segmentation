@@ -128,7 +128,7 @@ docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark:/
 
 Không chạy lại cùng namespace/output để mong pass. Muốn chạy lại: giữ raw đã xác minh hoặc tải lại vào thư mục mới, dùng run_id mới và theo README. Script không tự overwrite raw/CSV/HDFS.
 
-Tệp triển khai: `scripts/download_dataset.py`, `scripts/prepare_dataset.py`, `scripts/upload_hdfs.ps1`, helper `scripts/dataset_common.py`, guard `scripts/verify_p2_inputs.ps1`, `requirements-preparation.txt`, `jobs/01_explore_data.py`, ba file unit test và `tests/exploration_fixture.py`. Tài liệu cập nhật: README, IMPLEMENTATION_PLAN, ACCEPTANCE_CRITERIA, RUBRIC_MAPPING, ARCHITECTURE, HANDOFF và biên bản này. P2 chưa commit; chỉ P1 đã được commit theo yêu cầu.
+Tệp triển khai: `scripts/download_dataset.py`, `scripts/prepare_dataset.py`, `scripts/upload_hdfs.ps1`, helper `scripts/dataset_common.py`, guard `scripts/verify_p2_inputs.ps1`, `requirements-preparation.txt`, `jobs/01_explore_data.py`, ba file unit test và `tests/exploration_fixture.py`. Tài liệu cập nhật: README, IMPLEMENTATION_PLAN, ACCEPTANCE_CRITERIA, RUBRIC_MAPPING, ARCHITECTURE, HANDOFF và biên bản này. P2 đã được người dùng nghiệm thu và commit riêng `c4c8df0` theo yêu cầu; P1 `942ffb4` giữ nguyên.
 
 Rà soát độc lập đã đối chiếu JSON HDFS với log, schema, executor và checksum; finding replay đã được sửa và kiểm chứng bằng regression suite, câu trạng thái README cũ cũng đã được đồng bộ. Reviewer không chạy lại Spark hoặc đánh giá P3; trạng thái live và ZIP được coding agent kiểm tra riêng trước bàn giao.
 

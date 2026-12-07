@@ -94,3 +94,19 @@ Chèn ảnh với chú thích Hình P2.1–P2.5 trong [biên bản P2, mục 6.1
 - Chẩn đoán raw: [P2_05_Data_Diagnostics.png](../report/screenshots/P2/P2_05_Data_Diagnostics.png), dùng cho duplicate, bất thường và outlier; các nhóm có thể chồng lấn.
 
 Hai ảnh Terminal chỉ hiển thị lại `exploration.json` đã lưu của cùng run, không phải chạy lại P2. Đưa vào phần khảo sát raw/slide dataset; slide kết quả cleaning/RFM/ML vẫn chờ phase tương ứng. Không chỉnh sửa ảnh nguồn; khi dàn trang giữ tỷ lệ ảnh và chú thích rõ phạm vi.
+
+## Bàn giao P3 ngày 08/12/2026
+
+[Biên bản P3](P3_DATA_CLEANING_REPORT.md), run `p3-20261208T032545-verified`, app `app-20261207204015-0014`: 541909 raw = 397884 clean + 144025 rejected; 4338 khách, 18532 hóa đơn, 18532 cặp ID; tổng mua hợp lệ 8911407.904000 GBP. First reasons loại trừ lẫn nhau, diagnostics chồng lấn; giữ duplicate và outlier dương. Parquet HDFS đọc lại count/schema/distinct/tiền/nội dung khớp, 0 vi phạm. Dùng bảng mục 3 biên bản cho Word/slide cleaning, không coi là RFM hay net revenue.
+
+[Bundle/log/manifest](../outputs/p3-20261208T032545-verified/) và [ZIP](../outputs/p3-20261208T032545-verified-evidence.zip); nguồn P2 và ZIP cũ giữ nguyên. Đã có đủ [5 ảnh P3 thực tế chụp thủ công](../report/screenshots/P3/) nguyên bản và [manifest ảnh](../report/screenshots/P3/manifest.json), bổ sung ngoài ZIP gốc. AC-01 vẫn mở; Người dùng đã nghiệm thu P3 và cho phép P4; chưa có kết quả RFM ở thời điểm chốt P3.
+
+Dùng chú thích Hình P3.1–P3.5 ở [biên bản P3, mục 7](P3_DATA_CLEANING_REPORT.md#7-ảnh-minh-chứng-thủ-công-và-phần-còn-mở), cùng các đường dẫn sau khi chèn Word/PPT:
+
+- Hình P3.1 — [HDFS Clean Parquet](../report/screenshots/P3/P3_01_HDFS_Clean_Parquet.png): thư mục clean có Parquet và `_SUCCESS`.
+- Hình P3.2 — [Spark Master](../report/screenshots/P3/P3_02_Spark_Master.png): application `app-20261207204015-0014` FINISHED, Worker ALIVE.
+- Hình P3.3 — [Spark Worker](../report/screenshots/P3/P3_03_Spark_Worker.png): ảnh dài toàn trang, app cuối nằm gần cuối; đối chiếu executor KILLED với log/readback, không suy ra thất bại chỉ từ trạng thái này.
+- Hình P3.4 — [Cleaning Overview](../report/screenshots/P3/P3_04_Cleaning_Overview.png): số dòng, khách/hóa đơn, schema, tổng GBP và tỷ lệ giữ lại.
+- Hình P3.5 — [Rejection Reconciliation](../report/screenshots/P3/P3_05_Rejection_Reconciliation.png): first reasons, diagnostics chồng lấn, duplicate, Parquet/multiset/readback và test.
+
+Hai ảnh Terminal hiển thị lại kết quả đã lưu, không chạy lại Spark. Dùng cho mục cleaning/đối soát, chưa phải RFM hoặc kết quả mô hình. Giữ file ảnh nguồn và tỷ lệ ảnh; ảnh Worker có thể đưa vào phụ lục. Ảnh P3 không thay đổi trạng thái nghiệm thu thay người dùng.

@@ -1,6 +1,6 @@
 # Quy ước dữ liệu và mô hình
 
-Trạng thái: quy tắc thiết kế cho pipeline; chưa áp dụng thực nghiệm. Mọi thay đổi phải có lý do, kiểm thử và ghi vào manifest. Xem PROJECT_SPEC.md và ACCEPTANCE_CRITERIA.md.
+Trạng thái: chính sách cleaning đã được áp dụng và kiểm chứng ở P3; xem [biên bản P3](P3_DATA_CLEANING_REPORT.md). RFM/ML/export toàn pipeline còn là thiết kế. Mọi thay đổi phải có lý do, kiểm thử và ghi vào manifest. Xem PROJECT_SPEC.md và ACCEPTANCE_CRITERIA.md.
 
 ## 1. Nguồn và chuyển định dạng
 
@@ -42,6 +42,10 @@ Bắt buộc xuất số lỗi theo từng điều kiện (có thể chồng l�
 Đếm duplicate chính xác trên 8 trường chuẩn hóa; **giữ các dòng trùng ở pipeline chính** khi không có khóa dòng mặt hàng đáng tin cậy để phân biệt giao dịch lặp hợp lệ và lỗi dữ liệu. Ghi số nhóm/dòng trùng, giải thích nguy cơ overcount; nếu làm độ nhạy, tạo run riêng loại duplicate và đối chiếu. Không dropDuplicates toàn bộ mặc định, không xóa outlier chi tiêu lớn chỉ vì giá trị lớn; khảo sát min/median/max, percentile, giá trị cực đoan và nêu ảnh hưởng. Báo thiếu StockCode/Description/Country nhưng giữ khi RFM vẫn xác định được. Không xóa theo quốc gia trừ khi thay đổi phạm vi nghiên cứu có lý do.
 
 Đối soát: raw_count = clean_count + tổng rejected_count theo lý do loại trừ độc lập, kể cả malformed. Ghi số hóa đơn/khách hàng distinct, min/max date, tổng LineAmount của clean. Parquet clean trên HDFS chứa 8 trường chuẩn và LineAmount. Nếu clean rỗng hoặc số tiền lỗi, fail rõ ràng.
+
+### Cụ thể hóa kiểm chứng P3 (không đổi chính sách)
+
+Chuẩn hóa whitespace Unicode ở biên các trường, blank thành null; giữ nội dung bên trong Description. CustomerID là chữ số ASCII toàn chuỗi, giữ leading zero. Quantity là chuỗi số nguyên có dấu tùy chọn rồi cast long. UnitPrice kiểm Decimal exact trước khi trả decimal(20,6); precision có nghĩa vượt scale 6 hoặc quá 14 chữ số nguyên thì fail toàn run, không âm thầm làm tròn. Trailing zero hoặc biểu diễn số mũ không đổi giá trị được chấp nhận. LineAmount overflow là lý do 7; tổng tiền overflow hoặc clean rỗng thì fail. Diagnostic LineAmount đếm mọi null/tràn độc lập, còn first reason loại trừ lẫn nhau. CSV cấu trúc không phục hồi thì dừng trước output thay vì bịa rejected count. Xem test và biên bản P3; các công thức RFM bên dưới giữ nguyên.
 
 ## 4. RFM và invariant
 

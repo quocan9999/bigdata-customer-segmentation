@@ -1,6 +1,6 @@
 # Customer segmentation with HDFS + Apache Spark
 
-Đồ án môn Nhập môn Big Data (Đề tài 6). Đây là **bộ khung môi trường** để bắt đầu,
+Đồ án môn Nhập môn Big Data (Đề tài 6). Dự án đã xác minh môi trường, thu thập/khảo sát và ETL Parquet,
 chưa phải pipeline RFM/K-means đã hoàn tất. Hệ thống mặc định dành cho demo **cục bộ**.
 
 ## Tài liệu triển khai (đọc trước khi code)
@@ -19,7 +19,7 @@ Bộ đặc tả được lập dựa trên [kế hoạch đồ án chính thứ
 | [HANDOFF_WORD_PPT](docs/HANDOFF_WORD_PPT.md) | Bàn giao báo cáo và PPT |
 | [AGENTS.md](AGENTS.md) | Quy tắc làm việc cho coding agent |
 
-**Trạng thái ngày 08/12/2026:** P1 đã được nghiệm thu AC-02 và commit riêng `942ffb4`; đủ [4 ảnh UI thực tế](report/screenshots/P1/). P2 đã đạt **AC-03 về kỹ thuật** trên dataset UCI dự kiến, run `p2-20261208T025322`; xem [biên bản P2](docs/P2_DATA_ACQUISITION_REPORT.md). **Giảng viên chưa duyệt dataset, AC-01 chưa đạt.** Chưa làm ETL, RFM, mô hình hoặc dashboard. Người dùng đã nghiệm thu P2 đạt AC-03 kỹ thuật và cho phép triển khai P3; AC-01 vẫn mở.
+**Trạng thái ngày 08/12/2026:** P1 đã được nghiệm thu AC-02 và commit riêng `942ffb4`; đủ [4 ảnh UI thực tế](report/screenshots/P1/). P2 đã đạt **AC-03 về kỹ thuật** trên dataset UCI dự kiến, run `p2-20261208T025322`; xem [biên bản P2](docs/P2_DATA_ACQUISITION_REPORT.md). **Giảng viên chưa duyệt dataset, AC-01 chưa đạt.** P2 đã nghiệm thu và commit `c4c8df0`; P3 ETL đạt AC-04 kỹ thuật, run `p3-20261208T032545-verified`; xem [biên bản P3](docs/P3_DATA_CLEANING_REPORT.md). Chưa làm RFM, mô hình hoặc dashboard. P3 đã được người dùng nghiệm thu AC-04 kỹ thuật, cho phép chốt commit riêng và triển khai P4; AC-01 vẫn mở.
 
 ## 0. Phạm vi kiến trúc
 
@@ -121,7 +121,7 @@ docker compose down
 - Đã kiểm chứng thực tế ngày 08/12/2026: Compose, HDFS 3.4.2, Spark 3.5.7 standalone, UI HTTP 200, đọc–ghi HDFS và hai trường hợp lỗi có chủ đích. Xem [biên bản P1](docs/P1_ENVIRONMENT_REPORT.md).
 - Log đầy đủ, JSON trạng thái UI và HTML thực nằm trong `outputs/p1-20261208T022333/` (Git ignore theo chủ đích); bộ minh chứng nén tại `outputs/p1-20261208T022333-evidence.zip`.
 - Đã bổ sung đủ 4 ảnh UI thực tế do người dùng chụp thủ công tại `report/screenshots/P1/`, kèm manifest nguồn/hash. Bộ ZIP gốc giữ nguyên; ảnh và tài liệu cập nhật được đóng gói riêng tại `outputs/p1-ui-supplement-20261208.zip`. P1 đã nghiệm thu và commit `942ffb4`; P2 được xác minh riêng ở mục 7.
-- Một Worker/DataNode và probe 1 dòng chưa chứng minh hiệu năng, HA, ETL hoặc chất lượng mô hình. P2 được xác minh riêng bên dưới; P3 trở đi chưa thực hiện.
+- Một Worker/DataNode và probe 1 dòng chưa chứng minh hiệu năng, HA, ETL hoặc chất lượng mô hình. P2 được xác minh riêng bên dưới; Kết quả P3 được cập nhật ở mục 8; P4 trở đi chưa thực hiện.
 
 ## 7. P2 — tải, chuyển định dạng, upload và khảo sát
 
@@ -166,4 +166,48 @@ Job chỉ chẩn đoán dữ liệu raw, không loại dòng. Missing = null/bla
 
 Fixture tích hợp tách riêng: `python tests/exploration_fixture.py --generate outputs/<new-fixture-dir>` tạo CSV 8 dòng và expected độc lập. Upload fixture vào `/bigdata/smoke/<fixture-run>/`, chạy cùng job qua standalone với `--dataset-kind synthetic_fixture`, `--expected-rows 8` và checksum thực của fixture; không dùng namespace raw nghiên cứu. Kiểm tra JSON xuất bằng `python tests/exploration_fixture.py --verify <actual-json>`.
 
-Minh chứng thực tế: `outputs/p2-20261208T025322/` và `outputs/p2-20261208T025322-evidence.zip`, gồm command/log, metadata, hash, schema, sample và thống kê thật. Dataset raw không nằm trong ZIP minh chứng hoặc Git. Đã bổ sung đủ [5 ảnh P2 chụp thủ công](report/screenshots/P2/) nguyên bản, kèm [manifest nguồn/hash](report/screenshots/P2/manifest.json); xem chú thích Word/PPT tại [biên bản P2, mục 6.1](docs/P2_DATA_ACQUISITION_REPORT.md#61-bổ-sung-5-ảnh-thực-tế-do-người-dùng-chụp-thủ-công). Hai ảnh Terminal hiển thị lại JSON đã lưu, không chạy lại P2. Log và ZIP gốc giữ nguyên, ảnh bổ sung nằm ngoài ZIP gốc. **Chưa thực hiện P3.**
+Minh chứng thực tế: `outputs/p2-20261208T025322/` và `outputs/p2-20261208T025322-evidence.zip`, gồm command/log, metadata, hash, schema, sample và thống kê thật. Dataset raw không nằm trong ZIP minh chứng hoặc Git. Đã bổ sung đủ [5 ảnh P2 chụp thủ công](report/screenshots/P2/) nguyên bản, kèm [manifest nguồn/hash](report/screenshots/P2/manifest.json); xem chú thích Word/PPT tại [biên bản P2, mục 6.1](docs/P2_DATA_ACQUISITION_REPORT.md#61-bổ-sung-5-ảnh-thực-tế-do-người-dùng-chụp-thủ-công). Hai ảnh Terminal hiển thị lại JSON đã lưu, không chạy lại P2. Log và ZIP gốc giữ nguyên, ảnh bổ sung nằm ngoài ZIP gốc. Kết quả P3 được cập nhật ở mục 8.
+
+
+## 8. P3 — Spark cleaning và đọc lại Parquet
+
+P2 đã nghiệm thu AC-03 và commit `c4c8df0`. P3 đạt kỹ thuật AC-04, run `p3-20261208T032545-verified`, app `app-20261207204015-0014`; **541909 raw = 397884 clean + 144025 rejected**, 4338 khách hàng, 18532 hóa đơn, tổng mua hợp lệ **8911407.904000 GBP**. [Biên bản P3](docs/P3_DATA_CLEANING_REPORT.md) có first reasons, diagnostics chồng lấn, schema, test và hướng dẫn chụp thủ công. Giữ duplicate/outlier dương, không dùng float/double cho ETL tiền. **AC-01 vẫn mở; P3 đã được người dùng nghiệm thu và cho phép P4.** Các giới hạn của phần P1/P2 phía trên mô tả phạm vi kiểm chứng của từng phase.
+
+Chạy tại cùng worktree, dùng raw P2 hiện có và một run mới. Parent `/bigdata/clean/transactions` đã được tạo/xác minh trong P3 và thuộc `spark`; không sửa quyền các thư mục dữ liệu cũ.
+
+```powershell
+$source = (& .\scripts\verify_p2_inputs.ps1 -ConversionMetadata data/raw/conversion_metadata.json -UploadManifest outputs/p2-20261208T025322/verified-upload/upload/upload_manifest.json | ConvertFrom-Json)
+if ($null -eq $source -or $source.status -ne 'verified') { throw 'P2 provenance failed' }
+$runId = 'p3-' + (Get-Date -Format 'yyyyMMddTHHmmss') + '-' + ([guid]::NewGuid().ToString('N').Substring(0, 8))
+$evidenceDir = Join-Path (Get-Location) "outputs\$runId"
+New-Item -ItemType Directory -Path "$evidenceDir\logs" | Out-Null
+docker compose exec -T namenode hdfs dfs -mkdir "/bigdata/results/metrics/$runId"
+if ($LASTEXITCODE -ne 0) { throw 'New metrics namespace required' }
+docker compose exec -T namenode hdfs dfs -chown spark "/bigdata/results/metrics/$runId"
+if ($LASTEXITCODE -ne 0) { throw 'Cannot set owner of new metrics directory' }
+docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 --deploy-mode client --conf spark.driver.host=spark-master --conf spark.driver.bindAddress=0.0.0.0 --conf spark.driver.memory=768m --conf spark.executor.memory=2g --conf spark.executor.cores=2 --conf spark.cores.max=2 --py-files /opt/project/jobs/cleaning.py /opt/project/jobs/02_clean_transactions.py --input-uri $source.hdfs_uri --run-id $runId --source-run-id $source.run_id --expected-rows $source.expected_rows --expected-bytes $source.csv_bytes --source-sha256 $source.source_sha256 > "$evidenceDir\logs\spark-clean.txt" 2>&1
+$cleanExit = $LASTEXITCODE
+if ($cleanExit -ne 0) { throw "P3 failed, exit $cleanExit; preserve logs and output" }
+docker compose exec -T namenode hdfs dfs -get "/bigdata/results/metrics/$runId" "/tmp/$runId-metrics"
+if ($LASTEXITCODE -ne 0) { throw 'Cannot export HDFS metrics' }
+docker compose cp "namenode:/tmp/$runId-metrics" "$evidenceDir\hdfs-metrics"
+if ($LASTEXITCODE -ne 0) { throw 'Cannot copy metrics to host' }
+```
+
+Clean ở `/bigdata/clean/transactions/<run_id>/`, quality JSON/CSV ở `/bigdata/results/metrics/<run_id>/`; không overwrite và không xóa output khi lỗi. Live SHA-256/byte/count/structure được kiểm lại trên Spark worker. Chỉ thống kê nhỏ về driver; strict byte preflight hiện materialize một file 47 MB trên worker, không phải cam kết mở rộng vô hạn.
+
+Unit test P2 trên host và P3 trong Spark image hiện có (không cài pyspark host):
+
+```powershell
+python -X utf8 -m unittest discover -s tests -v
+$unitFile = '/tmp/' + $runId + '-test-cleaning.py'
+docker compose cp tests/test_cleaning.py "spark-master:$unitFile"
+docker compose exec -T -e 'PYTHONPATH=/opt/spark/python:/opt/spark/python/lib/py4j-0.10.9.7-src.zip' -e 'PYSPARK_SUBMIT_ARGS=--driver-memory 768m pyspark-shell' spark-master python3 $unitFile
+if ($LASTEXITCODE -ne 0) { throw 'P3 unit tests failed' }
+```
+
+Host có 7 Spark test skip vì không cài pyspark; container phải chạy đủ 9/9, không dùng skip để nghiệm thu. `tests/cleaning_fixture.py --generate outputs/<new-fixture>` sinh 25 dòng kiểm thử và expected độc lập. Đưa fixture vào HDFS `/bigdata/smoke/<fixture-run>/fixture.csv`, dùng job cùng `--dataset-kind synthetic_fixture` và count/hash/bytes đo từ fixture. Output fixture ở smoke namespace, không trộn dataset thật; `--verify <exported-quality.json>` đối chiếu expected.
+
+Minh chứng cuối tại [outputs/p3-20261208T032545-verified/](outputs/p3-20261208T032545-verified/), [ZIP P3](outputs/p3-20261208T032545-verified-evidence.zip); có logs, code/docs snapshot, manifest/checksum, JSON/CSV HDFS và evidence lần trước. Raw/clean dataset lớn không đóng trong ZIP. Muốn chụp số liệu, đọc JSON đã lưu; không cần chạy lại P3.
+
+Đã bổ sung đủ [5 ảnh P3 thực tế chụp thủ công](report/screenshots/P3/) nguyên bản, kèm [manifest nguồn/hash/kích thước](report/screenshots/P3/manifest.json). Chú thích Hình P3.1–P3.5 và đường dẫn chèn Word/PPT tại [biên bản P3, mục 7](docs/P3_DATA_CLEANING_REPORT.md#7-ảnh-minh-chứng-thủ-công-và-phần-còn-mở). Hai ảnh Terminal hiển thị lại JSON/log đã lưu. Ảnh bổ sung nằm ngoài ZIP P3 gốc; log/ZIP/manifest thực nghiệm giữ nguyên. Người dùng đã nghiệm thu P3 và cho phép P4; không push/merge.
