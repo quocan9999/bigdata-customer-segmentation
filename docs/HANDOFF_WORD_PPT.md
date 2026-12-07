@@ -8,6 +8,8 @@ Mục xây dựng ứng dụng nên có: kiến trúc, môi trường, dataset, 
 
 Bàn giao theo từng phase: mã nguồn, run_id, manifest và bundle thật, log, ảnh chụp thực tế, biểu đồ và giải thích. Mọi ảnh phải có chú thích, mọi bảng kết quả phải khớp cùng lần chạy. Lưu nhật ký đóng góp thật, không sao chép báo cáo nhóm khác. Các phần nâng cao và lựa chọn Streamlit là đề xuất, không phải trọng số riêng của rubric.
 
+**Bàn giao P1 ngày 08/12/2026:** người dùng đã nghiệm thu AC-02, run `p1-20261208T022333`. Đã có đủ [4 ảnh UI thực tế chụp thủ công](../report/screenshots/P1/) và manifest nguồn/hash; dùng chú thích, application ID cùng giải thích trạng thái executor trong [biên bản P1](P1_ENVIRONMENT_REPORT.md). Log và ZIP gốc không bị sửa; phần ảnh/tài liệu cập nhật có bộ bổ sung riêng. Chưa có kết quả ETL/RFM/ML; P2 chờ prompt tiếp theo.
+
 ---
 
 # Phiếu bàn giao công việc cho thành viên phụ trách Word + PPT

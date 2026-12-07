@@ -27,7 +27,7 @@ Nguồn: [Kế hoạch đồ án môn Nhập môn Big Data](Ke%20hoach%20Do%20an
 | Mã | Nội dung | Trạng thái ban đầu | Vị trí dự kiến |
 | --- | --- | --- | --- |
 | E01 | Nguồn dữ liệu, schema, checksum, duyệt dataset | Chờ xác nhận | run manifest, báo cáo |
-| E02 | NameNode/DataNode, Master/Worker, Spark đọc/ghi HDFS | Có cấu hình, chưa chạy xác minh | logs, screenshots |
+| E02 | NameNode/DataNode, Master/Worker, Spark đọc/ghi HDFS | Người dùng đã nghiệm thu AC-02 ngày 08/12/2026, `p1-20261208T022333`; đủ 4 ảnh UI thực tế chụp thủ công | [Biên bản P1](P1_ENVIRONMENT_REPORT.md), [ảnh và manifest](../report/screenshots/P1/); log/JSON/HTML và ZIP gốc giữ nguyên, có ZIP bổ sung UI riêng |
 | E03 | Chất lượng dữ liệu, ETL, kiểm thử RFM | Chưa thực hiện | outputs/<run_id>/ |
 | E04 | Baseline, K sweep, cải tiến, kết quả model | Chưa thực hiện | metrics, logs, HDFS models |
 | E05 | Hồ sơ cụm và chiến lược | Chưa thực hiện | segment_profile, dashboard |

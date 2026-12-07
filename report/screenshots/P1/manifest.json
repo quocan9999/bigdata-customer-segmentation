@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "related_run_id": "p1-20261208T022333",
+  "provided_by": "user",
+  "capture_method": "manual screenshots supplied in chat",
+  "capture_timestamp": null,
+  "recorded_at": "2026-12-08T02:48:03.596325+07:00",
+  "user_accepted": "P1 đạt AC-02; chuẩn bị commit P1; P2 theo prompt tiếp theo",
+  "images": [
+    {
+      "file": "P1_01_HDFS_NameNode.png",
+      "source_attachment": "codex-clipboard-6df5fb9b-bcfc-470e-a640-f8e33cf2df1a.png",
+      "subject": "HDFS NameNode Overview",
+      "sha256": "ac533f089b48cbb86c51314273edc84433b13ad1b4ad1859354e92c77b98594b",
+      "bytes": 148667,
+      "width": 1920,
+      "height": 1032,
+      "edited": false
+    },
+    {
+      "file": "P1_02_HDFS_DataNode.png",
+      "source_attachment": "codex-clipboard-5dfe88f6-35a3-4ff2-a91c-3dd867e4af8c.png",
+      "subject": "HDFS DataNode Information",
+      "sha256": "dd1ce5a73c8a9569be8c9238fc54b7b617c5f4a5229389e6df52c22e04763adb",
+      "bytes": 124243,
+      "width": 1920,
+      "height": 1032,
+      "edited": false
+    },
+    {
+      "file": "P1_03_Spark_Master.png",
+      "source_attachment": "codex-clipboard-fd9a472d-01bd-4358-a5f7-01c247d23741.png",
+      "subject": "Spark Master",
+      "sha256": "161d7f91ca3dad85a5fd7a9d15d517f9c294ecc7f98e5a1a6546ac131e92b4bc",
+      "bytes": 145125,
+      "width": 1920,
+      "height": 1032,
+      "edited": false
+    },
+    {
+      "file": "P1_04_Spark_Worker.png",
+      "source_attachment": "codex-clipboard-3ca7ab6b-6771-4f40-a6b4-5c9e7add6cd6.png",
+      "subject": "Spark Worker",
+      "sha256": "b0face54a6491357d7db834cc4c1dc0271ace919d241ada0e25f9a1a5d64d048",
+      "bytes": 128032,
+      "width": 1920,
+      "height": 1032,
+      "edited": false
+    }
+  ]
+}

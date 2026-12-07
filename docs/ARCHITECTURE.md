@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống đề xuất
 
-Trạng thái: bản thiết kế. Chỉ Docker Compose, cấu hình Hadoop và jobs/00_verify_hdfs.py đang có ở thời điểm lập tài liệu; chưa xác minh chạy trên máy nhóm.
+Trạng thái: luồng ETL/RFM/ML/dashboard vẫn là thiết kế. Riêng hạ tầng Compose và smoke test đã được xác minh ngày 08/12/2026, run `p1-20261208T022333`, đã có đủ 4 ảnh UI thực tế do người dùng chụp thủ công và được người dùng nghiệm thu AC-02; xem [biên bản P1](P1_ENVIRONMENT_REPORT.md). Chưa có kết quả phân khúc; P2 chờ prompt tiếp theo.
 
 ## 1. Kiến trúc logic
 
@@ -27,6 +27,7 @@ HDFS lưu dữ liệu và kết quả có cấu trúc; Spark xử lý batch; MLl
 
 - Máy cá nhân: Windows, PowerShell, Docker Desktop với Linux containers/WSL2; Python môi trường ảo cho công cụ chuẩn bị dữ liệu và dashboard.
 - Mạng Docker hiện tại: bigdata; dịch vụ hdfs-init, namenode, datanode, spark-master, spark-worker.
+- P1 bổ sung IPAM cho chính mạng bridge này: subnet mặc định `10.203.6.0/24`, có thể đổi bằng `BIGDATA_SUBNET` sau khi kiểm tra không trùng. Lý do thực nghiệm: Docker đã cạn pool tự cấp. Không thêm dịch vụ hoặc xóa network/volume cũ.
 - Hadoop 3.4.2, HDFS 1 NameNode + 1 DataNode, replication=1, volume persistent. NameNode RPC nội bộ namenode:8020, UI localhost:9870.
 - Spark 3.5.7 Python3, standalone master spark://spark-master:7077; 1 Worker 2 cores, 3 GB theo cấu hình hiện tại; UI localhost:8080 và localhost:8081. Driver chạy client mode trong spark-master như README; kiểm tra executor thực tế trên Worker.
 - Dashboard chạy host qua Streamlit; cổng mặc định đề xuất 8501, bind localhost. Đọc bundle xuất ra host, không gọi HDFS trực tiếp từ trình duyệt.

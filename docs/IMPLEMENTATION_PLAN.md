@@ -1,11 +1,12 @@
 # Kế hoạch triển khai theo giai đoạn
 
-Mục tiêu: hoàn thành Core end-to-end trước, sau đó nâng chất lượng mô hình/dashboard và bổ sung thực nghiệm. Trạng thái dưới đây dựa trên repository tại thời điểm lập đặc tả, không phải kết quả chạy máy nhóm.
+Mục tiêu: hoàn thành Core end-to-end trước, sau đó nâng chất lượng mô hình/dashboard và bổ sung thực nghiệm. P1 được cập nhật bằng lần chạy thật ngày 08/12/2026; các phase khác vẫn giữ trạng thái chưa nghiệm thu.
 
 ## 1. Trạng thái khởi đầu
 
 - Có: README, Docker Compose, cấu hình Hadoop, job 00_verify_hdfs.py, DATA_CONTRACT, tài liệu yêu cầu, dàn ý báo cáo.
-- Chưa xác nhận: khởi động Docker, kết nối HDFS/Spark, dataset đã được duyệt/tải, tài nguyên máy.
+- Đã xác nhận P1: Docker/WSL2, HDFS/Spark, tài nguyên máy, Spark đọc–ghi–đọc lại HDFS; xem [biên bản P1](P1_ENVIRONMENT_REPORT.md).
+- Chưa xác nhận: dataset đã được duyệt/tải, vai trò thành viên và lịch nộp thực tế.
 - Chưa có: ETL/RFM, ML pipeline, dashboard, test, kết quả thật, script chạy toàn bộ.
 
 ## 2. Thứ tự thực hiện (mỗi phase có cổng nghiệm thu)
@@ -13,7 +14,7 @@ Mục tiêu: hoàn thành Core end-to-end trước, sau đó nâng chất lượ
 | Phase | Công việc và tệp mục tiêu | Đầu ra / Gate | Trạng thái |
 | --- | --- | --- | --- |
 | P0 | Rà soát tài liệu đặc tả, xác nhận dataset, vai trò và lịch | PROJECT_SPEC + rubric + quyết định nhóm | Có bản đặc tả, chờ rà soát |
-| P1 | Chạy compose, kiểm tra UI/worker/live nodes; mở rộng jobs/00_verify_hdfs.py hoặc bổ sung test ghi-đọc | AC-02, log/ảnh thật; lỗi môi trường được giải quyết | Chưa xác minh |
+| P1 | Chạy compose, kiểm tra UI/worker/live nodes; mở rộng jobs/00_verify_hdfs.py hoặc bổ sung test ghi-đọc | AC-02, log/ảnh thật; lỗi môi trường được giải quyết | Người dùng đã nghiệm thu AC-02 ngày 08/12/2026, run `p1-20261208T022333`; đủ log và 4 ảnh UI chụp thủ công; [biên bản](P1_ENVIRONMENT_REPORT.md). Chuẩn bị commit P1; P2 chờ prompt tiếp theo |
 | P2 | scripts/download_dataset.py, prepare_dataset.py, upload_hdfs.ps1; jobs/01_explore_data.py | AC-03, raw HDFS và data diagnostics | Chưa làm |
 | P3 | jobs/02_clean_transactions.py, tests/test_cleaning.py | AC-04, clean Parquet, reject audit | Chưa làm |
 | P4 | jobs/03_build_rfm.py, tests/test_rfm.py | AC-05, bảng RFM, phân phối và unit/integration tests | Chưa làm |
@@ -62,4 +63,4 @@ Sau mỗi phase: lưu code, test/log, output run_id, ảnh nếu hữu ích, c�
 
 Giữ HDFS + Spark thật, ETL/RFM đúng, baseline và K-means có đánh giá, phân tích cụm, dashboard và báo cáo. Giảm benchmark 10x, đa Worker hoặc nhiều seed trước; không bỏ dashboard (2,5 điểm) để làm quá nhiều thuật toán. Bisecting K-means là nâng cao, không phải điều kiện cứng. Không tuyên bố đã hoàn thành khi chưa test.
 
-Bước kỹ thuật tiếp theo sau khi nhóm chốt bản đặc tả là **P1 — chạy và xác minh môi trường**, chưa viết toàn bộ pipeline một lượt.
+Người dùng đã xác nhận nghiệm thu **P1 đạt AC-02** và yêu cầu chuẩn bị commit P1. Bước kỹ thuật tiếp theo là **P2**, nhưng chỉ triển khai theo prompt tiếp theo của người dùng và sau khi làm rõ việc duyệt dataset. Chưa thực hiện P2 hay viết toàn bộ pipeline.

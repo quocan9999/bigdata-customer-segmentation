@@ -1,11 +1,11 @@
 # Checklist nghiệm thu đồ án
 
-Các mục dưới đây là tiêu chí nội bộ đề xuất từ rubric, không phải điểm chính thức. Tại thời điểm lập đặc tả, chưa có thực nghiệm được xác minh. Chỉ đánh dấu khi đã chạy, kiểm tra và có bằng chứng. Nếu mục nâng cao không làm, ghi lý do và không làm ảnh hưởng Core.
+Các mục dưới đây là tiêu chí nội bộ đề xuất từ rubric, không phải điểm chính thức. Ngày 08/12/2026 chỉ AC-02 được xác minh bằng P1 và được người dùng xác nhận nghiệm thu, đã bổ sung đủ 4 ảnh UI thực tế; các mục còn lại chưa được nghiệm thu. Chỉ đánh dấu khi đã chạy, kiểm tra và có bằng chứng. Nếu mục nâng cao không làm, ghi lý do và không làm ảnh hưởng Core.
 
 | ID | Điều kiện đạt | Cách kiểm chứng / bằng chứng | Trạng thái |
 | --- | --- | --- | --- |
 | AC-01 | Nhóm xác nhận phạm vi, nguồn dataset và lịch nộp | Nguồn UCI, ghi nhận duyệt, bảng kế hoạch, quyết định phạm vi | [ ] |
-| AC-02 | HDFS có DataNode live; Spark có Worker ALIVE; đọc **và ghi** HDFS | docker compose ps, hdfs dfsadmin -report, HDFS/Spark UI, log spark-submit và thử ghi/đọc lại | [ ] |
+| AC-02 | HDFS có DataNode live; Spark có Worker ALIVE; đọc **và ghi** HDFS | docker compose ps, hdfs dfsadmin -report, HDFS/Spark UI, log spark-submit và thử ghi/đọc lại | [x] Người dùng đã nghiệm thu 08/12/2026, `p1-20261208T022333`, app `app-20261207192819-0002`; [biên bản](P1_ENVIRONMENT_REPORT.md), đủ [4 ảnh UI chụp thủ công](../report/screenshots/P1/) cùng log/JSON/HTML gốc |
 | AC-03 | Raw trên HDFS đúng nguồn | Checksum file gốc/CSV, schema 8 cột, count thực, hdfs dfs -ls, Spark đọc URI HDFS | [ ] |
 | AC-04 | ETL chính xác | Raw = clean + rejected theo lý do độc lập; kiểm tra dữ liệu thiếu, hóa đơn hủy, số âm, parse, duplicate; clean Parquet đọc lại được | [ ] |
 | AC-05 | RFM đúng | Một dòng/CustomerID, R>=1 F>=1 M>0; F đếm distinct invoice; sum M khớp clean; test mẫu độc lập | [ ] |
