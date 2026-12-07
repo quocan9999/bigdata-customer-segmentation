@@ -1,0 +1,44 @@
+# Đối chiếu rubric chính thức và minh chứng
+
+Nguồn: [Kế hoạch đồ án môn Nhập môn Big Data](Ke%20hoach%20Do%20an%20mon%20hoc%20Nhap%20mon%20Big%20data_SV%20%281%29.docx), mục III (trang 4), mục II và đề tài 6. Cả hai giai đoạn dùng cùng rubric 10 điểm, 6 tiêu chí. Không tự chia nhỏ điểm hoặc cam kết điểm số.
+
+| Tiêu chí chính thức | CLO | Điểm | Cách đáp ứng đề xuất | Minh chứng bắt buộc chuẩn bị |
+| --- | --- | ---: | --- | --- |
+| Tính ứng dụng của kĩ thuật | CLO1 | 1,0 | Bài toán bán lẻ có bối cảnh, RFM, hồ sơ cụm và chiến lược tiếp thị theo số liệu | Mô tả bài toán, bảng đặc trưng và đề xuất theo cụm; hạn chế |
+| Lưu trữ và xử lý dữ liệu/phân tích dữ liệu | CLO2 | 2,0 | HDFS lưu raw/clean/features/results; Spark DataFrame khảo sát, làm sạch, tổng hợp, đối soát; benchmark nếu đủ tài nguyên | HDFS UI/ls, Spark UI, log đọc/ghi thực, schema, số dòng trước/sau, Parquet, RFM |
+| Mô hình/công nghệ xử lý bài toán | CLO3 | 2,5 | Spark MLlib K-means baseline và cải tiến; thử K, so sánh, lựa chọn có căn cứ; Bisecting K-means là đối chứng nâng cao | Code pipeline, tham số, bảng metrics, biểu đồ silhouette theo K, hồ sơ cụm, model lưu và kiểm thử |
+| Trực quan hóa/Xây dựng ứng dụng | CLO3 | 2,5 | Streamlit với dữ liệu thật: chất lượng, RFM, so sánh mô hình, phân khúc, tra cứu, hành động marketing | Dashboard chạy thực tế, bộ lọc/tra cứu, ảnh chụp, demo, hướng dẫn; bảng/biểu đồ đối soát |
+| Trình bày báo cáo | CLO4 | 1,0 | Word đúng 10 mục theo yêu cầu, PPT, trích dẫn, kết quả thật và hạn chế | Word, PPT, mã nguồn, hướng dẫn chạy, danh mục tài liệu |
+| Phân công và phối hợp làm việc nhóm | CLO5 | 1,0 | Hai thành viên có nhiệm vụ và đóng góp thực tế; cùng nắm pipeline và phản biện | Bảng lịch làm việc hằng tuần, phân công, ghi nhận review/commit/tài liệu, mức đóng góp trung thực |
+| **Tổng** | | **10,0** | | |
+
+## Mức chất lượng theo tài liệu giảng viên
+
+- 8,5–10: đáp ứng 85–100% yêu cầu.
+- 7,0–8,4: đáp ứng 70–84% yêu cầu.
+- 5,5–6,9: đáp ứng 55–69% yêu cầu.
+- 4,0–5,4: đáp ứng 40–54% yêu cầu.
+- 0–3,9: đáp ứng dưới 40% yêu cầu.
+
+Đây là các mức được ghi trong rubric, không phải công thức tính điểm tự động từ số chức năng. Chỉ giảng viên quyết định điểm thực tế. Mục tiêu nội bộ là không bỏ sót tiêu chí nào, đặc biệt CLO2/CLO3 (7/10 điểm).
+
+## Theo dõi minh chứng
+
+| Mã | Nội dung | Trạng thái ban đầu | Vị trí dự kiến |
+| --- | --- | --- | --- |
+| E01 | Nguồn dữ liệu, schema, checksum, duyệt dataset | Chờ xác nhận | run manifest, báo cáo |
+| E02 | NameNode/DataNode, Master/Worker, Spark đọc/ghi HDFS | Có cấu hình, chưa chạy xác minh | logs, screenshots |
+| E03 | Chất lượng dữ liệu, ETL, kiểm thử RFM | Chưa thực hiện | outputs/<run_id>/ |
+| E04 | Baseline, K sweep, cải tiến, kết quả model | Chưa thực hiện | metrics, logs, HDFS models |
+| E05 | Hồ sơ cụm và chiến lược | Chưa thực hiện | segment_profile, dashboard |
+| E06 | Dashboard, bộ lọc, tra cứu, export | Chưa thực hiện | dashboard, screenshots |
+| E07 | Benchmark (nâng cao) | Chưa thực hiện | outputs/benchmark/ |
+| E08 | Word/PPT, hướng dẫn, phân công và đóng gói | Có dàn ý, chưa hoàn thiện | report, README |
+
+Khi hoàn thành một mục, cập nhật trạng thái bằng đường dẫn tệp thực, run_id, ngày thực hiện và người thực hiện. Không đánh dấu hoàn thành chỉ vì đã viết code.
+
+## Mốc học phần và lưu ý
+
+Mục IV ghi giai đoạn 1 ở tuần 5–6 trong phần giới thiệu nhưng bảng ghi 6–7; giai đoạn 2 tuần 9; thuyết trình tuần cuối/tuần 10, lịch thực tế tùy giảng viên. Xác nhận ngày nộp cụ thể, không tự gán deadline. Kế hoạch yêu cầu baseline và báo cáo tiến độ ở giai đoạn 1; giai đoạn 2 hoàn thiện sản phẩm, báo cáo và slide. Dù bài đăng Classroom ghi PPT nếu có, nhóm nên chuẩn bị PPT do tài liệu học phần yêu cầu PPT và demo.
+
+Tài liệu yêu cầu không sao chép bài của nhóm khác hoặc lấy trên mạng. Trích dẫn đầy đủ nguồn dữ liệu, tài liệu, phần mã tham khảo; mọi thành viên cần hiểu và kiểm chứng công việc của nhóm.

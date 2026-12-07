@@ -3,6 +3,24 @@
 Đồ án môn Nhập môn Big Data (Đề tài 6). Đây là **bộ khung môi trường** để bắt đầu,
 chưa phải pipeline RFM/K-means đã hoàn tất. Hệ thống mặc định dành cho demo **cục bộ**.
 
+## Tài liệu triển khai (đọc trước khi code)
+
+Bộ đặc tả được lập dựa trên [kế hoạch đồ án chính thức của giảng viên](docs/Ke%20hoach%20Do%20an%20mon%20hoc%20Nhap%20mon%20Big%20data_SV%20%281%29.docx). Rubric: ứng dụng 1, lưu trữ/xử lý 2, mô hình 2,5, trực quan hóa/ứng dụng 2,5, báo cáo 1, làm việc nhóm 1 (tổng 10 điểm).
+
+| Tài liệu | Mục đích |
+| --- | --- |
+| [PROJECT_SPEC](docs/PROJECT_SPEC.md) | Phạm vi, yêu cầu và sản phẩm |
+| [RUBRIC_MAPPING](docs/RUBRIC_MAPPING.md) | Đối chiếu tiêu chí chấm và minh chứng |
+| [ARCHITECTURE](docs/ARCHITECTURE.md) | Kiến trúc, pipeline, export, dashboard |
+| [DATA_CONTRACT](docs/DATA_CONTRACT.md) | Schema, làm sạch, RFM, contract kết quả |
+| [EXPERIMENT_PLAN](docs/EXPERIMENT_PLAN.md) | Baseline, cải tiến, K sweep, benchmark |
+| [IMPLEMENTATION_PLAN](docs/IMPLEMENTATION_PLAN.md) | Các phase và gate |
+| [ACCEPTANCE_CRITERIA](docs/ACCEPTANCE_CRITERIA.md) | Checklist nghiệm thu và test |
+| [HANDOFF_WORD_PPT](docs/HANDOFF_WORD_PPT.md) | Bàn giao báo cáo và PPT |
+| [AGENTS.md](AGENTS.md) | Quy tắc làm việc cho coding agent |
+
+**Trạng thái:** đã có bộ khung môi trường và bản đặc tả đề xuất. Chưa xác minh Docker chạy trên máy nhóm; chưa có ETL, RFM, mô hình, dashboard hay kết quả thực nghiệm. Bước tiếp theo là rà soát P0 và chạy P1 trong IMPLEMENTATION_PLAN. Những script/đường dẫn mục tiêu được mô tả trong tài liệu chưa tồn tại cho đến khi được triển khai.
+
 ## 0. Phạm vi kiến trúc
 
 - Apache Hadoop 3.4.2: 1 NameNode + 1 DataNode, HDFS replication = 1. Một tác vụ `hdfs-init` chạy một lần để đặt quyền dữ liệu persistent.

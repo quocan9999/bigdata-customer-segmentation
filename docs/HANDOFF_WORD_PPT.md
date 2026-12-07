@@ -1,3 +1,15 @@
+# Cập nhật theo rubric chính thức (đọc trước)
+
+Nguồn: [Kế hoạch của giảng viên](Ke%20hoach%20Do%20an%20mon%20hoc%20Nhap%20mon%20Big%20data_SV%20%281%29.docx), mục II–IV. Tham chiếu [RUBRIC_MAPPING.md](RUBRIC_MAPPING.md), [PROJECT_SPEC.md](PROJECT_SPEC.md), [EXPERIMENT_PLAN.md](EXPERIMENT_PLAN.md) và [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md). Phần phân công bên dưới là gợi ý, chưa xác nhận danh tính hoặc mức đóng góp thực tế.
+
+Rubric: ứng dụng 1 điểm; lưu trữ/xử lý 2; mô hình 2,5; trực quan hóa/ứng dụng 2,5; báo cáo 1; nhóm 1. Ưu tiên viết theo cấu trúc 10 mục của giảng viên: bìa, lịch nhóm, phân công, mục lục, giới thiệu, lý thuyết, xây dựng ứng dụng/trực quan hóa, kết luận/hướng phát triển, tham khảo, phụ lục nếu có. Chuẩn bị cả PPT và demo.
+
+Mục xây dựng ứng dụng nên có: kiến trúc, môi trường, dataset, HDFS, ETL, RFM, baseline/cải tiến, so sánh K và lựa chọn model, hồ sơ cụm, chiến lược marketing, dashboard, benchmark nếu thực hiện, đánh giá hạn chế. Không điền trước K, silhouette, doanh thu, số khách hoặc kết quả benchmark.
+
+Bàn giao theo từng phase: mã nguồn, run_id, manifest và bundle thật, log, ảnh chụp thực tế, biểu đồ và giải thích. Mọi ảnh phải có chú thích, mọi bảng kết quả phải khớp cùng lần chạy. Lưu nhật ký đóng góp thật, không sao chép báo cáo nhóm khác. Các phần nâng cao và lựa chọn Streamlit là đề xuất, không phải trọng số riêng của rubric.
+
+---
+
 # Phiếu bàn giao công việc cho thành viên phụ trách Word + PPT
 
 **Bối cảnh:** Đồ án môn Nhập môn Big Data, nhóm 2 người, đề tài 6 "Phân khúc khách hàng từ dữ liệu giao dịch lớn".

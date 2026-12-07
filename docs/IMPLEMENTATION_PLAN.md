@@ -1,0 +1,65 @@
+# Kế hoạch triển khai theo giai đoạn
+
+Mục tiêu: hoàn thành Core end-to-end trước, sau đó nâng chất lượng mô hình/dashboard và bổ sung thực nghiệm. Trạng thái dưới đây dựa trên repository tại thời điểm lập đặc tả, không phải kết quả chạy máy nhóm.
+
+## 1. Trạng thái khởi đầu
+
+- Có: README, Docker Compose, cấu hình Hadoop, job 00_verify_hdfs.py, DATA_CONTRACT, tài liệu yêu cầu, dàn ý báo cáo.
+- Chưa xác nhận: khởi động Docker, kết nối HDFS/Spark, dataset đã được duyệt/tải, tài nguyên máy.
+- Chưa có: ETL/RFM, ML pipeline, dashboard, test, kết quả thật, script chạy toàn bộ.
+
+## 2. Thứ tự thực hiện (mỗi phase có cổng nghiệm thu)
+
+| Phase | Công việc và tệp mục tiêu | Đầu ra / Gate | Trạng thái |
+| --- | --- | --- | --- |
+| P0 | Rà soát tài liệu đặc tả, xác nhận dataset, vai trò và lịch | PROJECT_SPEC + rubric + quyết định nhóm | Có bản đặc tả, chờ rà soát |
+| P1 | Chạy compose, kiểm tra UI/worker/live nodes; mở rộng jobs/00_verify_hdfs.py hoặc bổ sung test ghi-đọc | AC-02, log/ảnh thật; lỗi môi trường được giải quyết | Chưa xác minh |
+| P2 | scripts/download_dataset.py, prepare_dataset.py, upload_hdfs.ps1; jobs/01_explore_data.py | AC-03, raw HDFS và data diagnostics | Chưa làm |
+| P3 | jobs/02_clean_transactions.py, tests/test_cleaning.py | AC-04, clean Parquet, reject audit | Chưa làm |
+| P4 | jobs/03_build_rfm.py, tests/test_rfm.py | AC-05, bảng RFM, phân phối và unit/integration tests | Chưa làm |
+| P5 | jobs/04_train_kmeans.py, 05_compare_models.py | AC-06/07, baseline, K sweep, mô hình chọn; đối chứng nâng cao sau Core | Chưa làm |
+| P6 | jobs/06_analyze_segments.py, 07_export_results.py; tệp cấu hình chiến lược sau phân tích | AC-08/09, hồ sơ cụm, chiến lược, bundle thật | Chưa làm |
+| P7 | dashboard/app.py, pages/ nếu cần, requirements.txt, kiểm thử loader | AC-10, demo tương tác với bundle thật | Chưa làm |
+| P8 | scripts/run_pipeline.ps1, kiểm thử end-to-end, README, benchmark jobs/08_benchmark.py nếu đủ tài nguyên | AC-11, AC-A1/A2/A3 nếu thực hiện | Chưa làm |
+| P9 | report/, Word, PPT, screenshots, phân công, ZIP | AC-12/13/14, demo và bộ nộp | Có dàn ý, chưa hoàn thành |
+
+Tên file là đề xuất interface; được phép gom/tách hợp lý nếu cập nhật tài liệu và không bỏ gate. Không tạo code giả chỉ để đủ cấu trúc. Một phase chưa qua gate không được đánh dấu hoàn thành; khi môi trường chặn, ghi lỗi cụ thể và bước tái hiện.
+
+## 3. Lệnh vận hành mục tiêu
+
+Dùng PowerShell tại root, giữ quy trình compose/spark-submit hiện có. scripts/run_pipeline.ps1 sẽ nhận đường dẫn raw, run_id/cấu hình, gọi job theo thứ tự, dừng nếu exit code khác 0, lưu log và export manifest. Yêu cầu chạy từng job độc lập để debug. Không dùng docker compose down -v hoặc xóa HDFS data khi chưa có xác nhận của người dùng.
+
+Sau khi hiện thực: README cung cấp setup, tải/chuẩn bị/upload, smoke test, chạy pipeline, mở dashboard theo thư mục output, chạy tests, xử lý lỗi, dừng môi trường. Đừng ghi lệnh mục tiêu như lệnh hiện đã tồn tại.
+
+## 4. Kế hoạch học phần (tuần theo tài liệu, không tự gán ngày)
+
+| Tuần | Nhóm áp dụng | Minh chứng |
+| --- | --- | --- |
+| 1–3 | Đăng ký đề tài, lập kế hoạch, vai trò | Bản kế hoạch, phân công |
+| 4–5 | Nghiên cứu HDFS/Spark/RFM/MLlib, thiết kế, smoke test | Sơ đồ, lý thuyết, ví dụ minh họa |
+| 6–7 | Chuẩn bị dataset, pipeline đủ chạy baseline và đánh giá sơ bộ, báo cáo tiến độ | Log, RFM, baseline, điểm cần cải tiến |
+| 8–9 | Hoàn thiện dữ liệu, ML, ứng dụng, báo cáo, PPT và mã nguồn; nâng cao nếu khả thi | Sản phẩm hoàn chỉnh, bộ nộp |
+| 10 | Thuyết trình và phản biện | Demo, chuẩn bị câu hỏi và câu trả lời |
+
+Văn bản kế hoạch nêu mốc giai đoạn 1 tuần 5–6 ở phần mô tả, bảng ghi 6–7; xác nhận lịch thực tế với giảng viên. Giai đoạn 2 tuần 9; thuyết trình tuần cuối. Nếu đã qua một số mốc, ghi thực tế, không bịa nhật ký quá khứ.
+
+## 5. Phối hợp nhóm
+
+Phân công gợi ý, cần hai thành viên xác nhận:
+- Thành viên kỹ thuật: hạ tầng, ETL, RFM, ML, export, dashboard, test và log.
+- Thành viên báo cáo/kiểm chứng: tài liệu nguồn, Word/PPT, đối soát số liệu/biểu đồ, test dashboard, chuẩn bị phản biện.
+- Cả hai cùng review đặc tả, dữ liệu, kết quả, chạy demo và nắm công thức. Phân công có thể điều chỉnh; ghi đúng công việc thực tế và đóng góp.
+
+Mẫu nhật ký (để điền khi làm, không phải kết quả):
+
+| Tuần/ngày | Thành viên | Công việc thực hiện | Kết quả / đường dẫn minh chứng | Reviewer / việc tiếp theo |
+| --- | --- | --- | --- | --- |
+| | | | | |
+
+Sau mỗi phase: lưu code, test/log, output run_id, ảnh nếu hữu ích, cập nhật acceptance/rubric mapping và README. Bàn giao cho người làm báo cáo ngay, không đợi cuối kỳ.
+
+## 6. Quy tắc ưu tiên khi thiếu thời gian/tài nguyên
+
+Giữ HDFS + Spark thật, ETL/RFM đúng, baseline và K-means có đánh giá, phân tích cụm, dashboard và báo cáo. Giảm benchmark 10x, đa Worker hoặc nhiều seed trước; không bỏ dashboard (2,5 điểm) để làm quá nhiều thuật toán. Bisecting K-means là nâng cao, không phải điều kiện cứng. Không tuyên bố đã hoàn thành khi chưa test.
+
+Bước kỹ thuật tiếp theo sau khi nhóm chốt bản đặc tả là **P1 — chạy và xác minh môi trường**, chưa viết toàn bộ pipeline một lượt.

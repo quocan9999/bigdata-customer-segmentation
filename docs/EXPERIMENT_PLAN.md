@@ -1,0 +1,61 @@
+# Kế hoạch thực nghiệm và đánh giá
+
+Trạng thái: thiết kế trước khi chạy; không có số liệu thực nghiệm đã xác nhận ở thời điểm này. Mục tiêu là baseline, cải tiến, phân tích so sánh và giải thích kết quả theo mục II, IV của tài liệu giảng viên.
+
+## 1. Câu hỏi nghiên cứu
+
+1. HDFS và Spark có thực hiện quy trình từ giao dịch thô đến bảng RFM chính xác, tái lập được không?
+2. Biến đổi RFM có ảnh hưởng như thế nào đến cấu trúc phân cụm và ý nghĩa kinh doanh?
+3. K và thuật toán nào cho phân khúc hữu ích trong phạm vi dataset?
+4. (Nâng cao) Thời gian/thông lượng ETL thay đổi thế nào khi tăng quy mô đầu vào?
+
+## 2. Thiết lập thực nghiệm
+
+Ghi phiên bản Spark/Hadoop/Python, máy/OS, Docker/WSL RAM/CPU, số Worker/cores, executor memory, shuffle partitions, checksum dataset, run_id, analysis_date, seed, số khách hợp lệ và thời gian. Dùng cùng snapshot clean/RFM cho toàn bộ ứng viên trong một lần đánh giá. Dữ liệu không có nhãn cluster chuẩn; không dùng accuracy, precision, recall hoặc F1 như bài phân lớp.
+
+## 3. Khảo sát trước mô hình
+
+Thống kê dữ liệu thiếu, sai kiểu, hủy/hoàn trả, duplicate, ngoại lệ, số hóa đơn và khách hàng, giá trị mua hợp lệ. Xem histogram hoặc percentile của R/F/M, nhận diện độ lệch và chênh lệch thang đo. Lưu lý do thử biến đổi, không loại bỏ khách giá trị cao vô căn cứ.
+
+## 4. Ma trận thực nghiệm
+
+| ID | Thuật toán | Đặc trưng | K | Mục đích |
+| --- | --- | --- | --- | --- |
+| B0 | K-means | raw RFM | 4 nếu đủ khách | Baseline đơn giản; K=4 chỉ là điểm tham chiếu |
+| B1 | K-means | StandardScaler | 4 | Tác động của chuẩn hóa |
+| B2 | K-means | log1p + StandardScaler | 4 | Tác động của xử lý lệch phải |
+| K1 | K-means | StandardScaler | 2..8 | Tìm K trong cùng không gian |
+| K2 | K-means | log1p + StandardScaler | 2..8 | Tìm K trong cùng không gian |
+| A1 | Bisecting K-means | Cùng biến đổi của ứng viên K-means được đối chiếu | 2..8 | Đối chứng thuật toán, nâng cao |
+| A2 | Ứng viên tốt nhất | Cùng biến đổi | K đã chọn | Kiểm tra độ ổn định nhiều seed, nâng cao |
+
+Seed mặc định 42; maxIter đề xuất 30, ghi tham số thực và actual_k. Nếu số khách/distinct feature quá ít, giới hạn K; không tính silhouette khi số cụm thực <2 hoặc bằng số điểm. Trường hợp lỗi hoặc suy biến được ghi status/failure_reason, không điền số giả. Có thể tái sử dụng kết quả B1/B2 trong sweep để tránh chạy trùng. Ưu tiên hoàn thành B0/B1/B2/K1/K2 và phân tích trước A1/A2.
+
+## 5. Độ đo và phương pháp so sánh
+
+- Spark ClusteringEvaluator với squaredEuclidean silhouette trên feature vector tương ứng (silhouette_native); giá trị cao thường biểu thị cụm tách biệt hơn trong không gian đó.
+- So sánh trực tiếp native silhouette khi cùng tập khách, cùng không gian đặc trưng và cách tính. Không kết luận B0 thua B1/B2 chỉ từ native silhouette khác không gian.
+- Để hỗ trợ so sánh biến đổi, tạo một reference feature space chung: log1p + StandardScaler fit một lần trên snapshot RFM (ghi scaler và cách xử lý cột phương sai 0). Tính silhouette_reference bằng cùng vector tham chiếu và nhãn prediction của mỗi ứng viên, join đúng CustomerID và kiểm tra đủ dòng. Đây là thước đo bổ sung, ưu tiên cấu trúc theo reference đã chọn, không phải chân lý tuyệt đối.
+- Ghi requested_k/actual_k, kích thước từng cụm, min_cluster_size, fit_seconds và seed. Training cost (nếu có) chỉ so sánh trong cùng không gian và định nghĩa; không thay thế silhouette hoặc so ngang giữa thuật toán khác định nghĩa.
+- Hồ sơ cụm ở thang gốc R/F/M: median, mean, tỷ lệ khách, tổng/tỷ lệ giá trị mua. Cân nhắc cụm rất nhỏ và outlier, khả năng hành động, tính giải thích.
+- Nếu đủ thời gian: chạy seed 42, 123, 2026, so sánh silhouette, phân bố cụm và mức ổn định gán cụm (ARI nếu triển khai đúng, không so trực tiếp số label). Không thu gom dữ liệu giao dịch lớn về driver.
+
+## 6. Lựa chọn mô hình cuối
+
+Sàng lọc ứng viên lỗi/suy biến, đối chiếu cùng không gian, tham khảo reference score, kiểm tra hồ sơ cụm và độ ổn định nếu có. Không đặt ngưỡng silhouette tùy tiện hoặc ép phải có 4/5 nhóm. Lưu bảng quyết định gồm model_id, K, biến đổi, điểm số, cluster sizes, ưu/nhược và lý do lựa chọn. Nếu mô hình có silhouette tốt nhưng cụm rất nhỏ hoặc khó giải thích, trình bày trade-off. Lưu preprocessing và model đã fit, reload và kiểm tra dự đoán trùng theo CustomerID.
+
+## 7. Phân tích ứng dụng
+
+Gán nhãn mô tả sau thực nghiệm dựa vào median/mean RFM, tỷ trọng giá trị mua và hành vi tương đối. Ví dụ loại chiến lược (không phải kết quả): ưu đãi giữ chân nhóm chi tiêu cao, voucher lần mua tiếp theo cho nhóm mua gần đây ít lần, kích hoạt nhóm lâu chưa mua từng có giá trị. KPI đề xuất như tỷ lệ mua lại hoặc tỷ lệ phản hồi chỉ là mục tiêu theo dõi, không phải hiệu quả đã đo. Không khẳng định churn hoặc khách mới thực sự nếu không đủ lịch sử.
+
+## 8. Benchmark mở rộng (nâng cao, sau Core)
+
+- Mức 1x, 2x, 5x; 10x nếu RAM/đĩa cho phép. Lấy số dòng thực từ raw, không ghi 541.909 nếu file thực khác. Nhân bản xác định bằng Spark, lưu HDFS riêng và ghi synthetic=true; chính sách duplicate của luồng benchmark phải giữ khối lượng để đo.
+- Đo đọc/parse/làm sạch/ghi Parquet; có thể đo tổng hợp RFM riêng nếu thiết kế dữ liệu nhân bản phù hợp. Không diễn giải RFM hoặc phân cụm của dữ liệu nhân bản là khách hàng thật.
+- Giữ cấu hình cluster/partitions, schema, định dạng và chính sách xử lý nhất quán trong so sánh. Đo elapsed time đến khi action hoàn tất (Spark lazy), ghi số dòng input/output, throughput rows/s, lỗi/OOM, tài nguyên nếu quan sát được.
+- Đề xuất một lượt warm-up và 3 lượt đo mỗi mức, báo median và khoảng dao động; nếu chỉ chạy được 1 lượt, ghi rõ. Tách khởi tạo/sinh dữ liệu khỏi thời gian ETL hoặc báo riêng. Nêu điều kiện cache/warm/cold, không chọn số đẹp.
+- So sánh 1 và 2 Worker chỉ khi thực sự cấu hình và kiểm chứng được; đây là scale-out trên một máy, không phải benchmark đa máy. Không tuyên bố Spark nhanh hơn pandas nếu không thực nghiệm công bằng.
+
+## 9. Kết quả cần chuyển cho báo cáo
+
+Bảng chất lượng, mô tả RFM, bảng metrics và biểu đồ K, model selection, hồ sơ/chiến lược từng cụm, benchmark nếu có, log cùng run_id, ảnh UI thật, cấu hình và hạn chế. Lưu số liệu thật từ Spark; biểu đồ giả chỉ dành cho thiết kế giao diện và phải ghi rõ minh họa, loại bỏ trước nộp.

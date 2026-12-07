@@ -1,64 +1,81 @@
-# Quy ước dữ liệu và mô hình — quyết định kỹ thuật ban đầu
+# Quy ước dữ liệu và mô hình
 
-## Nguồn dữ liệu
+Trạng thái: quy tắc thiết kế cho pipeline; chưa áp dụng thực nghiệm. Mọi thay đổi phải có lý do, kiểm thử và ghi vào manifest. Xem PROJECT_SPEC.md và ACCEPTANCE_CRITERIA.md.
 
-UCI Online Retail (Chen, 2015): https://archive.ics.uci.edu/dataset/352/online+retail
-- 541.909 bản ghi dòng mặt hàng; giai đoạn 01/12/2010 – 09/12/2011.
-- 8 trường theo tài liệu UCI. Cần kiểm chứng lại số liệu thực tế khi đọc dữ liệu.
-- Giá trị tiền tệ ban đầu: GBP (£); không tự đổi sang VND/USD nếu không có tỷ giá và mốc thời gian tương ứng.
+## 1. Nguồn và chuyển định dạng
 
-## Schema đầu vào
+- UCI Online Retail (Chen, 2015), https://archive.ics.uci.edu/dataset/352/online+retail ; DOI https://doi.org/10.24432/C5BW33.
+- UCI công bố 541.909 bản ghi dòng mặt hàng, 8 trường; giai đoạn 01/12/2010 – 09/12/2011. Xác minh số dòng, sheet, schema và thời gian thực tế sau khi tải. Không nhầm dòng mặt hàng với hóa đơn/khách hàng.
+- Đơn vị tiền GBP (£). Không quy đổi VND/USD hoặc gọi là doanh thu ròng khi đã loại hoàn trả.
+- Lưu file gốc cục bộ (không commit) và checksum SHA-256. Chuyển XLSX → CSV UTF-8 có header, quote/escape chuẩn; giữ dữ liệu thiếu, không làm sạch bằng Python tại bước này. Chuẩn hóa biểu diễn ngày thành yyyy-MM-dd HH:mm:ss khi chuyển định dạng, ghi rõ timezone phân tích (đề xuất UTC cho tính nhất quán, không khẳng định nguồn gốc múi giờ). Không suy diễn dữ liệu mất.
+- ID đọc dưới dạng chuỗi; nếu ô CustomerID là số nguyên Excel, xuất dạng không có .0; không làm mất leading zero của ID dạng text. HDFS raw chỉ chứa bản chuyển định dạng trước làm sạch.
 
-| Cột | Kiểu kỳ vọng trong Spark | Ghi chú |
-|---|---|---|
-| InvoiceNo | string | `C...` báo hủy; một hóa đơn có nhiều dòng mặt hàng |
-| StockCode | string | Không tự cast thành số |
-| Description | string nullable | Mô tả mặt hàng |
-| Quantity | integer | Số lượng, có thể âm khi hoàn trả |
-| InvoiceDate | timestamp | Mốc thời gian tạo hóa đơn |
-| UnitPrice | double hoặc decimal | Đơn giá £ |
-| CustomerID | string nullable | ID có thể thiếu; tránh định dạng `12345.0` |
-| Country | string | Quốc gia |
+## 2. Schema đầu vào và kiểu chuẩn
 
-## Làm sạch dữ liệu — quy tắc đề xuất, chưa áp dụng
+Spark đọc raw với schema 8 cột string, kiểm tra header đúng; xử lý malformed CSV/parse có thống kê và báo lỗi schema. Sau đó cast rõ ràng:
 
-1. Chuẩn hóa kiểu dữ liệu và thời gian; thống kê lỗi parse.
-2. Bỏ dòng không có CustomerID hoặc InvoiceDate cho mục tiêu RFM, nhưng giữ số lượng lỗi trong báo cáo chất lượng.
-3. Loại hóa đơn hủy (`InvoiceNo` bắt đầu `C`), Quantity <= 0 và UnitPrice <= 0 cho phân tích doanh thu mua hàng hợp lệ. Bảo lưu số bản ghi bị loại để giải thích thiên lệch.
-4. Phân biệt dòng trùng dữ liệu thực với nhiều dòng sản phẩm giống nhau hợp lệ trên cùng một hóa đơn. **Không tự động `dropDuplicates()` mọi cột** mà không có nguyên tắc.
-5. Thành tiền dòng = Quantity * UnitPrice, dùng độ chính xác và xử lý lỗi số thích hợp.
-6. Ghi Parquet vào HDFS, không đưa dữ liệu lớn về driver bằng `collect()`.
+| Cột | Kiểu chuẩn | Ghi chú |
+| --- | --- | --- |
+| InvoiceNo | string | trim; hóa đơn bắt đầu C/c là hủy |
+| StockCode | string | giữ chữ và số, không cast thành số |
+| Description | string nullable | giữ mô tả; thiếu không tự loại nếu vẫn tính được RFM |
+| Quantity | long | số nguyên, >0 cho giao dịch mua |
+| InvoiceDate | timestamp | parse đúng format đã công bố; thiếu/sai loại |
+| UnitPrice | decimal(20,6) | >0, GBP; kiểm tra tràn và sai kiểu |
+| CustomerID | string | trim; rỗng/null/sai biểu diễn thì loại |
+| Country | string nullable | thiếu theo dõi, không tự suy ra quốc gia |
 
-## Định nghĩa RFM — quy tắc đề xuất
+Tổng tiền dòng LineAmount = Quantity × UnitPrice, dùng decimal đủ precision/scale để bảo toàn số liệu (đề xuất decimal(38,6), kiểm tra overflow). Chỉ chuyển sang double ở đặc trưng ML hoặc hiển thị. Nếu dữ liệu thực có precision vượt quy ước, cập nhật schema và kiểm thử trước khi tiếp tục.
 
-- `analysis_date = date(max(InvoiceDate hợp lệ)) + 1 ngày` để tránh phụ thuộc đồng hồ 2026.
-- R = số ngày giữa analysis_date và ngày mua gần nhất của từng khách.
-- F = countDistinct(InvoiceNo) của các giao dịch mua hợp lệ.
-- M = sum(Quantity * UnitPrice) trên các dòng mua hợp lệ, giữ đơn vị GBP.
-- Mỗi CustomerID hợp lệ chỉ có một dòng trong bảng RFM.
-- Khi minh họa trên dashboard cần ghi rõ đây là phân tích **lịch sử 2010–2011**, không phải hành vi khách hàng hiện tại.
+## 3. Chính sách làm sạch
 
-## Clustering — quy tắc đề xuất
+Bắt buộc xuất số lỗi theo từng điều kiện (có thể chồng lấn), đồng thời xuất số loại theo lý do đầu tiên để đối soát tổng. Thứ tự đề xuất:
 
-- Kiểm tra phân phối R/F/M, thử log1p cho các biến lệch phải khi phù hợp, sau đó StandardScaler trong Spark Pipeline.
-- Huấn luyện MLlib K-means với seed cố định; thử K=2..8 (điều chỉnh theo số lượng khách thực tế).
-- So sánh Silhouette (squared Euclidean) và kích thước các cụm, tránh cluster quá nhỏ hoặc không giải thích được.
-- Tên nhóm VIP/trung thành/có nguy cơ chỉ được gán **sau khi** phân tích RFM thực tế.
-- Nếu có thời gian, thêm Bisecting K-means làm đối chứng; không cố gắng làm song song khi pipeline chính chưa ổn định.
+1. Dòng CSV lỗi cấu trúc/parse không thể phục hồi.
+2. CustomerID thiếu/rỗng hoặc không hợp lệ theo quy tắc định danh.
+3. InvoiceNo thiếu/rỗng hoặc InvoiceDate thiếu/sai.
+4. Hóa đơn hủy (InvoiceNo bắt đầu C/c).
+5. Quantity không parse được, không nguyên hoặc <=0.
+6. UnitPrice không parse được hoặc <=0.
+7. LineAmount null/tràn kiểu.
 
-## Phân vùng dữ liệu dự kiến
+Đếm duplicate chính xác trên 8 trường chuẩn hóa; **giữ các dòng trùng ở pipeline chính** khi không có khóa dòng mặt hàng đáng tin cậy để phân biệt giao dịch lặp hợp lệ và lỗi dữ liệu. Ghi số nhóm/dòng trùng, giải thích nguy cơ overcount; nếu làm độ nhạy, tạo run riêng loại duplicate và đối chiếu. Không dropDuplicates toàn bộ mặc định, không xóa outlier chi tiêu lớn chỉ vì giá trị lớn; khảo sát min/median/max, percentile, giá trị cực đoan và nêu ảnh hưởng. Báo thiếu StockCode/Description/Country nhưng giữ khi RFM vẫn xác định được. Không xóa theo quốc gia trừ khi thay đổi phạm vi nghiên cứu có lý do.
 
-- `/bigdata/raw/online_retail/`: CSV sau chuyển định dạng, trước khi làm sạch.
-- `/bigdata/clean/transactions/`: Parquet đã làm sạch.
-- `/bigdata/features/rfm/`: Parquet RFM.
-- `/bigdata/results/customer_segments/`: customer -> cluster + RFM.
-- `/bigdata/models/kmeans/`: mô hình đã huấn luyện (nếu MLlib lưu trực tiếp HDFS).
+Đối soát: raw_count = clean_count + tổng rejected_count theo lý do loại trừ độc lập, kể cả malformed. Ghi số hóa đơn/khách hàng distinct, min/max date, tổng LineAmount của clean. Parquet clean trên HDFS chứa 8 trường chuẩn và LineAmount. Nếu clean rỗng hoặc số tiền lỗi, fail rõ ràng.
 
-## Điều cần xác minh và đưa vào báo cáo thực nghiệm
+## 4. RFM và invariant
 
-- Row count trước/sau mỗi tiêu chí làm sạch.
-- Số distinct CustomerID, InvoiceNo sau làm sạch.
-- Phân phối RFM (min/median/max, skew/outliers).
-- Silhouette theo K và số khách trong từng cụm.
-- Tổng doanh thu theo cụm / % đóng góp.
-- Kết quả công bố dựa trên log và tệp thực, **không tạo số liệu minh họa rồi gọi là kết quả chạy**.
+- analysis_date = ngày của max InvoiceDate hợp lệ + 1 ngày, cố định cho toàn bộ run; không dùng ngày hiện tại.
+- Recency (R) = datediff(analysis_date, ngày mua gần nhất); R >=1.
+- Frequency (F) = countDistinct(InvoiceNo) của khách hàng, không đếm số dòng; F >=1.
+- Monetary (M) = sum(LineAmount) trên toàn bộ dòng mua hợp lệ của khách; M >0, GBP, không phải net revenue.
+- Bảng features: CustomerID string, Recency integer, Frequency long, Monetary decimal(38,6), LastPurchaseDate date, AnalysisDate date. Một dòng mỗi khách, không thiếu/NaN ở RFM.
+- count(RFM) = distinct CustomerID clean; sum(Monetary) = sum(LineAmount) clean (so sánh decimal, không so khớp float tuyệt đối).
+- Tổng F theo khách khớp số cặp CustomerID–InvoiceNo distinct, không nhất thiết khớp InvoiceNo distinct nếu dữ liệu có invoice dùng cho nhiều ID; kiểm tra và ghi nhận trường hợp đó.
+
+## 5. Dữ liệu mô hình
+
+Dùng chính xác R/F/M, không đưa CustomerID hoặc cluster label vào feature vector. Baseline dùng đặc trưng raw double. Cải tiến thử StandardScaler và log1p rồi StandardScaler. Giữ thông tin biến đổi, seed, K, thứ tự đặc trưng và cấu hình trong model/manifest. Chọn kết quả dựa trên thực nghiệm; không tự gán K hay tên cụm. Không thay đổi tập khách hàng giữa các ứng viên nếu không tách thành nghiên cứu độ nhạy.
+
+## 6. Contract kết quả và export
+
+Các tên trường dưới đây là interface đích giữa Spark và dashboard, mọi thay đổi schema phải đồng bộ producer/consumer/test.
+
+| File | Trường bắt buộc |
+| --- | --- |
+| manifest.json | schema_version, run_id, status, source_sha256, analysis_date, source_period, currency, versions, resource_config, selected_model_id, requested_k, actual_k, feature_variant, seed, files (tên tệp, số dòng nếu dạng bảng) |
+| data_quality.json | raw_count, clean_count, rejected_count_by_reason, diagnostic_counts, duplicate_extra_rows, distinct_customers, distinct_invoices, distinct_customer_invoice_pairs, clean_total_amount, date_min, date_max |
+| rfm_summary.csv | feature, count, min, p25, median, p75, max, mean |
+| model_metrics.csv | model_id, algorithm, feature_variant, requested_k, actual_k, seed, status, silhouette_native, silhouette_reference, fit_seconds, min_cluster_size, cluster_sizes, failure_reason |
+| customer_segments.csv | CustomerID, Recency, Frequency, Monetary, Cluster |
+| segment_profiles.csv | Cluster, CustomerCount, CustomerShare, MonetaryTotal, MonetaryShare, RecencyMean, RecencyMedian, FrequencyMean, FrequencyMedian, MonetaryMean, MonetaryMedian |
+| segment_strategies.csv | Cluster, SegmentName, Evidence, Strategy, SuggestedKPI, Limitation |
+
+- Cluster là ID integer từ model được chọn, không giả định Cluster 0 là VIP. SegmentName do nhóm gán sau khi xem hồ sơ, có căn cứ; đủ một dòng cho mỗi cluster thực.
+- Tỷ trọng lưu dạng 0..1; tổng CustomerShare/MonetaryShare xấp xỉ 1; không cộng tỷ lệ đã làm tròn để kiểm chứng.
+- CSV UTF-8, header một lần, decimal dùng dấu chấm; giá trị không có để trống theo schema. JSON UTF-8; số tiền decimal có thể biểu diễn chuỗi để tránh mất precision, dashboard parse có kiểm tra. cluster_sizes biểu diễn JSON object trong một ô CSV. Không ghi số không đo được thành 0.
+- Chỉ công bố bundle khi status=complete và các tệp của đúng run đã được đối soát. Xem ARCHITECTURE.md để biết đường dẫn HDFS và quy trình export.
+
+## 7. Benchmark và dữ liệu mẫu
+
+Dữ liệu kiểm thử nhỏ và dữ liệu mô phỏng tăng quy mô lưu riêng, có cờ synthetic/benchmark. Không đưa vào bộ dữ liệu thật, không tính chung RFM hoặc metrics chính. Benchmark dùng để đo ETL, không dùng chứng minh chất lượng phân khúc.
