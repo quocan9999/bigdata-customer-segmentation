@@ -157,3 +157,31 @@ Chưa đặt tên/chiến lược chính thức, chưa có dashboard/benchmark. 
 | P5.4 | [RFM mean/median sơ bộ theo cụm](../outputs/p5-20261208T073837/charts/P5_04_Selected_RFM_Profiles.png) |
 
 Giữ tỷ lệ ảnh khi đưa vào Word/PPT. Ảnh Worker dài nên đính kèm đầy đủ trong phụ lục/trang riêng; ba ảnh Terminal là replay số liệu đã lưu, không phải lần chạy mới. Master/Worker hiển thị cả lịch sử kiểm thử lỗi có chủ đích; dùng exit code/validation gốc để kết luận. ZIP/manifest/JSON/log/source snapshot và 4 biểu đồ gốc giữ nguyên. Bổ sung ảnh chưa thay thế người dùng nghiệm thu P5; P5 đã được người dùng nghiệm thu, cho phép commit riêng và triển khai P6.
+
+## P6 — Kết quả đã xác minh
+
+P6 đạt AC-08/09 kỹ thuật, run `p6-20261208T101115-verified`, apps `app-20261208032127-0031`/`app-20261208032223-0032`; 4338 khách, F=18532, exact M=8911407.904000 GBP; 4 nhóm có profile/chiến lược, bundle complete đã kiểm chứng độc lập. P5 đã commit `6b8a91b`. P6 đã được người dùng nghiệm thu AC-08/09 ngày 08/12/2026; chưa commit/push, chưa triển khai P7; AC-01 vẫn mở. [Biên bản và hướng dẫn ảnh thủ công](P6_SEGMENT_ANALYSIS_REPORT.md).
+
+Dùng bảng hồ sơ, chiến lược/KPI và caption P6.1–P6.4 ở biên bản; bốn hình PNG có source/hash trong charts/manifest.json. Nhấn mạnh 724 VIP/16,69% khách/65,09% giá trị mua, không gọi net revenue/churn hay đo hiệu quả chiến dịch. Đã có đủ 6 ảnh UI P6 thủ công; dùng đúng caption P6.UI.1–6, bốn PNG phân tích là các hình riêng.
+
+Bổ sung ảnh P6 ngày 08/12/2026: đủ [6 ảnh nguyên bản và manifest SHA-256](../report/screenshots/P6/). Người dùng đã nghiệm thu AC-08/09; không sửa ZIP/log/bundle lịch sử. Caption và 4 biểu đồ nằm ở biên bản P6, mục 13; AC-01 vẫn mở, chưa P7.
+
+## Ảnh P6 thủ công đã lưu và nghiệm thu
+
+P6 đã được người dùng nghiệm thu AC-08 và AC-09 ngày 08/12/2026; đủ 6 ảnh chụp thủ công nguyên bản. AC-01 vẫn mở vì giảng viên chưa duyệt dataset. P6 chưa commit/push; chưa triển khai P7.
+
+| Chú thích | Ảnh nguyên bản | Kích thước (px) | Nội dung/giới hạn |
+| --- | --- | --- | --- |
+| P6.UI.1 | [P6_01_HDFS_Segment_Profiles.png](../report/screenshots/P6/P6_01_HDFS_Segment_Profiles.png) | 1432 × 782 | HDFS Browse Directory hiển thị namespace segment_profiles của đúng run P6, _SUCCESS và part Parquet; tên part khớp log listing đã lưu. Không suy số dòng từ kích thước file. |
+| P6.UI.2 | [P6_02_HDFS_Dashboard_Bundle.png](../report/screenshots/P6/P6_02_HDFS_Dashboard_Bundle.png) | 1432 × 1109 | HDFS Browse Directory hiển thị đúng run P6/bundle, _SUCCESS và 17 entry cấp đầu gồm CSV/JSON/provenance. Thư mục .parts là dữ liệu trung gian; không nhầm 17 entry với 37 file của bundle host. |
+| P6.UI.3 | [P6_03_Spark_Master.png](../report/screenshots/P6/P6_03_Spark_Master.png) | 1432 × 1612 | Spark Master ALIVE, một worker ALIVE; hai ứng dụng P6 Analyze và Export hiện FINISHED và có Application ID khớp JSON/log. Bảng còn gồm lần chạy lỗi, fixture và negative test; dùng exit code/gate để kết luận. |
+| P6.UI.4 | [P6_04_Spark_Worker.png](../report/screenshots/P6/P6_04_Spark_Worker.png) | 1433 × 785 | Phần cuối bảng executor của Spark Worker, hiển thị rõ hai app P6 Analyze/Export. Ảnh người dùng cung cấp không gồm header Worker/tài nguyên. KILLED là trạng thái executor sau cleanup, không thay thế exit code/gate ứng dụng. |
+| P6.UI.5 | [P6_05_Segment_Overview.png](../report/screenshots/P6/P6_05_Segment_Overview.png) | 1440 × 852 | Terminal hiển thị lại CSV/JSON đã lưu: run/app, nguồn HDFS, model/K/seed/AnalysisDate, bốn phân khúc, mean/median RFM, tổng Frequency/Monetary và mức tập trung giá trị mua VIP. Không chạy lại Spark. |
+| P6.UI.6 | [P6_06_Strategy_Validation.png](../report/screenshots/P6/P6_06_Strategy_Validation.png) | 1440 × 852 | Terminal hiển thị lại chiến lược/KPI đề xuất, readback, prediction/RFM unchanged, 0 vi phạm, manifest/hash/provenance, regression, recovery và FSCK. KPI chưa đo, dữ liệu không xác nhận churn. Trạng thái pending trên ảnh là thời điểm trước xác nhận nghiệm thu mới. |
+
+- [P6_01_Customer_Count_Share.png](../outputs/p6-20261208T101115-verified/charts/P6_01_Customer_Count_Share.png): Hình P6.1. Số lượng và tỷ trọng khách theo Cluster ID; tổng từ bundle đã đối soát.
+- [P6_02_Valid_Purchase_Value_Share.png](../outputs/p6-20261208T101115-verified/charts/P6_02_Valid_Purchase_Value_Share.png): Hình P6.2. Tỷ trọng và tổng giá trị mua hợp lệ, không phải doanh thu ròng; nhãn làm tròn hai số lẻ.
+- [P6_03_RFM_Mean_Median.png](../outputs/p6-20261208T101115-verified/charts/P6_03_RFM_Mean_Median.png): Hình P6.3. Mean double và median Spark percentile_approx accuracy=10000; ba trục độc lập, không so trực tiếp đơn vị R/F/M.
+- [P6_04_Customer_RFM_Pairs.png](../outputs/p6-20261208T101115-verified/charts/P6_04_Customer_RFM_Pairs.png): Hình P6.4. Tất cả khách trong CSV, không lấy mẫu/bỏ outlier; trục log10 chỉ để hiển thị, không fit lại hoặc đổi RFM.
+
+Ảnh Terminal thể hiện pending trước xác nhận mới; không sửa ảnh. Worker là chi tiết executor, không có header. [Manifest ảnh](../report/screenshots/P6/manifest.json).

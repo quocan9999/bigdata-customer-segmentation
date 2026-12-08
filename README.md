@@ -19,7 +19,7 @@ Bộ đặc tả được lập dựa trên [kế hoạch đồ án chính thứ
 | [HANDOFF_WORD_PPT](docs/HANDOFF_WORD_PPT.md) | Bàn giao báo cáo và PPT |
 | [AGENTS.md](AGENTS.md) | Quy tắc làm việc cho coding agent |
 
-**Trạng thái ngày 08/12/2026:** P1 `942ffb4`, P2 `c4c8df0`, P3 `d21ddce`, P4 `cad3839` đã nghiệm thu và commit riêng. P5 đạt AC-06/07 kỹ thuật, run `p5-20261208T073837`, 15 K-means + 7 Bisecting; chọn `kmeans-log_standard-k4-s42`, silhouette0.499032, 4338 khách; reload/readback/từng khách PASS, 0 vi phạm. AC-A1 và phần seed AC-A3 có minh chứng, P5 đã được người dùng nghiệm thu AC-06/07, AC-A1 và phần seed AC-A3; cho phép chốt commit riêng và triển khai P6, AC-01 vẫn mở. Xem [biên bản P5](docs/P5_MODEL_TRAINING_REPORT.md). Không có dashboard hoặc benchmark mở rộng.
+**Trạng thái ngày 08/12/2026:** P6 đạt AC-08/09 kỹ thuật, run `p6-20261208T101115-verified`, apps `app-20261208032127-0031`/`app-20261208032223-0032`; 4338 khách, F=18532, exact M=8911407.904000 GBP; 4 nhóm có profile/chiến lược, bundle complete đã kiểm chứng độc lập. P5 đã commit `6b8a91b`. P6 đã được người dùng nghiệm thu AC-08/09 ngày 08/12/2026; chưa commit/push, chưa triển khai P7; AC-01 vẫn mở. Xem [biên bản P6](docs/P6_SEGMENT_ANALYSIS_REPORT.md).
 
 ## 0. Phạm vi kiến trúc
 
@@ -292,3 +292,9 @@ Kết quả P5: P5 đạt AC-06/07 kỹ thuật, run `p5-20261208T073837`, 15 K-
 Bản chốt ghim source run/manifest SHA vào đúng ZIP P4 người dùng đã nghiệm thu, không suy identity từ thư mục đang kiểm. Nếu host export gián đoạn, dùng cùng lệnh nguồn/run với `--stage final --export-only` (không cần decision file); chỉ đọc report HDFS đã có `_SUCCESS`, không spark-submit/claim/fit. Có thể thêm `--export-dir outputs/<run_id>/recovery`. File đã có phải giống payload (JSON cho phép khác LF/CRLF); giữ nguyên byte/mtime, chỉ tạo file thiếu. Nếu khác nội dung, dừng và giữ file cũ, không âm thầm ghi đè. `verify_clustering_bundle.py` dùng exception thật kể cả `python -O`, kiểm cả CSV metrics và đủ ma trận A1, không chỉ JSON. Test/audit sau review xác minh các guard này mà không fit lại 22 model nghiên cứu.
 
 Đã bổ sung 7 ảnh P5 nguyên bản tại [report/screenshots/P5/](report/screenshots/P5/), kèm [manifest SHA-256/kích thước/nguồn](report/screenshots/P5/manifest.json). Caption P5.UI.1–P5.UI.7 và liên kết trực tiếp 4 PNG biểu đồ ở [biên bản P5, mục11](docs/P5_MODEL_TRAINING_REPORT.md#11-bổ-sung-7-ảnh-minh-chứng-p5-do-người-dùng-chụp-thủ-công) và [bàn giao Word/PPT](docs/HANDOFF_WORD_PPT.md). Ba ảnh Terminal đọc lại số liệu đã lưu; không chạy lại Spark. Ảnh nằm ngoài ZIP gốc, toàn bộ ZIP/manifest/JSON/log thực nghiệm giữ nguyên; P5 đã được người dùng nghiệm thu, cho phép commit riêng và triển khai P6.
+
+## P6 — Kết quả đã xác minh
+
+P6 đạt AC-08/09 kỹ thuật, run `p6-20261208T101115-verified`, apps `app-20261208032127-0031`/`app-20261208032223-0032`; 4338 khách, F=18532, exact M=8911407.904000 GBP; 4 nhóm có profile/chiến lược, bundle complete đã kiểm chứng độc lập. P5 đã commit `6b8a91b`. P6 đã được người dùng nghiệm thu AC-08/09 ngày 08/12/2026; chưa commit/push, chưa triển khai P7; AC-01 vẫn mở. [Biên bản và hướng dẫn ảnh thủ công](docs/P6_SEGMENT_ANALYSIS_REPORT.md).
+
+Bổ sung ảnh P6 ngày 08/12/2026: đủ [6 ảnh nguyên bản và manifest SHA-256](report/screenshots/P6/). Người dùng đã nghiệm thu AC-08/09; không sửa ZIP/log/bundle lịch sử. Caption và 4 biểu đồ nằm ở biên bản P6, mục 13; AC-01 vẫn mở, chưa P7.

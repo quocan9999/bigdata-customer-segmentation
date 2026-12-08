@@ -91,3 +91,11 @@ Các tên trường dưới đây là interface đích giữa Spark và dashboar
 ## 7. Benchmark và dữ liệu mẫu
 
 Dữ liệu kiểm thử nhỏ và dữ liệu mô phỏng tăng quy mô lưu riêng, có cờ synthetic/benchmark. Không đưa vào bộ dữ liệu thật, không tính chung RFM hoặc metrics chính. Benchmark dùng để đo ETL, không dùng chứng minh chất lượng phân khúc.
+
+## P6 — Kết quả đã xác minh
+
+P6 đạt AC-08/09 kỹ thuật, run `p6-20261208T101115-verified`, apps `app-20261208032127-0031`/`app-20261208032223-0032`; 4338 khách, F=18532, exact M=8911407.904000 GBP; 4 nhóm có profile/chiến lược, bundle complete đã kiểm chứng độc lập. P5 đã commit `6b8a91b`. P6 đã được người dùng nghiệm thu AC-08/09 ngày 08/12/2026; chưa commit/push, chưa triển khai P7; AC-01 vẫn mở. [Biên bản và hướng dẫn ảnh thủ công](P6_SEGMENT_ANALYSIS_REPORT.md).
+
+P6 cụ thể hóa bundle `dashboard-bundle-v1`: 11 cột profiles theo thứ tự bảng trên; Cluster int/count long/MonetaryTotal decimal(38,6), các mean/median/share double. Strategies UTF-8 đúng 6 cột; mapping ghim source run/model/manifest SHA. Source metadata inherited nguyên byte; manifest có `sources.P2..P6`, per-file provenance/byte/SHA/rows, dataset approval pending. Median percentile_approx accuracy10000 và rank tolerance max(1,ceil(n/10000)); tiền tổng không xấp xỉ. Verifier stdlib tự kiểm chain và full7cột, P7 có thể chạy offline.
+
+Ghi nhận mới: P6 đã được người dùng nghiệm thu AC-08 và AC-09 ngày 08/12/2026; đủ 6 ảnh chụp thủ công nguyên bản. AC-01 vẫn mở vì giảng viên chưa duyệt dataset. P6 chưa commit/push; chưa triển khai P7. Nghiệm thu này không thay schema, kiến trúc hoặc manifest lịch sử; [ảnh/caption P6](P6_SEGMENT_ANALYSIS_REPORT.md#13-bổ-sung-6-ảnh-thủ-công-và-nghiệm-thu-p6).
