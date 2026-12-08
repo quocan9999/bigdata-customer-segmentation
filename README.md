@@ -310,10 +310,12 @@ py -3.11 -m venv .venv
 pwsh -File scripts/run_dashboard.ps1
 ```
 
-Mở [localhost:8501](http://localhost:8501). Python cần-Xutf8 qua launcher để verifier lịch sử đọc đúng Unicode; localhost mặc định8501, port bận báo lỗi, tùy chọn-Port/-BundleDir. Chỉ đọc bundle P6 đã nghiệm thu và xác minh mỗi tương tác; không chạy Hadoop/Spark/ETL hoặc huấn luyện khi demo.
+Mở [localhost:8501](http://localhost:8501). Python cần `-X utf8` qua launcher để verifier lịch sử đọc đúng Unicode; localhost mặc định 8501, port bận báo lỗi, tùy chọn-Port/-BundleDir. Chỉ đọc bundle P6 đã nghiệm thu và xác minh mỗi tương tác; không chạy Hadoop/Spark/ETL hoặc huấn luyện khi demo.
 
-Sáu trang: Tổng quan4KPI/donut/giá trị mua; Chất lượng dòng hàng/pipeline; RFM; Mô hình/so sánh; Phân khúc/chiến lược; Tra cứu/CSV. Số Việt Nam, thông tin nguồn thu gọn, lọc nâng cao thu gọn, nhãn nhóm ngắn. Giữ ID string và Decimal6số lẻ; số hiển thị được làm tròn riêng. Native chỉ so trực tiếp cùng không gian; KPI marketing chưa đo.
+Sáu trang: Tổng quan 4 KPI/donut/giá trị mua; Chất lượng dòng hàng/pipeline; RFM; Mô hình/so sánh; Phân khúc/chiến lược; Tra cứu/CSV. Số Việt Nam, thông tin nguồn thu gọn, lọc nâng cao thu gọn, nhãn nhóm ngắn. Giữ ID string và Decimal 6 số lẻ; số hiển thị được làm tròn riêng. Native chỉ so trực tiếp cùng không gian; KPI marketing chưa đo.
 
-Kiểm thử với requirements-dashboard-dev.txt: `.venv\Scripts\python.exe -X utf8 -m unittest discover -s tests -v`. Kết quả86discovered,57pass/29Spark-hostskip; riêng P7 14/14PASS. Browser thật18lượt ở đúng1920×1080,1440×900,1024×900; đã kiểm filter/reset/empty/CSV, số Việt Nam, nhãnReference và layout.
+Kiểm thử với requirements-dashboard-dev.txt: `.venv\Scripts\python.exe -X utf8 -m unittest discover -s tests -v`. Kết quả 86 bài, 57 pass/29 Spark host skip; riêng P7 14/14 PASS. Browser thật 18 lượt ở đúng 1920×1080,1440×900,1024×900; đã kiểm filter/reset/empty/CSV, số Việt Nam, nhãn Reference và layout.
 
-[Minh chứng UX](outputs/p7-ux-20261208T141444/), [ZIP UX](outputs/p7-ux-20261208T141444-evidence.zip), [P7 trước cải tiến được bảo toàn](outputs/p7-20261208T132840-evidence.zip). Không lưu được PNG qua tool do giới hạn filePath; hướng dẫn ảnh thủ công trong biên bản, ứng dụng giữ chạy local. Word chính thức mụcIV tuần8–9 có yêu cầu duyệt dataset: AC-01 vẫn mở trong tài liệu quản lý, không xuất hiện trên ứng dụng.
+[Minh chứng UX](outputs/p7-ux-20261208T141444/), [ZIP UX](outputs/p7-ux-20261208T141444-evidence.zip), [P7 trước cải tiến được bảo toàn](outputs/p7-20261208T132840-evidence.zip). Không lưu được PNG qua tool do giới hạn filePath; hướng dẫn ảnh thủ công trong biên bản, ứng dụng giữ chạy local. Word chính thức mục IV tuần 8–9 có yêu cầu duyệt dataset: AC-01 vẫn mở trong tài liệu quản lý, không xuất hiện trên ứng dụng.
+
+Bàn giao Git: P7 đã commit [`ecb8c70`](https://github.com/quocan9999/bigdata-customer-segmentation/commit/ecb8c70211887bc84aae91bfc4b78d53edb59cdf) và push bình thường lên develop; đã đối chiếu remote HEAD khớp local. [Biên bản bàn giao Git cuối](outputs/p7-ux-20261208T141444/git_delivery.json) ghi HEAD sau cập nhật tài liệu. Checkout main nguyên trạng; chưa P8/P9.

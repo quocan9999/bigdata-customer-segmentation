@@ -27,7 +27,7 @@ Loader vẫn hash tất cả file mỗi rerun, cache proof theo snapshot bytes b
 
 Run/Application/model ID dài, SHA, mã nghiệm thu, đường dẫn nội bộ và trạng thái giảng viên duyệt đã bỏ khỏi nội dung chính. Nguồn/run/model/hash chỉ nằm trong “Thông tin dữ liệu” thu gọn; trạng thái duyệt dataset hoàn toàn không hiện trên ứng dụng. Giới hạn cần hiểu đặt đúng nơi: giá trị mua không phải doanh thu ròng ở Tổng quan; KPI chưa đo/không xác nhận churn ở trang phân khúc.
 
-Số hiển thị: 4.338;65,09%;0,4990;8,91triệuGBP. RFM/Monetary hiển thị là bản sao định dạng, không đổi dữ liệu. Bảng summary dùng kiểu số thật; date của bảng khách có kiểu date và format ngày/tháng/năm. CustomerID nguồn giữ string, Monetary nguồn và phép cộng/filter/CSV giữ Decimal6số lẻ. CSV UTF-8 BOM vẫn gồm 7cột nguồn + SegmentName.
+Số hiển thị: 4.338;65,09%;0,4990;8,91triệuGBP. RFM/Monetary hiển thị là bản sao định dạng, không đổi dữ liệu. Bảng summary dùng kiểu số thật; date của bảng khách có kiểu date và format ngày/tháng/năm. CustomerID nguồn giữ string, Monetary nguồn và phép cộng/filter/CSV giữ Decimal 6 số lẻ. CSV UTF-8 BOM vẫn gồm 7cột nguồn + SegmentName.
 
 ## 3. Đối soát số liệu
 
@@ -58,7 +58,7 @@ Các giá trị UI lấy từ bundle, không hardcode KPI. Không tuyên bố K4
 
 ## 5. Trình duyệt thật
 
-Đã mở và tự quan sát cả sáu trang. [Ma trận cuối](../outputs/p7-ux-20261208T141444/browser_exact_viewports.json): **18/18 lượt đúng1920×1080,1440×900,1024×900**, không lỗi render/tràn ngang toàn trang/metadata quản lý trong nội dung chính. Tool native-window resize ban đầu chỉ đạt1920×1051; đã bổ sung viewport bằng API emulation được hỗ trợ, đo innerWidth/innerHeight thật, giữ hồ sơ ban đầu.
+Đã mở và tự quan sát cả sáu trang. [Ma trận cuối](../outputs/p7-ux-20261208T141444/browser_exact_viewports.json): **18/18 lượt đúng 1920×1080,1440×900,1024×900**, không lỗi render/tràn ngang toàn trang/metadata quản lý trong nội dung chính. Tool native-window resize ban đầu chỉ đạt1920×1051; đã bổ sung viewport bằng API emulation được hỗ trợ, đo innerWidth/innerHeight thật, giữ hồ sơ ban đầu.
 
 Ở1024px, KPI4thẻ chuyển2×2, cặp chart xếp dọc; nhãnbar có khoảng trống nên không bị cắt, nhãn nhóm ngắn không chật. Bảng rộng có cuộn nội bộ. Không khẳng định mọi thiết bị hoặc trình duyệt đều được kiểm.
 
@@ -68,7 +68,7 @@ Tool vẫn bị giới hạn ghi PNG vào worktree đã ghi nhận ở P7 trư�
 
 ## 6. Dataset approval và AC-01
 
-Đã đọc toàn bộ [file Word chính thức](Ke%20hoach%20Do%20an%20mon%20hoc%20Nhap%20mon%20Big%20data_SV%20%281%29.docx). Mục IV, bảng tuần8–9 ghi “Tìm bộ dữ liệu phù hợp với bài toán (dùng dữ liệu gợi ý hoặc tự tìm, cần được duyệt)”. Vì vậy điều kiện duyệt dataset có căn cứ, không phải yêu cầu tự đặt. AC-01 vẫn mở do chưa có xác nhận, chỉ theo dõi trong tài liệu quản lý; không suy diễn giảng viên đã duyệt và không sửa manifest lịch sử. [Text trích xuất có chỉ mục](../outputs/p7-ux-20261208T141444/official_requirements_extracted.txt).
+Đã đọc toàn bộ [file Word chính thức](Ke%20hoach%20Do%20an%20mon%20hoc%20Nhap%20mon%20Big%20data_SV%20%281%29.docx). Mục IV, bảng tuần 8–9 ghi “Tìm bộ dữ liệu phù hợp với bài toán (dùng dữ liệu gợi ý hoặc tự tìm, cần được duyệt)”. Vì vậy điều kiện duyệt dataset có căn cứ, không phải yêu cầu tự đặt. AC-01 vẫn mở do chưa có xác nhận, chỉ theo dõi trong tài liệu quản lý; không suy diễn giảng viên đã duyệt và không sửa manifest lịch sử. [Text trích xuất có chỉ mục](../outputs/p7-ux-20261208T141444/official_requirements_extracted.txt).
 
 ## 7. Chạy và demo
 
@@ -93,3 +93,7 @@ Chụp thủ công ở1440px+ sau khi trang hoàn tất; cuộn thêm phần dư
 Đã kiểm status/branch/worktree/remote/history; local/remote develop chưa tồn tại nên đổi tên nhánh tại worktree hiện tại, không checkout main hoặc viết lại lịch sử. Sau kiểm thử/review staged diff, commit P7 và push bình thường theo ủy quyền. [GitHub develop](https://github.com/quocan9999/bigdata-customer-segmentation/tree/develop); proof HEAD local=remote và SHA commit được lưu trong biên bản bàn giao của run UX. Không force push/merge main/xóa nhánh remote. Không commit raw, ZIP, logs, venv/cache hoặc secrets.
 
 Giữ nguyên toàn bộ minh chứng P1–P7 đầu, nguồn P1–P6 và bundle. AC-10 đạt kỹ thuật, giao diện mới chờ người dùng review. AC-01 mở; P8/P9 chưa triển khai. Giới hạn còn lại: dữ liệu lịch sử, KPI chiến lược chưa đo, chưa đo benchmark/độ nhạy bổ sung; ảnh thủ công mới chờ bổ sung.
+
+## 9. Xác minh bàn giao develop
+
+Commit mã nguồn/UI P7: [`ecb8c70211887bc84aae91bfc4b78d53edb59cdf`](https://github.com/quocan9999/bigdata-customer-segmentation/commit/ecb8c70211887bc84aae91bfc4b78d53edb59cdf). Đã chạy `git push -u origin develop` thành công và đối chiếu remote HEAD bằng local. Cập nhật tài liệu bàn giao được commit riêng; [Git receipt cuối](../outputs/p7-ux-20261208T141444/git_delivery.json) ghi HEAD cuối và xác minh lần cuối. Nhánh develop giữ toàn bộ lịch sử P1–P7, không force/merge main/xóa nhánh remote; main không checkout hoặc thay đổi.
