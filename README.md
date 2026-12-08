@@ -1,174 +1,539 @@
-# Phân khúc khách hàng bằng Hadoop, Spark và RFM
+# Phân khúc khách hàng từ dữ liệu giao dịch lớn
 
-Đồ án Nhập môn Big Data, đề tài 6: dùng lịch sử giao dịch UCI Online Retail để tạo RFM, so sánh K-means/Bisecting K-means và trình bày phân khúc trên Dashboard tiếng Việt. Xử lý giao dịch bằng PySpark DataFrame/MLlib trên HDFS; Dashboard chỉ đọc bundle nhỏ đã xác minh, không huấn luyện khi mở trang.
+*Customer Segmentation Using Hadoop, Apache Spark and RFM Analysis*
 
-P1–P7 đã được người dùng nghiệm thu; P7 AC-10 hoàn tất cả kỹ thuật và giao diện. P8 đã được người dùng nghiệm thu kỹ thuật AC-11/AC-A2/AC-A3 sau review độc lập; đã bổ sung môi trường tái lập, điều phối, end-to-end, benchmark và độ nhạy; xem [kế hoạch](docs/P8_EXECUTION_PLAN.md) và [biên bản P8](docs/P8_REPRODUCIBILITY_BENCHMARK_REPORT.md) cho trạng thái đo thực tế. P9 chưa triển khai. AC-01 vẫn mở theo yêu cầu giảng viên, chỉ theo dõi trong [tài liệu quản lý](docs/ACCEPTANCE_CRITERIA.md), không trên Dashboard.
+Hệ thống phân tích lịch sử mua hàng để nhận diện các nhóm khách hàng và đề xuất hướng chăm sóc phù hợp. Hadoop HDFS lưu giao dịch và kết quả trung gian; Apache Spark thực hiện ETL, xây dựng RFM và huấn luyện phân cụm bằng MLlib. Dashboard Streamlit gồm sáu trang phân tích, tra cứu và xuất CSV từ Data Bundle đã xác minh.
 
-## Kết quả nghiên cứu và nguồn
+Hai chế độ vận hành: [Dashboard offline](#chạy-dashboard-mode-a) dùng kết quả có sẵn; [Full Pipeline](#tái-lập-toàn-bộ-pipeline-mode-b) tạo kết quả mới từ dữ liệu gốc.
 
-- Dataset: [UCI Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail), Chen (2015), [DOI 10.24432/C5BW33](https://doi.org/10.24432/C5BW33), CC BY 4.0 theo hồ sơ thu thập P2.
-- Đã xác minh 541.909 dòng raw, 397.884 dòng sạch, 144.025 dòng loại; giữ dòng duplicate và giá trị dương hợp lệ lớn, không tự loại ngoại lệ.
-- 4.338 khách, 18.532 hóa đơn/tổng Frequency; Monetary chính xác **8911407.904000 GBP**. Đây là giá trị mua hợp lệ trong quá khứ, không phải doanh thu ròng, lợi nhuận hoặc hiệu quả chiến dịch.
-- AnalysisDate 10/12/2011 từ ngày giao dịch lớn nhất +1 ngày. R = datediff; F = countDistinct InvoiceNo theo khách; M = sum LineAmount bằng decimal(38,6).
-- P5 so sánh 22 ứng viên; chọn K-means log1p + StandardScaler, K=4, seed=42, silhouette 0,4990315885741662 theo đánh đổi chất lượng/cân bằng/diễn giải. Native silhouette chỉ so trực tiếp cùng không gian đặc trưng.
-- Bốn nhóm: thường xuyên, VIP, tiềm năng, ít hoạt động. VIP có 724 khách, khoảng16,69% khách/65,09% giá trị mua. KPI chăm sóc là đề xuất chưa đo; dữ liệu không xác nhận churn.
+## Kết quả nổi bật
 
-Luồng: UCI XLSX → CSV UTF-8 → HDFS raw → exploration → cleaning Parquet → RFM → preprocessing/models/prediction → profiles/mapping/strategies → verified bundle → Dashboard offline.
+| Chỉ số | Kết quả thực nghiệm |
+| --- | ---: |
+| Dòng giao dịch gốc / hợp lệ / bị loại | 541.909 / 397.884 / 144.025 |
+| Khách hàng / hóa đơn hợp lệ | 4.338 / 18.532 |
+| Tổng giá trị mua hợp lệ | **8.911.407,904000 GBP** |
+| Mô hình lựa chọn | K-means, Log1p + StandardScaler |
+| Số phân khúc / seed | 4 / 42 |
+| Silhouette, squared Euclidean | 0,4990315885741662 |
+| Ứng viên phân cụm đã đánh giá | 22 |
+| Reproduction ARI | 1,0 |
+| Quy mô benchmark lớn nhất | 5.419.090 dòng |
+| Median ETL tại 10× | 74,688 giây, ba lượt đo |
 
-## 1. Môi trường và dependency
+Giá trị mua hợp lệ trong kỳ lịch sử không phải doanh thu ròng hoặc lợi nhuận. Benchmark đo workload ETL riêng trên dữ liệu nhân bản, không phải thời gian toàn bộ pipeline.
 
-Cấu hình **đã kiểm chứng**: Windows, Docker Desktop Linux containers + WSL2; máy có khoảng16GiB RAM/16logical CPU, Docker khoảng7,57GiB RAM. Một Spark Worker 2core/3g khai báo, executor2g, driver768m; giới hạn container NN2300m/DN1600m/master2000m/worker4100m. Không phải kiểm chứng đa máy hoặc HA. Theo dõi RAM/disk trước khi tăng quy mô; không tự tăng limits.
+## Demo Dashboard
 
-| Vai trò | Phiên bản/khóa |
-| --- | --- |
-| Host preparation + Dashboard/tests | Python3.11.9; [requirements-host.lock.txt](requirements-host.lock.txt) khóa toàn bộ môi trường đã chạy |
-| Preparation tối thiểu | [requirements-preparation.txt](requirements-preparation.txt), OpenPyXL3.1.5 |
-| Dashboard | [requirements-dashboard.txt](requirements-dashboard.txt): Streamlit1.68.0, Plotly7.2.0, pandas3.1.2, Jinja2 3.1.6 |
-| Spark driver/executor | Spark3.5.7, Python3.8.10, NumPy1.24.4, SciPy1.10.1; image riêng từ [Dockerfile](infra/spark/Dockerfile), [wheel hash lock](requirements-ml.lock.txt) |
-| HDFS/Java | Hadoop3.4.2; Java nằm trong image đã ghim digest, không cần Java host để demo offline hoặc submit qua Docker |
-| PNG báo cáo (tùy chọn) | [requirements-plots.txt](requirements-plots.txt), đã chạy Python3.14.3/Matplotlib3.11.2; tách môi trường khỏi Spark/Dashboard |
+Sáu trang: Tổng quan, Chất lượng dữ liệu, Phân tích RFM, Đánh giá mô hình, Phân khúc khách hàng và Tra cứu khách hàng. Chiến lược chăm sóc nằm trong trang Phân khúc.
 
-Cài host một lần, trong thư mục repository:
+![Tổng quan Dashboard: KPI, cơ cấu khách và tỷ trọng giá trị mua theo phân khúc](report/screenshots/P7/P7_01_Overview.png)
 
-```powershell
-py -3.11 -m venv .venv
-.venv/Scripts/python.exe -m pip install -r requirements-host.lock.txt
-.venv/Scripts/python.exe -m pip check
+<details>
+<summary>Đánh giá mô hình, phân khúc và tra cứu khách hàng</summary>
+
+![Đánh giá mô hình: silhouette theo K và cơ cấu cụm trong các không gian đặc trưng](report/screenshots/P7/P7_04_Model_Evaluation.png)
+
+![Phân tích bốn phân khúc và biểu đồ RFM của khách hàng](report/screenshots/P7/P7_05_Segment_Analysis.png)
+
+![Tra cứu khách hàng theo mã, phân khúc và bộ lọc RFM](report/screenshots/P7/P7_07_Customer_Lookup.png)
+
+</details>
+
+Ảnh là giao diện thực tế từ dữ liệu đã xác minh. [Ảnh gốc và chú thích](report/screenshots/P7/README.md) có manifest nguồn riêng.
+
+## Kiến trúc hệ thống
+
+```mermaid
+flowchart LR
+    subgraph Source["Data source"]
+        UCI["UCI Online Retail"]
+    end
+    subgraph Storage["Storage layer"]
+        Raw["Hadoop HDFS Raw Storage"]
+        Clean["Clean Parquet"]
+    end
+    subgraph Processing["Processing layer"]
+        Prep["Dataset Preparation"]
+        ETL["Apache Spark ETL"]
+        RFM["RFM Feature Engineering"]
+    end
+    subgraph ML["Machine Learning layer"]
+        Models["Spark MLlib"]
+        Select["Model Evaluation and Selection"]
+    end
+    subgraph Analytics["Analytics layer"]
+        Segments["Customer Segments and Strategies"]
+        Bundle["Verified Dashboard Data Bundle"]
+    end
+    subgraph Presentation["Presentation layer"]
+        Dashboard["Streamlit Dashboard"]
+    end
+    UCI --> Prep --> Raw --> ETL --> Clean --> RFM
+    RFM --> Models --> Select --> Segments --> Bundle --> Dashboard
 ```
 
-Cài lần đầu cần Internet. Dependency NumPy/SciPy cho Spark được cài trong image cho **cả driver và worker**, không cần cài thủ công vào `/tmp`. Môi trường plots tách riêng; không cài NumPy host mới vào image Python3.8.
+Raw, clean, RFM, model và prediction được lưu trên HDFS. Chỉ bảng khách hàng và tổng hợp có kích thước giới hạn được xuất thành CSV/JSON. Bundle phải vượt qua kiểm hash, schema, provenance và đối soát ngữ nghĩa; Dashboard không huấn luyện khi mở trang.
 
-## 2. Mở Dashboard offline
+## Công nghệ
+
+| Thành phần | Phiên bản đã kiểm chứng | Vai trò |
+| --- | --- | --- |
+| Apache Hadoop HDFS | 3.4.2 | Lưu trữ raw và kết quả |
+| Apache Spark / PySpark / MLlib | 3.5.7 | ETL, RFM, clustering và đánh giá |
+| Python host / Spark container | 3.11.9 / 3.8.10 | Host điều phối, Dashboard; container chạy driver/executor |
+| Java trong Spark image | OpenJDK 11.0.27, Temurin | JVM; không cần Java host |
+| Docker Engine / Compose | 29.6.2 / 5.3.1 | Môi trường container đã chạy |
+| NumPy / SciPy trong Spark | 1.24.4 / 1.10.1 | Phép toán số và Spark ML |
+| pandas | 3.1.2 | Bảng nhỏ phục vụ giao diện |
+| Streamlit / Plotly | 1.68.0 / 7.2.0 | Dashboard và biểu đồ tương tác |
+| OpenPyXL | 3.1.5 | Chuyển XLSX sang CSV theo luồng |
+| Apache Parquet | Qua Spark 3.5.7, Snappy | Lưu clean, RFM và prediction |
+
+[Host lock](requirements-host.lock.txt) ghim toàn bộ dependency; [Dashboard requirements](requirements-dashboard.txt) là tập trực tiếp của giao diện. [Dockerfile Spark](infra/spark/Dockerfile) và [wheel hash lock](requirements-ml.lock.txt) dùng cho cả driver/executor. Không cài NumPy/SciPy thủ công vào container. Phiên bản Docker trong bảng là cấu hình đã thử, không phải tuyên bố phiên bản tối thiểu.
+
+## Dataset và phương pháp
+
+[UCI Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail) có 541.909 dòng trong kỳ 01/12/2010–09/12/2011, tiền tệ GBP. File XLSX có tám thuộc tính, gồm hai trường định danh:
+
+| Thuộc tính | Ý nghĩa |
+| --- | --- |
+| InvoiceNo | Mã hóa đơn; tiền tố C biểu thị hủy |
+| StockCode | Mã sản phẩm |
+| Description | Mô tả sản phẩm |
+| Quantity | Số lượng |
+| InvoiceDate | Thời điểm giao dịch |
+| UnitPrice | Đơn giá GBP |
+| CustomerID | Mã khách hàng |
+| Country | Quốc gia |
+
+### Tiền xử lý
+
+Kiểm cấu trúc CSV, chuẩn hóa schema/chuỗi; loại CustomerID thiếu hoặc sai, hóa đơn hủy, ngày không đọc được, Quantity/UnitPrice không hợp lệ và tiền vượt giới hạn biểu diễn. `LineAmount = Quantity × UnitPrice`; tổng tiền dùng `decimal(38,6)`. Clean Parquet được đọc lại để kiểm tra.
+
+Mỗi dòng loại chỉ được tính vào lý do đầu tiên, nên raw = clean + rejected; diagnostic counts có thể chồng lấn. Duplicate và giá trị dương lớn được giữ trong nghiên cứu chính. Dedup/outlier chỉ được thử trong sensitivity riêng. [Data contract](docs/DATA_CONTRACT.md) mô tả quy tắc và schema.
+
+### RFM và clustering
+
+- **Recency:** số ngày từ lần mua gần nhất đến AnalysisDate.
+- **Frequency:** số InvoiceNo phân biệt theo CustomerID.
+- **Monetary:** tổng LineAmount hợp lệ theo CustomerID.
+
+AnalysisDate = ngày giao dịch lớn nhất + một ngày, bằng **10/12/2011**. CustomerID giữ dạng chuỗi. Thống kê mô tả/quantile có thể xấp xỉ theo hạng; tiền đối soát bằng Decimal.
+
+Thực nghiệm raw RFM, StandardScaler, Log1p + StandardScaler với K-means và Bisecting K-means. Chọn K-means log_standard K=4/seed 42 theo đánh đổi chất lượng, kích thước nhóm và khả năng diễn giải, không vì silhouette cao nhất tuyệt đối. **Native silhouette chỉ so trực tiếp cùng không gian đặc trưng**; reference silhouette dùng không gian chung. [Báo cáo mô hình](docs/P5_MODEL_TRAINING_REPORT.md) có bảng 22 ứng viên và lý do lựa chọn.
+
+## Kết quả phân khúc
+
+| Phân khúc | Khách | Tỷ trọng khách | Tỷ trọng giá trị mua | Hướng chăm sóc đề xuất |
+| --- | ---: | ---: | ---: | --- |
+| Thường xuyên | 1.164 | 26,83% | 23,50% | Gợi ý mua bổ sung, nhắc mua theo chu kỳ |
+| VIP | 724 | 16,69% | 65,09% | Ưu tiên dịch vụ, kiểm tra nhu cầu đơn lớn |
+| Tiềm năng | 868 | 20,01% | 5,20% | Hướng dẫn sau mua, gợi ý sản phẩm liên quan |
+| Ít hoạt động | 1.582 | 36,47% | 6,21% | Khảo sát, thử tái tương tác có kiểm soát |
+
+VIP chiếm 16,69% khách nhưng đóng góp 65,09% giá trị mua hợp lệ. Đây là tập trung giá trị lịch sử, không hiệu quả marketing đã đo hoặc dự đoán churn. [Hồ sơ và chiến lược](docs/P6_SEGMENT_ANALYSIS_REPORT.md) có mean/median, tiền và giới hạn.
+
+## Cấu trúc repository
+
+```text
+.
+├── config/                    # Source identity, cấu hình phân tích
+├── dashboard/                 # Loader, analytics, presentation, sáu views
+├── data/raw/                  # Dataset cục bộ, ngoài Git
+├── docs/                      # Kiến trúc, contract và báo cáo
+├── infra/hadoop/              # Cấu hình HDFS
+├── infra/spark/Dockerfile     # Image Spark có dependency ghim
+├── jobs/                      # Spark ETL, RFM, ML và thực nghiệm
+├── outputs/                   # Artifact theo run, ngoài Git
+├── report/P8/                 # Biểu đồ và results tổng hợp
+├── report/screenshots/        # Ảnh thực tế và manifest nguồn
+├── scripts/                   # Orchestrator, launcher, verifier
+├── tests/                     # Unit, regression, Spark fixtures
+├── .streamlit/                # Theme
+├── docker-compose.p8.yml      # Cluster tái lập độc lập
+├── docker-compose.yml         # Môi trường nghiên cứu ban đầu
+├── requirements-host.lock.txt
+├── requirements-dashboard.txt
+├── requirements-ml.lock.txt
+└── README.md
+```
+
+## Chạy Dashboard (Mode A)
+
+Cần **Git, Python 3.11 và PowerShell 7 (`pwsh`)** trên Windows. Không cần chạy Hadoop/Spark/Docker. Sau khi cài dependency và nhận bundle, Dashboard hoạt động offline.
+
+### 1. Clone và cài môi trường
+
+Bản đầy đủ hiện ở `develop` trong khi PR sang `main` chưa merge:
 
 ```powershell
 git clone --branch develop https://github.com/quocan9999/bigdata-customer-segmentation.git
 cd bigdata-customer-segmentation
-# Tạo venv/cài lock theo mục1, sau đó nhận verified bundle theo hướng dẫn bên dưới.
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-host.lock.txt
+python -m pip check
+```
+
+Sau khi PR được merge, bản clone mới có thể dùng nhánh mặc định `main`. Tất cả lệnh sau chạy tại root repository. Dùng `.venv/Scripts/python.exe` thay `python` nếu không activation. Lock đầy đủ là môi trường đã kiểm cho cả hai mode; chỉ cài giao diện có thể dùng `requirements-dashboard.txt`.
+
+### 2. Nhận verified Data Bundle
+
+**Clone GitHub chưa có bundle đầy đủ.** Bundle chưa được phát hành qua một URL tải công khai. Có hai nguồn hợp lệ:
+
+1. Bundle nguyên bản đi kèm một gói source/evidence đã được cung cấp.
+2. Bundle mới tự tạo bằng [Mode B](#tái-lập-toàn-bộ-pipeline-mode-b) nếu chưa có gói artifact.
+
+Đặt bundle tại `artifacts/dashboard_bundle/`. Gói evidence hiện hành chứa bundle lịch sử ở `handoff/historical_bundle/`; bundle tái lập ở `evidence/reproduction/dashboard_bundle/`, trust ở `evidence/reproduction/operator_trust.json`. Kiểm SHA-256 của gói với checksum từ nguồn bàn giao trước giải nén. Không tự tạo trust cho artifact không rõ nguồn.
+
+Ví dụ sau khi giải nén artifact vào `bundle-package/`, chọn **một** loại bundle, với thư mục đích chưa tồn tại:
+
+```powershell
+New-Item -ItemType Directory -Force ./artifacts | Out-Null
+# Bundle lịch sử v1
+Copy-Item ./bundle-package/handoff/historical_bundle ./artifacts/dashboard_bundle -Recurse
+```
+
+Hoặc thay lệnh Copy-Item bằng hai lệnh cho v2:
+
+```powershell
+Copy-Item ./bundle-package/evidence/reproduction/dashboard_bundle ./artifacts/dashboard_bundle -Recurse
+Copy-Item ./bundle-package/evidence/reproduction/operator_trust.json ./artifacts/operator_trust.json
+```
+
+Không copy hai loại vào cùng đích. Bản phân phối kèm source có thể đặt sẵn bundle và trust tại `artifacts/` để bỏ qua copy.
+
+```text
+artifacts/
+├── dashboard_bundle/
+│   ├── manifest.json
+│   ├── customer_segments.csv
+│   ├── segment_profiles.csv
+│   ├── segment_strategies.csv
+│   ├── data_quality.json
+│   ├── exploration.json
+│   ├── rfm_summary.csv
+│   ├── model_metrics.csv
+│   ├── model_selection.json
+│   ├── stability.json
+│   ├── mapping.json
+│   ├── validation.json
+│   └── provenance/            # Toàn bộ file theo manifest
+└── operator_trust.json        # Chỉ v2, nằm ngoài bundle
+```
+
+Manifest quy định toàn bộ payload: v1 đã xác minh có 37 file tổng cộng; v2 có 16 file cộng trust bên ngoài. Không bỏ provenance hoặc chỉ copy bảng khách hàng.
+
+### 3. Xác minh và mở Dashboard
+
+Với **v1 lịch sử**:
+
+```powershell
+python -X utf8 scripts/verify_dashboard_bundle.py --bundle ./artifacts/dashboard_bundle
 pwsh -File scripts/run_dashboard.ps1 -BundleDir ./artifacts/dashboard_bundle -Port 8501
 ```
 
-Mở [localhost:8501](http://localhost:8501). Không cần Docker/Hadoop/Spark, không tải dataset hoặc huấn luyện lại; không cần mạng sau khi dependency và bundle đã có. Sáu trang: Tổng quan, Chất lượng, RFM, Mô hình, Phân khúc/chiến lược, Tra cứu/CSV.
-
-**Bundle không nằm đầy đủ trên GitHub.** Để demo, người bàn giao cung cấp nguyên thư mục bundle đã nghiệm thu, gồm manifest và toàn bộ file provenance; không chỉ copy customer_segments.csv. Bundle P6 chính thức dùng schema `dashboard-bundle-v1`, run `p6-20261208T101115-verified`, manifest SHA-256:
-
-`d4ebdedf2d6286544534f446d73cd8245e3eaee8a1f26fdabf53421bfdf8946b`
+Với **v2 tái lập**:
 
 ```powershell
-.venv/Scripts/python.exe -X utf8 scripts/verify_dashboard_bundle.py --bundle ./artifacts/dashboard_bundle
-```
-
-Bộ ZIP minh chứng P8 được bàn giao riêng: sau giải nén, `handoff/historical_bundle/` là bundle P6 gốc, `evidence/reproduction/dashboard_bundle/` là bundle P8 và `evidence/reproduction/operator_trust.json` là receipt riêng. Copy nguyên thư mục đã chọn vào `artifacts/dashboard_bundle/`; với v2 copy receipt ra `artifacts/operator_trust.json`. Kiểm tra ZIP SHA-256/manifest trước nhận. Nếu chưa nhận artifact, tự chạy Reproduce Pipeline dưới đây; không cần đường dẫn worktree của người phát triển.
-
-Với bundle tái lập P8 **v2**, cần file trust do người vận hành cung cấp riêng, đặt **ngoài** bundle, ghim chính manifest/model/mapping/stage/source đã kiểm:
-
-```powershell
-.venv/Scripts/python.exe -X utf8 scripts/verify_reproduction_bundle.py --bundle ./artifacts/dashboard_bundle --trust ./artifacts/operator_trust.json
+python -X utf8 scripts/verify_reproduction_bundle.py --bundle ./artifacts/dashboard_bundle --trust ./artifacts/operator_trust.json
 pwsh -File scripts/run_dashboard.ps1 -BundleDir ./artifacts/dashboard_bundle -TrustFile ./artifacts/operator_trust.json -Port 8502
 ```
 
-Không tự tạo trust cho file bất kỳ để ép verifier pass. Quy trình tạo trust nằm trong pipeline: checksum nguồn → stage chain → measured model decision → model-bound mapping → semantic validation. Bundle v1 lịch sử không bị thay đổi/nới guard. `SEGMENT_BUNDLE_DIR` và `SEGMENT_BUNDLE_TRUST` là cấu hình vận hành, không thay dữ liệu. Không lấy run mới nhất tự động.
+Mở [localhost:8501](http://localhost:8501/) hoặc [localhost:8502](http://localhost:8502/) tương ứng. Verifier phải PASS. Launcher không thay dữ liệu hay tự chọn run mới nhất. `Ctrl+C` tại cửa sổ launcher dừng Dashboard đó.
 
-P9 sẽ đóng gói bundle offline, file trust nếu dùng v2, checksum và hướng dẫn vào bộ nộp. P8 chưa tạo ZIP nộp bài cuối cùng. Người nhận dùng đường dẫn tương đối của bộ nhận được; không cần đường dẫn worktree hoặc tài khoản của người phát triển.
+## Tái lập toàn bộ pipeline (Mode B)
 
-## 3. Dựng cluster tái lập riêng
+### 1. Điều kiện môi trường
 
-Giữ [docker-compose.yml](docker-compose.yml) là môi trường nghiên cứu P1–P7. P8 dùng [docker-compose.p8.yml](docker-compose.p8.yml) độc lập, project/network/port/storage riêng. NN/DN và scratch P8 có thể đặt trên ổ còn đủ dung lượng:
+Đã kiểm trên **Windows 11, PowerShell 7, Docker Desktop Linux containers, WSL2**, host Python 3.11. Java/Python Spark nằm trong image. Chưa có quy trình kiểm thử đầy đủ trên macOS/Linux host.
+
+Cấu hình đã chạy: khoảng **16 GiB RAM/16 logical CPU**, Docker khoảng **7,57 GiB**, một Worker 2 core/3g, executor 2g, driver 768m. Chưa xác lập cấu hình tối thiểu. Khuyến nghị ít nhất RAM ở mức đã chạy và SSD đủ chỗ cho image, scratch, output lặp; thêm khoảng 20 GiB trống là dự trù vận hành, không phải minimum đã đo. Cần kiểm cả ổ chứa Docker VHD và bind storage.
+
+Cổng localhost: HDFS 19870, Master 18080, Worker 18081, Dashboard 8501 hoặc 8502. HDFS/Spark dùng mạng nội bộ container. Dùng lệnh clone/venv/dependency tại Mode A, sau đó kiểm:
 
 ```powershell
-$p8Run='p8-e2e-'+(Get-Date -Format 'yyyyMMddTHHmmss')
-$env:P8_STORAGE_DIR=Join-Path 'F:/bigdata-p8-storage' $p8Run
-New-Item -ItemType Directory -Force -Path $env:P8_STORAGE_DIR | Out-Null
+docker version
+docker compose version
+wsl --list --verbose
+```
+
+### 2. Dựng cluster mới
+
+Khối sau dành cho cài đặt mới. Giữ `P8_STORAGE_DIR` khi dừng/start lại cùng cluster; không trỏ vào dữ liệu của môi trường khác.
+
+```powershell
+$runId = 'p8-e2e-' + (Get-Date -Format 'yyyyMMddTHHmmss')
+$outDir = Join-Path (Get-Location) "outputs/$runId"
+$env:P8_STORAGE_DIR = Join-Path (Get-Location) "outputs/storage-$runId"
+if (Test-Path -LiteralPath $env:P8_STORAGE_DIR) { throw 'Storage đã tồn tại; cần giữ đúng cấu hình cluster hiện có.' }
+New-Item -ItemType Directory -Path $env:P8_STORAGE_DIR | Out-Null
+
+docker compose -p customer-segmentation-p8 -f docker-compose.p8.yml config --quiet
 docker compose -p customer-segmentation-p8 -f docker-compose.p8.yml build
 docker compose -p customer-segmentation-p8 -f docker-compose.p8.yml up -d --no-build
 docker compose -p customer-segmentation-p8 -f docker-compose.p8.yml ps
+```
+
+Có thể thay storage bằng ổ khác đủ dung lượng trước khi tạo cluster. Nếu đã có project `customer-segmentation-p8`, dùng đúng storage hiện có, không chạy khối này với storage mới vì Compose có thể recreate dịch vụ. `docker-compose.p8.yml` độc lập, không phải override của `docker-compose.yml`.
+
+Kiểm DataNode live và safemode OFF trước khi chạy dữ liệu:
+
+```powershell
 docker compose -p customer-segmentation-p8 -f docker-compose.p8.yml exec -T namenode hdfs dfsadmin -report
+docker compose -p customer-segmentation-p8 -f docker-compose.p8.yml exec -T namenode hdfs dfsadmin -safemode get
 ```
 
-Chọn ổ/thư mục **mới** phù hợp trên máy nhận; F là ví dụ, không phải yêu cầu cố định. Chờ DataNode live và safemode tắt trước pipeline. Init chỉ đổi ownership trên các thư mục P8 đã chọn; không trỏ P8_STORAGE_DIR vào dữ liệu lịch sử. Cần đủ dung lượng vật lý ổ chứa Docker VHD **và** bind storage; số free logic bên trong WSL không thay thế kiểm tra ổ host.
-
-UI riêng: [NameNode19870](http://localhost:19870), [Spark Master18080](http://localhost:18080), [Worker18081](http://localhost:18081). Nội bộ vẫn `hdfs://namenode:8020`, `spark://spark-master:7077`; không dùng các hostname nội bộ này trên trình duyệt host. Subnet mặc định10.204.8.0/24 có thể đổi bằng P8_BIGDATA_SUBNET nếu xung đột, trước khi tạo network mới.
-
-## 4. Tái lập pipeline từ dataset gốc
-
-Dùng XLSX UCI đã tải, checksum khớp [source identity](config/online_retail_source.json), hoặc bỏ `-Dataset` để runner tải bằng downloader P2. CSV vẫn được chuẩn bị mới, không lấy clean/RFM/model lịch sử thay stage mới.
+Web UI: [HDFS](http://localhost:19870/), [Master](http://localhost:18080/), [Worker](http://localhost:18081/). Master cần có Worker ALIVE. Kiểm driver và probe standalone nhỏ cho executor:
 
 ```powershell
-pwsh -File scripts/run_pipeline.ps1 -RunId $p8Run -OutputDir "./outputs/$p8Run" -StorageDir $env:P8_STORAGE_DIR -Dataset './data/raw/Online Retail.xlsx' -Through train
+docker compose -p customer-segmentation-p8 -f docker-compose.p8.yml exec -T spark-master python3 /opt/project/scripts/check_environment.py
+docker compose -p customer-segmentation-p8 -f docker-compose.p8.yml exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 --deploy-mode client --conf spark.driver.host=spark-master --conf spark.driver.bindAddress=0.0.0.0 --conf spark.driver.memory=768m --conf spark.executor.memory=2g --conf spark.executor.cores=2 --conf spark.cores.max=2 /opt/project/scripts/check_environment.py --spark
 ```
 
-Runner preflight cluster/dependency, tạo CSV và kiểm checksum, upload/readback HDFS, exploration, clean/readback, RFM/per-customer validation, huấn luyện 22 ứng viên. Job chạy tuần tự. HDFS namespace: `/bigdata/reproduction/<run_id>/`. Output không overwrite; failure giữ log/claim. Khi output đã tồn tại, dùng `-Resume` để rehash stage/artifact/config, không bỏ qua lỗi.
+Probe chỉ kiểm import/binary operation, không đọc dataset. Image ghim NumPy/SciPy cho cả driver/worker; không cần cài package thủ công trong container.
 
-**Gate model/mapping tường minh:** sau train, đọc `exports/model_metrics.csv` và hồ sơ ứng viên. Tạo decision JSON mới gồm run_id, approved=true, approved_by=operator, selected_model_id, contenders, reason có căn cứ số liệu. Không tự chọn silhouette lớn nhất hoặc áp K/nhãn lịch sử.
+### 3. Dataset và các stage đến Train
 
 ```powershell
-pwsh -File scripts/run_pipeline.ps1 -RunId $p8Run -OutputDir "./outputs/$p8Run" -StorageDir $env:P8_STORAGE_DIR -Stage select -SelectionFile ./model_decision.json -Resume
+python -X utf8 scripts/download_dataset.py --output-dir ./data/raw
+$dataset = (Resolve-Path './data/raw/Online Retail.xlsx').Path
+pwsh -File scripts/run_pipeline.ps1 -RunId $runId -OutputDir $outDir -Dataset $dataset -StorageDir $env:P8_STORAGE_DIR -Through train
 ```
 
-Sau select, xem `exports/segment_profiles.csv`; mapping JSON schema `segment-mapping-v2` phải ghim run/model, SHA-256 của profile CSV, approved=true/approved_by=operator, reason và đủ entries Cluster/SegmentName/Strategy/SuggestedKPI/Limitation. Gán tên bằng hồ sơ mới, không chép C0–C3 từ model khác. Xem [DATA_CONTRACT](docs/DATA_CONTRACT.md) cho interface, hạn chế Dashboard và ví dụ từ lần P8 đã chạy.
+Downloader tải archive chính thức UCI, kiểm member XLSX và ghi metadata/checksum, không ghi đè raw có sẵn. Nếu có XLSX, chỉ cần đặt `$dataset` trỏ đúng file. Orchestrator kiểm workbook/CSV bằng [source identity](config/online_retail_source.json), chuyển XLSX thành CSV UTF-8 tám cột, upload HDFS và hash readback; không cần convert/upload thủ công lần nữa.
+
+| Stage | Nơi chạy | Output |
+| --- | --- | --- |
+| Prepare | Host | CSV, conversion metadata/source config |
+| Upload | Host → HDFS | Raw CSV, checksum readback |
+| Explore | Spark | Thống kê, diagnostics |
+| Clean | Spark | Clean Parquet, rejection audit |
+| RFM | Spark | RFM Parquet, thống kê |
+| Train | Spark | Metrics/profiles ứng viên, preprocessing/models |
+| Select | Spark | Model/pipeline, prediction/profile readback |
+| Profile | Spark | Mapping, chiến lược, validation |
+| Export | Host → HDFS | Verified bundle, external trust, completion marker |
+
+Namespace là `hdfs://namenode:8020/bigdata/reproduction/$runId`; output host ở `$outDir`. Run ID bắt đầu `p8-`, ví dụ tạo timestamp mới. Seed 42/maxIter 30 là mặc định; `python scripts/pipeline.py --help` có thêm `--seed`, `--max-iter`, `--project`, `--compose-file`. Wrapper PowerShell dùng cấu hình mặc định đã kiểm.
+
+### 4. Gate chọn model
+
+Pipeline có hai gate vận hành: chọn model và duyệt mapping. Một lệnh `-Stage all` không tự quyết định model; pipeline dừng trước Select nếu thiếu decision hợp lệ. Xem metrics và profiles từ chính run mới:
 
 ```powershell
-pwsh -File scripts/run_pipeline.ps1 -RunId $p8Run -OutputDir "./outputs/$p8Run" -StorageDir $env:P8_STORAGE_DIR -Stage profile -MappingFile ./mapping_decision.json -Resume
-pwsh -File scripts/run_pipeline.ps1 -RunId $p8Run -OutputDir "./outputs/$p8Run" -StorageDir $env:P8_STORAGE_DIR -Stage export -Resume
+$metrics = Get-Content "$outDir/exports/model_metrics.json" -Raw | ConvertFrom-Json
+$metrics | Select-Object model_id,actual_k,silhouette_native,silhouette_reference,min_cluster_size | Format-Table
+Get-Content "$outDir/exports/candidate_profiles.json" -Raw
+$modelId = Read-Host 'Model ID sau khi đối chiếu metrics và profiles'
+$reason = Read-Host 'Lý do chọn và đánh đổi giữa các ứng viên'
+if (-not ($metrics | Where-Object { $_.model_id -eq $modelId -and $_.status -eq 'ok' })) { throw 'Model không thuộc các ứng viên đo thành công.' }
+$selection = [ordered]@{
+    run_id=$runId; selected_model_id=$modelId; approved=$true; approved_by='operator'
+    contenders=@($metrics | ForEach-Object { $_.model_id }); reason=$reason
+}
+$selectionPath = Join-Path $outDir 'model_decision.json'
+[IO.File]::WriteAllText($selectionPath, ($selection | ConvertTo-Json -Depth 20), [Text.UTF8Encoding]::new($false))
+pwsh -File scripts/run_pipeline.ps1 -RunId $runId -OutputDir $outDir -StorageDir $env:P8_STORAGE_DIR -Stage select -SelectionFile $selectionPath -Resume
 ```
 
-Export kiểm file/lineage/schema/Decimal/profiles/mapping độc lập trước khi công bố HDFS bundle/_SUCCESS. Host nhận `dashboard_bundle/`, `operator_trust.json`, `bundle_validation.json`; mở bằng lệnh v2 ở mục2. `-Stage <stage>` chạy độc lập khi dependency đã complete; `-RecoverOnly -Stage <Spark-stage> -Resume` chỉ lấy lại export đã hoàn tất, không fit lại. Partial HDFS chưa complete không tự xóa để retry; dùng run mới hoặc xử lý recovery có kiểm chứng.
+Model tham chiếu là `kmeans-log_standard-k4-s42`. Run mới vẫn phải dựa trên metrics/profiles mới; không xếp hạng native silhouette trực tiếp giữa các feature space.
 
-## 5. Kiểm thử và audit
+### 5. Gate mapping và export
+
+Đặt tên nhóm theo profile mới, không áp C0–C3 từ model khác:
 
 ```powershell
-.venv/Scripts/python.exe -X utf8 -m unittest discover -s tests -v
-.venv/Scripts/python.exe -m pip check
-.venv/Scripts/python.exe -X utf8 scripts/audit_reproduction.py --run-dir "./outputs/$p8Run" --output-dir "./outputs/$p8Run-audit" --storage-dir $env:P8_STORAGE_DIR
+$profiles = Import-Csv "$outDir/exports/segment_profiles.csv"
+$profiles | Format-Table Cluster,CustomerCount,RecencyMedian,FrequencyMedian,MonetaryMedian,MonetaryTotal
+$entries = @($profiles | ForEach-Object {
+    $clusterId = [int]$_.Cluster
+    [ordered]@{
+        Cluster=$clusterId
+        SegmentName=(Read-Host "Tên phân khúc cho Cluster $clusterId theo hồ sơ")
+        Strategy=(Read-Host "Chiến lược đề xuất cho Cluster $clusterId")
+        SuggestedKPI=(Read-Host "KPI đề xuất, chưa đo, cho Cluster $clusterId")
+        Limitation=(Read-Host "Giới hạn diễn giải cho Cluster $clusterId")
+    }
+})
+$mapping = [ordered]@{
+    schema_version='segment-mapping-v2'; run_id=$runId; selected_model_id=$modelId
+    profile_sha256=(Get-FileHash "$outDir/exports/segment_profiles.csv" -Algorithm SHA256).Hash.ToLowerInvariant()
+    approved=$true; approved_by='operator'; reason=(Read-Host 'Căn cứ đặt tên nhóm từ RFM mới')
+    clusters=$entries
+}
+$mappingPath = Join-Path $outDir 'mapping_decision.json'
+[IO.File]::WriteAllText($mappingPath, ($mapping | ConvertTo-Json -Depth 20), [Text.UTF8Encoding]::new($false))
+pwsh -File scripts/run_pipeline.ps1 -RunId $runId -OutputDir $outDir -StorageDir $env:P8_STORAGE_DIR -Stage profile -MappingFile $mappingPath -Resume
+pwsh -File scripts/run_pipeline.ps1 -RunId $runId -OutputDir $outDir -StorageDir $env:P8_STORAGE_DIR -Stage export -Resume
 ```
 
-Host Spark tests được skip khi không có PySpark; không cộng skip thành pass. Các nhóm Spark được chạy riêng trong image P8, tuần tự với các job thực nghiệm; xem lệnh/exit/count thực trong [biên bản P8](docs/P8_REPRODUCIBILITY_BENCHMARK_REPORT.md). Audit đọc source/stage/model hashes đã ghim, prediction/CSV/reload và không fit model.
+Decision phải có căn cứ và đủ cluster entries. Nếu model/mapping đã thay đổi sau stage complete, tạo run mới; không sửa ledger để ép resume.
 
-## 6. Benchmark và sensitivity
+### 6. Xác minh và mở Dashboard mới
 
 ```powershell
-$p8CsvSha=(Get-Content "./outputs/$p8Run/config.json" -Raw | ConvertFrom-Json).raw_source_sha256
-$p8BenchmarkRun="p8-benchmark-"+(Get-Date -Format "yyyyMMddTHHmmss")
-.venv/Scripts/python.exe -X utf8 scripts/run_benchmark.py --compose-file docker-compose.p8.yml --project customer-segmentation-p8 --source-uri "hdfs://namenode:8020/bigdata/reproduction/$p8Run/raw/online_retail.csv" --source-sha256 $p8CsvSha --source-run-id $p8Run --run-id $p8BenchmarkRun --output-dir "./outputs/$p8BenchmarkRun" --scales 1 2 5 --trials 3 --input-partitions 8 --shuffle-partitions 8
+Get-Content "$outDir/exports/data_quality.json" -Raw
+Get-Content "$outDir/exports/validation.json" -Raw
+Get-Content "$outDir/bundle_validation.json" -Raw
+python -X utf8 scripts/verify_reproduction_bundle.py --bundle "$outDir/dashboard_bundle" --trust "$outDir/operator_trust.json"
+pwsh -File scripts/run_dashboard.ps1 -BundleDir "$outDir/dashboard_bundle" -TrustFile "$outDir/operator_trust.json" -Port 8502
 ```
 
-Checksum lấy từ config của run đã prepare/upload và được kiểm chứng lại trên HDFS. Nhân bản xác định bằng Spark, cờ benchmark=true/synthetic=true, namespace `/bigdata/benchmark/<run>/`; không phải khách hàng mới. Timing bao trùm đọc CSV + helper cleaning P3 + write Parquet hoàn tất; sinh input/readback ngoài phạm vi ETL, warm-up loại khỏi median. Thông lượng = raw_count thực / elapsed_seconds. RAM/CPU là quan sát lấy mẫu có timestamp, không phải peak tuyệt đối.
+Export tạo trust bên ngoài bundle sau khi source/stage/model/mapping và semantic gate đã được kiểm. Không tự hash bundle bất kỳ để tạo trust. Verifier kiểm hashes, raw=clean+rejected, ID sets, Frequency, exact Monetary, RFM từng khách, prediction và profiles. JSON stage ghi model/pipeline reload, Parquet readback và violation count. Bảng đầu README là kết quả tham chiếu; [báo cáo tái lập](docs/P8_REPRODUCIBILITY_BENCHMARK_REPORT.md) có đối chiếu đầy đủ.
 
-Sensitivity dùng [run_sensitivity.py](scripts/run_sensitivity.py) với năm URI và SHA tường minh: clean, RFM, preprocessing/model P5 đã fit, prediction CSV P5. Khóa tree là SHA-256 của JSON canonical các relative-path/bytes/SHA, xem helper sensitivity.local_tree_sha256; copy artifact lịch sử vào namespace input riêng, không ghi đè nguồn. Các kịch bản maxIter30/60/100 giữ preprocessing P5; exact dedup8cột và tùy chọn MonetaryP99 refit preprocessing theo cùng quy trình. CLI `--help` liệt kê đủ tham số; [biên bản P8](docs/P8_REPRODUCIBILITY_BENCHMARK_REPORT.md) chứa lệnh đã chạy, metrics/ARI/coverage/Decimal và giới hạn.
+Với cùng nguồn/chính sách, RFM/Frequency/Monetary cần khớp. Cluster ID có thể đổi thứ tự; dùng ARI hoặc phép đối chiếu label-invariant trên common CustomerID, không coi đổi số label là sai. ARI không phải phần trăm khách hàng gán đúng.
 
-Native silhouette của các kịch bản đã refit/cap không phải so sánh kiểm soát trên cùng điểm/không gian. Benchmark/sensitivity/fixture không trở thành nguồn Dashboard nghiên cứu tự động. Không thay model P5 hoặc bundle P6.
+### 7. Từng stage, resume và recovery
 
-## 7. Xử lý lỗi và dừng an toàn
+```powershell
+pwsh -File scripts/run_pipeline.ps1 -RunId $runId -OutputDir $outDir -StorageDir $env:P8_STORAGE_DIR -Stage preflight -Resume
+pwsh -File scripts/run_pipeline.ps1 -RunId $runId -OutputDir $outDir -StorageDir $env:P8_STORAGE_DIR -Stage clean -Resume
+```
 
-| Triệu chứng | Kiểm tra/xử lý an toàn |
-| --- | --- |
-| Docker chưa chạy/WSL lỗi | Mở Docker Desktop Linux engine; kiểm `docker version`, `wsl --list --verbose`; không prune/reset Docker |
-| Subnet/port trùng | Xem network/listener; chọn subnet/port P8 riêng trước start, không xóa network/volume nghiên cứu |
-| HDFS safemode/DataNode chưa live | `dfsadmin -report`, `dfsadmin -safemode get`, log NN/DN; chờ healthy, không format/xóa dữ liệu để ép chạy |
-| HDFS permission | Runner tạo/chown **parent mới chuyên biệt** và run mới; không chmod777 `/bigdata` hoặc đổi ownership lịch sử |
-| Thiếu NumPy/SciPy | Build đúng image P8; kiểm `scripts/check_environment.py`; không cài tạm thủ công vào container |
-| RAM/OOM/đĩa host ít | Giảm/tách quy mô theo tài nguyên, giữ log lỗi; đặt bind storage/scratch ở ổ đủ chỗ; không vượt giới hạn phần cứng |
-| CSV/PowerShell Unicode | Dùng Python3.11 `-X utf8`, nguồn UTF-8; không sửa CSV/hash để tránh lỗi |
-| Bundle/hash/schema/trust lỗi | Dừng trước render, đối chiếu đúng manifest/provenance/source receipt; không tắt verifier hoặc lấy latest |
-| Cổng Dashboard bận | Dừng đúng server hoặc chọn `-Port`; launcher không tự kill process khác |
+`-Stage` cần dependency trước complete. `-Resume` kiểm source/config/artifacts rồi bỏ qua stage complete hợp lệ, không fit lại stage đó. `-RecoverOnly -Stage <stage> -Resume` chỉ lấy lại export của Spark stage đã có report complete trên HDFS. Run dở dang chưa complete không tự xóa để retry; giữ log, dùng run mới hoặc recovery sau kiểm chứng. stdout/stderr, exit code và ledger ở `$outDir`.
 
-Ctrl+C dừng server Dashboard của cửa sổ đó. Dừng cluster P8 mà giữ dữ liệu:
+### 8. Dừng an toàn
+
+`Ctrl+C` dừng Dashboard. Giữ cùng storage và dừng cluster mà bảo toàn dữ liệu:
 
 ```powershell
 docker compose -p customer-segmentation-p8 -f docker-compose.p8.yml stop
 ```
 
-Không dùng `down -v`, `docker system prune`, `docker volume prune`, hoặc xóa HDFS/volume nghiên cứu. Giữ P8_STORAGE_DIR cùng vị trí khi khởi động lại cluster P8. Các dịch vụ nghiên cứu từ docker-compose.yml được quản lý riêng.
+Start lại với `docker compose ... start`, đúng project/file/storage. Không xóa volume/dữ liệu trong quy trình mặc định. Sau khi đổi module Python đang import, restart riêng Streamlit để nạp mã mới.
 
-## 8. Tài liệu và minh chứng
+## Benchmark và độ nhạy
 
-- [Đặc tả](docs/PROJECT_SPEC.md), [kiến trúc](docs/ARCHITECTURE.md), [contract](docs/DATA_CONTRACT.md), [kế hoạch thực nghiệm](docs/EXPERIMENT_PLAN.md).
-- [Triển khai](docs/IMPLEMENTATION_PLAN.md), [nghiệm thu](docs/ACCEPTANCE_CRITERIA.md), [rubric](docs/RUBRIC_MAPPING.md), [bàn giao Word/PPT](docs/HANDOFF_WORD_PPT.md).
-- Báo cáo [P1](docs/P1_ENVIRONMENT_REPORT.md), [P2](docs/P2_DATA_ACQUISITION_REPORT.md), [P3](docs/P3_DATA_CLEANING_REPORT.md), [P4](docs/P4_RFM_FEATURE_REPORT.md), [P5](docs/P5_MODEL_TRAINING_REPORT.md), [P6](docs/P6_SEGMENT_ANALYSIS_REPORT.md), [P7](docs/P7_DASHBOARD_REPORT.md), [P8](docs/P8_REPRODUCIBILITY_BENCHMARK_REPORT.md).
-- [7 ảnh Dashboard mới và caption](report/screenshots/P7/README.md) nguyên byte; [thiết kế P7 đã nghiệm thu](docs/P7_UI_UX_DESIGN.md). P8 chỉ sửa tiền tố KPI lặp, không thiết kế lại.
-- outputs/ chứa evidence lớn không commit: raw/log/ZIP/model/HDFS/venv/cache giữ ngoài Git. Báo cáo P8 ghi chính xác run, application, SHA/CRC, biểu đồ và những gì chưa được kiểm.
+Replica xác định, một Worker, executor 2 core/2g, driver 768m, shuffle 8. ETL gồm CSV read + cleaning + completed Parquet write; generation/readback ngoài timing. Một warm-up 1× mỗi application, ba lượt đo mỗi scale; OS/HDFS cache không flush.
 
-Đây là nghiên cứu trên dữ liệu lịch sử với một Worker/DataNode trên máy cá nhân; không tuyên bố hiệu năng doanh nghiệp, đa máy, HA, dự đoán churn hoặc hiệu quả marketing đã đo. P9 Word/PPT/bộ nộp hoàn chỉnh và phân công nhóm vẫn là công việc riêng sau review P8.
+| Application / scale | Raw rows | Input MiB | Median ETL s | Median rows/s | Lượt đo |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A / 1× | 541.909 | 45,03 | 17,370 | 31.198 | 3 |
+| A / 2× | 1.083.818 | 90,06 | 24,614 | 44.032 | 3 |
+| A / 5× | 2.709.545 | 225,15 | 38,573 | 70.244 | 3 |
+| B / 1× | 541.909 | 45,03 | 15,107 | 35.872 | 3 |
+| B / 10× | 5.419.090 | 450,30 | 74,688 | 72.556 | 3 |
 
-## Hoàn thiện minh chứng P8 sau review
+**A/B có baseline 1× riêng, không gộp.** Replica không phải khách mới; một Worker không chứng minh scale-out đa máy. RAM là sampled maximum của NameNode/DataNode/Spark Master/Spark Worker trong project, không exact peak hoặc tổng RAM máy.
 
-Đã hoàn tất [8/8 ảnh nguyên bản, SHA-256 và caption](report/screenshots/P8/README.md): năm ảnh Terminal và ba ảnh UI. [Kiểm kê ảnh P8](docs/P8_SCREENSHOT_GUIDE.md) đã đồng bộ ngày 09/12/2026. Ba PNG throughput/HDFS-size/RAM trong report/P8 đã sửa trình bày từ số liệu cũ; các hình ETL/maxIter/policy và results.json giữ nguyên. Chart manifest lưu SHA trước/sau; Git59255a6 và ZIP P8 gốc giữ phiên bản trước. ZIP/metrics/models/bundles không đổi; không chạy Spark/fit trong lượt hoàn thiện này. [Bàn giao Word/PPT thống nhất](docs/HANDOFF_WORD_PPT.md) có22ứng viên, hồ sơ/chiến lược, bảng benchmark/sensitivity, nguồn và caption, chưa phải sản phẩm P9.
+![Median ETL theo quy mô, với hai application và baseline riêng](report/P8/P8_01_ETL_Time.png)
+
+Nhiều seed có ARI so seed 42 khoảng 0,884841/0,914904; E2E tái lập có ARI 1,0. MaxIter 60/100 cùng dừng ở 37; dedup làm đổi Monetary/phân nhóm; Monetary P99 cap là biến đổi feature, không tổn thất tài chính. Native scores giữa các không gian refit khác nhau không xếp hạng trực tiếp. [Báo cáo thực nghiệm](docs/P8_REPRODUCIBILITY_BENCHMARK_REPORT.md) và [results tổng hợp](report/P8/results.json) có số liệu/giới hạn chi tiết.
+
+## Kiểm thử và thực nghiệm bổ sung
+
+Dashboard không yêu cầu chạy benchmark/sensitivity. Lệnh dùng venv tại root:
+
+| Phạm vi | Lệnh | Tài nguyên |
+| --- | --- | --- |
+| Unit chuẩn bị dữ liệu | `python -X utf8 -m unittest discover -s tests -p test_prepare_dataset.py -v` | Host, nhẹ |
+| Host regression | `python -X utf8 -m unittest discover -s tests -v` | Host; Spark cases skip nếu thiếu PySpark |
+| Dashboard | `python -X utf8 -m unittest discover -s tests -p 'test_dashboard*.py' -v` | Host; cần fixture bundle lịch sử |
+| Bundle/tamper guards | `python -X utf8 -m unittest discover -s tests -p test_reproduction_bundle.py -v` | Host; một case cần bundle lịch sử |
+| Spark container suites | `python -X utf8 scripts/test_spark.py --output-dir "./outputs/spark-tests-$(Get-Date -Format yyyyMMddTHHmmss)"` | Cluster; local[2] unit tests trong image |
+| Integration audit, không fit | `python -X utf8 scripts/audit_reproduction.py --run-dir $outDir --output-dir "$outDir-audit" --storage-dir $env:P8_STORAGE_DIR` | Standalone/HDFS, cần run complete |
+
+Kết quả đã lưu: host 96 pass / 34 skip / 0 fail; container 62 pass / 4 skip / 0 fail. Cả 34 Spark cases skip ở host đã pass container. Bốn container skips là host-evidence guards đã pass host. Không cộng hai tổng thành unique tests; local[2] unit không thay integration standalone/HDFS.
+
+Một số tests cần bundle lịch sử ở `outputs/p6-20261208T101115-verified/dashboard_bundle/`. Đây là fixture reference, không output mới. Clone sạch cần copy nguyên bundle lịch sử từ artifact vào vị trí này trước khi chạy tests đó. Quick Start vẫn dùng `artifacts/dashboard_bundle/` tường minh.
+Chuẩn bị fixture từ gói artifact đã xác minh trước khi chạy các suite phụ thuộc dữ liệu (thư mục đích phải chưa tồn tại):
+
+```powershell
+New-Item -ItemType Directory -Force ./outputs/p6-20261208T101115-verified | Out-Null
+Copy-Item ./bundle-package/handoff/historical_bundle ./outputs/p6-20261208T101115-verified/dashboard_bundle -Recurse
+```
+
+### Benchmark riêng
+
+Sau Mode B prepare/upload, giữ `$runId`, `$outDir`, `P8_STORAGE_DIR` và cluster:
+
+```powershell
+$rawSha = (Get-Content "$outDir/config.json" -Raw | ConvertFrom-Json).raw_source_sha256
+$benchmarkRun = 'p8-benchmark-' + (Get-Date -Format 'yyyyMMddTHHmmss')
+python -X utf8 scripts/run_benchmark.py --compose-file docker-compose.p8.yml --project customer-segmentation-p8 --run-id $benchmarkRun --output-dir "./outputs/$benchmarkRun" --source-run-id $runId --source-uri "hdfs://namenode:8020/bigdata/reproduction/$runId/raw/online_retail.csv" --source-sha256 $rawSha --scales 1 2 5 --trials 3 --input-partitions 8 --shuffle-partitions 8
+```
+
+Chỉ thêm 10× khi đủ RAM/disk. Application khác cần baseline 1× riêng.
+
+### Sensitivity riêng
+
+Runner cần năm URI và SHA: clean, RFM, fitted preprocessing/model và prediction CSV tham chiếu. Contract cố định model K-means log_standard K=4 / seed=42 / maxIter=30 và prediction CSV đã ghim; không nhận model bất kỳ hoặc bỏ guard. Có thể dùng run tái lập nếu khớp contract/reference:
+
+```powershell
+$base = "hdfs://namenode:8020/bigdata/reproduction/$runId"
+$inputArgs = @('--source-clean-uri',"$base/clean",'--source-rfm-uri',"$base/rfm",
+    '--historical-preprocessing-uri',"$base/selected/preprocessing",
+    '--historical-model-uri',"$base/selected/model",'--historical-predictions-uri',"$base/exports/customer_segments.csv")
+$inspectRun = 'p8-sensitivity-inspect-' + (Get-Date -Format 'yyyyMMddTHHmmss')
+$inspectOut = "./outputs/$inspectRun"
+python -X utf8 scripts/run_sensitivity.py --compose-file docker-compose.p8.yml --project customer-segmentation-p8 --run-id $inspectRun --output-dir $inspectOut --inspect-inputs-only @inputArgs
+$pin = (Get-Content "$inspectOut/sensitivity_report.json" -Raw | ConvertFrom-Json).source_snapshots_before
+$hashArgs = @('--source-clean-sha256',$pin.source_clean.sha256,'--source-rfm-sha256',$pin.source_rfm.sha256,
+    '--historical-preprocessing-sha256',$pin.historical_preprocessing.sha256,
+    '--historical-model-sha256',$pin.historical_model.sha256,'--historical-predictions-sha256',$pin.historical_predictions.sha256)
+$sensitivityRun = 'p8-sensitivity-' + (Get-Date -Format 'yyyyMMddTHHmmss')
+python -X utf8 scripts/run_sensitivity.py --compose-file docker-compose.p8.yml --project customer-segmentation-p8 --run-id $sensitivityRun --output-dir "./outputs/$sensitivityRun" @inputArgs @hashArgs --max-iters 30 60 100 --outlier
+```
+
+Inspection mô tả live hashes, chưa phải nguồn trust độc lập: đối chiếu identity với stage reports/reference đã xác minh trước khi chấp nhận `$pin`. Lượt sau mới fit trong `/bigdata/sensitivity/`. Chạy tuần tự, không thay model/bundle chính.
+
+## Xử lý lỗi thường gặp
+
+| Hiện tượng | Kiểm tra và cách xử lý |
+| --- | --- |
+| Docker không kết nối daemon | Mở Docker Desktop, chờ Engine sẵn sàng rồi chạy `docker version`. |
+| WSL2 chưa sẵn sàng | Kiểm tra `wsl --status` và `wsl --list --verbose`; bật backend WSL2 của Docker Desktop. |
+| Port đang được sử dụng | Xem `Get-NetTCPConnection -State Listen`; chọn `-Port` khác cho Dashboard. Với cluster mới, đổi port host trong Compose và cập nhật URL tương ứng. |
+| Network/subnet Docker xung đột | Kiểm tra `docker network ls` và `docker network inspect`; chọn subnet chưa dùng trong Compose cho project mới. Không xóa network của project khác. |
+| HDFS safemode | Xem `hdfs dfsadmin -report` và `-safemode get` qua NameNode; chờ DataNode đăng ký, kiểm tra dung lượng và log. Không ép thoát safemode khi chưa hiểu nguyên nhân. |
+| HDFS permission denied | Kiểm tra owner/quyền của namespace bằng `hdfs dfs -ls`; dùng tài khoản `spark` theo cấu hình và cấp quyền đúng thư mục run. Không dùng chmod toàn HDFS. |
+| Worker không nối Master | Kiểm tra `docker compose ... ps`, log `spark-worker`/`spark-master`, cùng project/network và URL `spark://spark-master:7077`. |
+| Spark thiếu RAM | Kiểm tra RAM Docker Desktop, log executor và cấu hình memory. Giảm workload benchmark; giữ cấu hình tài nguyên nhất quán khi so thời gian. |
+| Python/dependency sai | Dùng đúng `.venv`, chạy `python --version`, `python -m pip check`; cài lại từ lock trong môi trường mới. Build image Spark từ Dockerfile, không vá package tạm trong container. |
+| PowerShell chặn activation | Dùng trực tiếp `.venv/Scripts/python.exe`, hoặc cho phép script chỉ trong phiên hiện tại bằng `Set-ExecutionPolicy -Scope Process Bypass`; không đổi policy toàn máy. |
+| Dataset không tồn tại | Chạy script tải chính thức, kiểm tra `Test-Path` và `Resolve-Path`; đường dẫn có khoảng trắng phải được đặt trong dấu nháy. |
+| Checksum/manifest sai | Dừng dùng artifact đó; đối chiếu nguồn và nhận lại bản nguyên vẹn. Không sửa manifest/trust để hợp thức hóa file khác. |
+| Dashboard không tìm thấy bundle | Chỉ định `-BundleDir` tới thư mục chứa `manifest.json`, không phải thư mục cha; v2 cần `-TrustFile` bên ngoài bundle. |
+| Streamlit không khởi động | Kiểm tra port, dependency và output launcher; dừng tiến trình Dashboard thuộc phiên đó bằng Ctrl+C rồi chạy lại launcher. |
+| Dashboard còn lỗi sau khi cập nhật module | Khởi động lại tiến trình Streamlit để nạp module mới; kiểm lại bundle bằng verifier trước khi mở trang. |
+| Run hoặc output đã tồn tại | Dùng đúng `-Resume` cho run đã claim, hoặc Run ID/output mới. Không ghi đè hay xóa kết quả cũ để chạy lại. |
+
+Trong các lệnh Compose viết tắt ở bảng, dùng cùng `-p customer-segmentation-p8 -f docker-compose.p8.yml` và `P8_STORAGE_DIR` như lúc khởi động. Xem thêm [hướng dẫn tái lập](docs/P8_REPRODUCIBILITY_BENCHMARK_REPORT.md).
+
+## Tài liệu bổ sung
+
+| Tài liệu | Nội dung |
+| --- | --- |
+| [Kiến trúc](docs/ARCHITECTURE.md) | Thành phần, lưu trữ và luồng xử lý |
+| [Data contract](docs/DATA_CONTRACT.md) | Schema, kiểu dữ liệu, chính sách chất lượng |
+| [Tái lập và vận hành](docs/P8_REPRODUCIBILITY_BENCHMARK_REPORT.md) | Môi trường, orchestrator và trust |
+| [Khảo sát dữ liệu](docs/P2_DATA_ACQUISITION_REPORT.md) | Thống kê nguồn và diagnostic |
+| [Tiền xử lý](docs/P3_DATA_CLEANING_REPORT.md) | Quy tắc làm sạch và đối soát |
+| [Đặc trưng RFM](docs/P4_RFM_FEATURE_REPORT.md) | Công thức và thống kê khách hàng |
+| [Thực nghiệm mô hình](docs/P5_MODEL_TRAINING_REPORT.md) | Ứng viên, lựa chọn và nhiều seed |
+| [Phân tích phân khúc](docs/P6_SEGMENT_ANALYSIS_REPORT.md) | Hồ sơ, chiến lược và KPI đề xuất |
+| [Dashboard](docs/P7_DASHBOARD_REPORT.md) | Sáu trang, bộ lọc và bảo vệ dữ liệu |
+| [Benchmark, độ nhạy và tái lập](docs/P8_REPRODUCIBILITY_BENCHMARK_REPORT.md) | Kết quả, phạm vi đo và kiểm thử |
+| [Ảnh minh chứng](report/screenshots/) | Ảnh nguyên bản và manifest từng nhóm |
+
+## Giới hạn và hướng phát triển
+
+- Dữ liệu bán lẻ lịch sử từ một nguồn; kết quả chưa chứng minh khả năng khái quát sang doanh nghiệp hoặc thời kỳ khác.
+- Clustering là phân tích không giám sát. Silhouette phụ thuộc không gian đặc trưng; ARI đo sự tương đồng phân hoạch, không phải độ chính xác dự đoán.
+- Giá trị mua hợp lệ loại giao dịch không thỏa contract; không đo doanh thu ròng, lợi nhuận hay tác động chiến dịch. Các KPI chăm sóc là đề xuất chưa được đo; dữ liệu không xác nhận churn.
+- Benchmark dùng dữ liệu nhân bản và một Spark Worker, không phải thử nghiệm scale-out đa máy. RAM được lấy mẫu theo thời điểm, không phải peak chính xác; baseline của hai application được giữ riêng.
+- Hướng dẫn được kiểm trên Windows với Docker Desktop/WSL2. Chưa xác nhận quy trình tương đương trên macOS/Linux hoặc một cấu hình phần cứng tối thiểu.
+- Bundle, dataset và model đầy đủ không nằm trong Git. Cần gói artifact đáng tin cậy hoặc tự tái lập trước khi chạy Dashboard; GitHub hiện không cung cấp link tải artifact công khai trong README này.
+
+Hướng mở rộng gồm kiểm chứng trên dữ liệu mới, đánh giá chiến dịch có nhóm đối chứng, tự động hóa vận hành và thử nghiệm nhiều Worker. Đây là hướng phát triển, chưa phải chức năng đã triển khai.
+
+## Tác giả, nguồn tham khảo và điều kiện sử dụng
+
+Repository chưa công bố danh sách tác giả hoặc tệp LICENSE cho mã nguồn. Không suy diễn một giấy phép mã nguồn từ giấy phép dataset; cần thống nhất điều kiện sử dụng trước khi phân phối lại mã.
+
+- Chen, D. (2015). *Online Retail* [Dataset]. UCI Machine Learning Repository. [DOI: 10.24432/C5BW33](https://doi.org/10.24432/C5BW33). Dataset được công bố theo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); việc sử dụng/phân phối dữ liệu cần ghi nguồn và tuân thủ giấy phép.
+- [Apache Hadoop 3.4.2](https://hadoop.apache.org/docs/r3.4.2/).
+- [Apache Spark 3.5.7](https://spark.apache.org/docs/3.5.7/) và [Spark MLlib Guide](https://spark.apache.org/docs/3.5.7/ml-guide.html).
+- [Streamlit Documentation](https://docs.streamlit.io/).
