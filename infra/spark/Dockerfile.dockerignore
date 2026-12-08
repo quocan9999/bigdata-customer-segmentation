@@ -1,0 +1,10 @@
+# Limit the image context to its dependency declarations and Dockerfile.
+**
+!requirements-ml.txt
+!requirements-ml.lock.txt
+!scripts/
+!scripts/check_environment.py
+!infra/
+!infra/spark/
+!infra/spark/Dockerfile
+!infra/spark/Dockerfile.dockerignore

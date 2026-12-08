@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "related_run_id": "p3-20261208T032545-verified",
+  "related_application_id": "app-20261207204015-0014",
+  "provided_by": "user",
+  "capture_method": "manual screenshots supplied in chat",
+  "capture_timestamp": null,
+  "recorded_at": "2026-12-08T06:43:14.094096+07:00",
+  "note": "Original PNG bytes preserved. Terminal images replay saved P3 results; no Spark rerun. Screenshots supplement the existing ZIP without replacing it. P3 acceptance is not inferred.",
+  "filename_normalization": "User escape before .png in P3_04_Cleaning_Overview was removed; no image content was changed.",
+  "images": [
+    {
+      "file": "P3_01_HDFS_Clean_Parquet.png",
+      "source_attachment": "codex-clipboard-3c269f44-9b66-4d2e-b752-0526b34a42cc.png",
+      "subject": "HDFS Browse Directory: clean Parquet and _SUCCESS in the verified P3 namespace",
+      "sha256": "7564833f8ab54c491c65b1a91882a6b4f52b5da10ac336cfc0c24baa0811153f",
+      "bytes": 114904,
+      "width": 1920,
+      "height": 1032,
+      "edited": false,
+      "decode_verified": true
+    },
+    {
+      "file": "P3_02_Spark_Master.png",
+      "source_attachment": "codex-clipboard-f7dd0a08-9f6b-470f-89ab-ff915a78275b.png",
+      "subject": "Spark Master: verified P3 application FINISHED and one ALIVE worker",
+      "sha256": "a4deca18159dc2cd487a538219dd78687be6f8a5b5ba66d749cd1fadc187776a",
+      "bytes": 2384386,
+      "width": 1912,
+      "height": 1004,
+      "edited": false,
+      "decode_verified": true
+    },
+    {
+      "file": "P3_03_Spark_Worker.png",
+      "source_attachment": "codex-clipboard-5dfa5eec-fed4-4803-bd66-431fb899cdd1.png",
+      "subject": "Spark Worker: Finished Executors, including app-20261207204015-0014",
+      "sha256": "f39071988c7cfb4b52de17639d5045ce2709b182920078b62c428c1046db4b85",
+      "bytes": 3670931,
+      "width": 1912,
+      "height": 1687,
+      "edited": false,
+      "decode_verified": true
+    },
+    {
+      "file": "P3_04_Cleaning_Overview.png",
+      "source_attachment": "codex-clipboard-5203014c-4a3c-4761-9241-ed004efb2dcb.png",
+      "subject": "Terminal Overview: saved P3 counts, schema, exact GBP, retained share and provenance",
+      "sha256": "b61f2172703ae9b9cef946fa51c6b33b4f6fb013d4c11494ff0ef0e5972867f9",
+      "bytes": 129279,
+      "width": 1920,
+      "height": 1032,
+      "edited": false,
+      "decode_verified": true
+    },
+    {
+      "file": "P3_05_Rejection_Reconciliation.png",
+      "source_attachment": "codex-clipboard-6cff600c-0a99-4d0b-8830-dbbe8cc15d77.png",
+      "subject": "Terminal Reconciliation: saved rejection reasons, diagnostics, duplicates, readback, multiset equality and tests",
+      "sha256": "26b96e2e4b990b2c06bcd55ed4b615a87f2da6dddf84f9a0c976b14f6c8f48fd",
+      "bytes": 148034,
+      "width": 1920,
+      "height": 1032,
+      "edited": false,
+      "decode_verified": true
+    }
+  ]
+}

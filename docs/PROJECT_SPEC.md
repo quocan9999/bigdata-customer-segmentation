@@ -65,3 +65,7 @@ Không xây hệ thống bán hàng, tài khoản/đăng nhập, CRM đầy đ�
 - [HANDOFF_WORD_PPT.md](HANDOFF_WORD_PPT.md): phối hợp viết báo cáo.
 
 Đặc tả, kiến trúc, quy ước dữ liệu và tiêu chí nghiệm thu là quyết định thiết kế; chỉ đánh dấu hoàn thành khi có minh chứng thực tế.
+
+## Đối chiếu yêu cầu dataset và UI ngày 08/12/2026
+
+Yêu cầu duyệt dataset có trong Word chính thức mục IV, bảng tuần 8–9 (“cần được duyệt”), nên AC-01 vẫn theo dõi trong tài liệu quản lý cho đến khi có xác nhận. Không hiển thị trạng thái quản lý học phần trên Dashboard. Manifest lịch sử giữ nguyên pending; không suy diễn giảng viên đã duyệt. P7 mới tách metadata khỏi luồng người dùng nhưng giữ verifier và dữ liệu thật. Nhánh triển khai hiện tại: develop; chưa P8/P9.

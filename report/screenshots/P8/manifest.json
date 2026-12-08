@@ -1,0 +1,187 @@
+{
+  "schema_version": "p8-manual-screenshots-v1",
+  "status": "complete",
+  "source": "user-provided manual Terminal and UI PNG attachments",
+  "evidence_run_id": "p8-20261208T150917",
+  "reproduction_run_id": "p8-e2e-20261208T150917",
+  "experimental_rerun": false,
+  "acceptance": {
+    "AC_11": "user_accepted_technical",
+    "AC_A2": "user_accepted_technical",
+    "AC_A3": "user_accepted_technical",
+    "AC_01": "open_management_only",
+    "P9": "not_implemented"
+  },
+  "files": [
+    {
+      "file": "P8_01_Environment_Reproduction.png",
+      "source_file": "codex-clipboard-be5077ff-8880-43ed-9018-2a038b8be6d9.png",
+      "width": 1440,
+      "height": 852,
+      "bytes": 95842,
+      "sha256": "3ae21907d585f2f7625409c7458b735c142970416ae92bb62963f2660d0f29aa",
+      "caption": "Môi trường P8 được tái lập: Python/Spark/NumPy/SciPy trên driver và executor, import từ image ghim phiên bản; probe standalone và cấu hình tài nguyên. Terminal hiển thị kết quả đã lưu, không chạy Spark mới.",
+      "view": "environment",
+      "application_ids": [
+        "app-20261208081806-0000"
+      ],
+      "content_verified": "Visually matched supplied image/tab, run/application text checked against saved evidence",
+      "decode": "passed",
+      "source_destination_byte_equal": true
+    },
+    {
+      "file": "P8_02_End_To_End_Pipeline.png",
+      "source_file": "codex-clipboard-aafbb60f-99d6-41a6-864b-4b38a31f9a2e.png",
+      "width": 1440,
+      "height": 852,
+      "bytes": 99721,
+      "sha256": "10ae2d434e89298315696f917a11f6e14774334dd4f6519058c339112b965460",
+      "caption": "Chín stage P8 đã hoàn tất: prepare/upload/export trên host, sáu stage Spark có Application ID. Đối soát raw/clean/rejected, RFM từng khách, Frequency, exact Monetary và ARI1.0. Đây là replay kết quả đã lưu.",
+      "view": "pipeline",
+      "application_ids": [
+        "app-20261208082159-0001",
+        "app-20261208082257-0002",
+        "app-20261208082422-0003",
+        "app-20261208082611-0004",
+        "app-20261208083915-0005",
+        "app-20261208084147-0006"
+      ],
+      "content_verified": "Visually matched supplied image/tab, run/application text checked against saved evidence",
+      "decode": "passed",
+      "source_destination_byte_equal": true
+    },
+    {
+      "file": "P8_03_HDFS_Benchmark.png",
+      "source_file": "codex-clipboard-ef52c333-a682-4e45-b823-1111e85686c2.png",
+      "user_original_name": "image(20261208-165732).png",
+      "width": 1912,
+      "height": 962,
+      "bytes": 1802491,
+      "sha256": "ed2601afab223e6137367e7ef9358bbfa29c39672bd77b5fac10af8cbf0e9b93",
+      "caption": "Hình P8.UI.3. HDFS Browse Directory tại /bigdata/benchmark/ hiển thị hai namespace benchmark r1 (1×/2×/5×) và 10x (baseline riêng 1×/10×). Dữ liệu nhân bản phục vụ đo ETL, không phải khách hàng mới; 0 B ở dòng thư mục không phải kích thước dữ liệu bên trong.",
+      "view": "hdfs_benchmark",
+      "run_ids": [
+        "p8-benchmark-20261208T150917-r1",
+        "p8-benchmark-20261208T150917-10x"
+      ],
+      "application_ids": [
+        "app-20261208084601-0008",
+        "app-20261208085357-0009"
+      ],
+      "content_verified": "Visually matched original supplied image; identities cross-checked against saved JSON/stage ledger and operator trust",
+      "decode": "passed",
+      "source_destination_byte_equal": true,
+      "user_confirmed_ui_review": true,
+      "application_id_note": "HDFS directory listing displays run IDs, not Spark Application IDs; associated apps0008/0009 are cross-referenced in the saved reports."
+    },
+    {
+      "file": "P8_04_Spark_Benchmark_Applications.png",
+      "source_file": "codex-clipboard-1eb8df30-74d2-4203-85ea-59fb0237e421.png",
+      "user_original_name": "image(20261208-165749).png",
+      "width": 1912,
+      "height": 962,
+      "bytes": 2202785,
+      "sha256": "584c0172df5ac93bf52270f34ac709ab87afe3ec2ef2197570b2f900f7c89aba",
+      "caption": "Hình P8.UI.4. Spark Master của cluster P8 có một Worker ALIVE, 0 ứng dụng đang chạy và 12 ứng dụng đã hoàn tất, gồm probe, sáu stage E2E, benchmark A/B, sensitivity và read-only audit. Lịch sử giữ cả app0007 thất bại permission trước đo; nhãn FINISHED trên UI phải đối chiếu driver exit/gate, không biến lần thử lỗi thành kết quả PASS.",
+      "view": "spark_master",
+      "run_ids": [],
+      "application_ids": [
+        "app-20261208082159-0001",
+        "app-20261208082257-0002",
+        "app-20261208082422-0003",
+        "app-20261208082611-0004",
+        "app-20261208083915-0005",
+        "app-20261208084147-0006",
+        "app-20261208084601-0008",
+        "app-20261208085357-0009",
+        "app-20261208090140-0010",
+        "app-20261208091020-0011"
+      ],
+      "content_verified": "Visually matched original supplied image; identities cross-checked against saved JSON/stage ledger and operator trust",
+      "decode": "passed",
+      "source_destination_byte_equal": true,
+      "user_confirmed_ui_review": true,
+      "additional_visible_applications": [
+        "app-20261208081806-0000",
+        "app-20261208084436-0007"
+      ],
+      "cluster_identity": "worker-20261208081744-10.204.8.5-42005; P8 subnet 10.204.8.0/24"
+    },
+    {
+      "file": "P8_05_Benchmark_Results.png",
+      "source_file": "codex-clipboard-c06557a3-7133-48f2-b104-4ed586fb57ef.png",
+      "width": 1440,
+      "height": 852,
+      "bytes": 91719,
+      "sha256": "5b009ea4e689bd53552447d7c8d1e587297b38e6c430c94d6b9427c4ba80842d",
+      "caption": "Bảng benchmark ETL thực nghiệm 1×/2×/5×/10× từ CSV/JSON đã lưu, ba lượt đo mỗi scale, baseline A/B riêng; RAM là maximum quan sát của project P8, không exact peak. Replica không phải khách hàng mới.",
+      "view": "benchmark",
+      "application_ids": [
+        "app-20261208084601-0008",
+        "app-20261208085357-0009"
+      ],
+      "content_verified": "Visually matched supplied image/tab, run/application text checked against saved evidence",
+      "decode": "passed",
+      "source_destination_byte_equal": true
+    },
+    {
+      "file": "P8_06_Regression_Validation.png",
+      "source_file": "codex-clipboard-ce80b136-955d-4cfe-815d-7e97c5feab66.png",
+      "width": 1440,
+      "height": 852,
+      "bytes": 98611,
+      "sha256": "241ac4c38fe659f2cf146e11608465b41f3ba9d2db37793fcdfca23444b996a2",
+      "caption": "Bundle/audit0fit, regression host96pass34skip và container62pass4skip, preservation2217file, clone và ZIP/HEAD receipts. 34hostSparkskip đã pass container. Commit clone kiểm code de9d8bb khác HEAD bàn giao59255a6; ảnh giữ đúng trạng thái tại thời điểm chụp trước nghiệm thu này.",
+      "view": "validation",
+      "application_ids": [
+        "app-20261208091020-0011"
+      ],
+      "content_verified": "Visually matched supplied image/tab, run/application text checked against saved evidence",
+      "decode": "passed",
+      "source_destination_byte_equal": true
+    },
+    {
+      "file": "P8_07_Sensitivity_Results.png",
+      "source_file": "codex-clipboard-bdc11522-5acc-4387-9587-908900820958.png",
+      "width": 1440,
+      "height": 852,
+      "bytes": 97345,
+      "sha256": "d1cea1a0366272e6cf0d44584f854a71572bd5a7c8d9a0266bbe0c04136b67e4",
+      "caption": "Kết quả maxIter30/60/100, exact dedup và Monetary P99 cap đã lưu; silhouette, ARI theo common CustomerID và sizes. MaxIter giữ preprocessing P5; dedup/cap refit riêng, feature-M cap không phải tổn thất tài chính.",
+      "view": "sensitivity",
+      "application_ids": [
+        "app-20261208090140-0010"
+      ],
+      "content_verified": "Visually matched supplied image/tab, run/application text checked against saved evidence",
+      "decode": "passed",
+      "source_destination_byte_equal": true
+    },
+    {
+      "file": "P8_08_Dashboard_Reproduced_Bundle.png",
+      "source_file": "codex-clipboard-c59cf325-a592-4a48-a541-385dd9cc513f.png",
+      "user_original_name": "image(20261208-171002).png",
+      "width": 1912,
+      "height": 1491,
+      "bytes": 3278397,
+      "sha256": "10854bd8954792400d9f637e09d72e623d2c8b53aae9dc13ae053d51da20aa0f",
+      "caption": "Hình P8.UI.8. Tổng quan Dashboard từ bundle tái lập P8: sidebar mở thông tin run p8-e2e-20261208T150917, schema dashboard-bundle-v2, mô hình kmeans-log_standard-k4-s42 và checksum manifest đúng. Hiển thị 4.338 khách, 18.532 hóa đơn, khoảng 8,91 triệu GBP, bốn phân khúc cùng biểu đồ và bảng đã xác minh. Đây là giá trị mua hợp lệ lịch sử, không phải doanh thu ròng hoặc lợi nhuận.",
+      "view": "dashboard_overview",
+      "run_ids": [
+        "p8-e2e-20261208T150917"
+      ],
+      "application_ids": [],
+      "content_verified": "Visually matched original supplied image; identities cross-checked against saved JSON/stage ledger and operator trust",
+      "decode": "passed",
+      "source_destination_byte_equal": true,
+      "user_confirmed_ui_review": true,
+      "bundle_manifest_sha256": "bc09be79f81ef383876698a65d3b6531cde3c391b6873be046b897b72272f74e",
+      "bundle_schema": "dashboard-bundle-v2",
+      "selected_model_id": "kmeans-log_standard-k4-s42",
+      "application_id_note": "Offline Dashboard displays run/model identity; it has no new Spark Application ID."
+    }
+  ],
+  "missing_ui_screenshots": [],
+  "association_note": "Five Terminal images replay saved experimental results. Three UI images were supplied and confirmed reviewed by the user; identities were checked against saved evidence. HDFS and offline Dashboard do not display their own Spark Application IDs. Validation image retains historical receipts; no capture time is inferred from clipboard metadata.",
+  "image_count": 8,
+  "completion_date": "2026-12-09"
+}

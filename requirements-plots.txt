@@ -1,0 +1,5 @@
+# Optional reporting tools, separate from Spark and Dashboard runtime.
+# Tested with Python 3.14.3; package metadata supports Python >=3.11.
+matplotlib==3.11.2
+numpy==2.4.6
+Pillow==12.2.0

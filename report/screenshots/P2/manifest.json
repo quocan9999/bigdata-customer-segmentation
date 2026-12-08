@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "related_run_id": "p2-20261208T025322",
+  "related_application_id": "app-20261207200105-0006",
+  "provided_by": "user",
+  "capture_method": "manual screenshots supplied in chat",
+  "capture_timestamp": null,
+  "recorded_at": "2026-12-08T03:22:23.774612+07:00",
+  "note": "Screenshots supplement the original evidence. Terminal views replay saved JSON; no P2 rerun. Dataset instructor approval remains pending.",
+  "images": [
+    {
+      "file": "P2_01_HDFS_Raw_Dataset.png",
+      "source_attachment": "codex-clipboard-37b07f62-1a42-4a93-9d44-ce070545d51f.png",
+      "subject": "HDFS Browse Directory: online_retail.csv in the P2 raw namespace",
+      "sha256": "a3cc848a38ea555dab232f42a8790d89457569bab14dd44a85cb4a55c21acfb5",
+      "bytes": 107272,
+      "width": 1920,
+      "height": 1032,
+      "edited": false,
+      "decode_verified": true
+    },
+    {
+      "file": "P2_02_Spark_Master.png",
+      "source_attachment": "codex-clipboard-2368e19b-ff63-4fc5-8328-e15ae801e172.png",
+      "subject": "Spark Master: one alive worker and completed P2 applications",
+      "sha256": "4b0f3d355090628d0dc7b2356a16192d435bbc5df054b836a67092980c4a05e7",
+      "bytes": 165193,
+      "width": 1920,
+      "height": 1032,
+      "edited": false,
+      "decode_verified": true
+    },
+    {
+      "file": "P2_03_Spark_Worker.png",
+      "source_attachment": "codex-clipboard-3459d970-84ac-45ba-9772-ecb39b696723.png",
+      "subject": "Spark Worker: finished executors including the P2 application",
+      "sha256": "5b518ababcb3bf64f4c2a3d14486da212fb4820142fa61ecaeed0c8ca0ffd500",
+      "bytes": 149133,
+      "width": 1920,
+      "height": 1032,
+      "edited": false,
+      "decode_verified": true
+    },
+    {
+      "file": "P2_04_Data_Exploration.png",
+      "source_attachment": "codex-clipboard-e3acb845-726d-449d-a9ef-7e05c3979f3e.png",
+      "subject": "Terminal overview: counts, schema and missing values replayed from saved exploration.json",
+      "sha256": "67ab833989a0fa735a69d1aa8411d10130b66ca69a0eeaa8e5e0199ee774a4db",
+      "bytes": 127154,
+      "width": 1920,
+      "height": 1032,
+      "edited": false,
+      "decode_verified": true
+    },
+    {
+      "file": "P2_05_Data_Diagnostics.png",
+      "source_attachment": "codex-clipboard-51677a2d-c6e2-4055-963c-825ae71be106.png",
+      "subject": "Terminal diagnostics: cancellations, parse checks, duplicates and distributions replayed from saved exploration.json",
+      "sha256": "af62c5c740b52fd044fc7da13014d31f195ffcffcaa06169132795393ad045e9",
+      "bytes": 154539,
+      "width": 1920,
+      "height": 1032,
+      "edited": false,
+      "decode_verified": true
+    }
+  ]
+}

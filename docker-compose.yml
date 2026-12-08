@@ -83,6 +83,10 @@ services:
 networks:
   bigdata:
     driver: bridge
+    # Explicit, overridable subnet: the host's default Docker pools were exhausted.
+    ipam:
+      config:
+        - subnet: ${BIGDATA_SUBNET:-10.203.6.0/24}
 
 volumes:
   namenode-data:

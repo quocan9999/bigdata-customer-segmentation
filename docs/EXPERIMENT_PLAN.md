@@ -1,6 +1,8 @@
 # Kế hoạch thực nghiệm và đánh giá
 
-Trạng thái: thiết kế trước khi chạy; không có số liệu thực nghiệm đã xác nhận ở thời điểm này. Mục tiêu là baseline, cải tiến, phân tích so sánh và giải thích kết quả theo mục II, IV của tài liệu giảng viên.
+> Trạng thái hiện hành 09/12/2026: người dùng đã nghiệm thu kỹ thuật P8 — AC-11, AC-A2 và toàn bộ các phần AC-A3 sau review độc lập. P1–P7 đã nghiệm thu. Hồ sơ ảnh P8 đã hoàn tất **8/8**, gồm năm ảnh Terminal và ba ảnh UI nguyên bản đã kiểm tra. AC-01 vẫn mở trong tài liệu quản lý, không hiện trên Dashboard. P9 chưa triển khai. Các ghi nhận P7 bên dưới thuộc mốc lịch sử; xem [biên bản P8](P8_REPRODUCIBILITY_BENCHMARK_REPORT.md) và [bàn giao thống nhất](HANDOFF_WORD_PPT.md).
+
+Trạng thái: ma trận P5 đã chạy thực và được kiểm chứng kỹ thuật; xem [biên bản P5](P5_MODEL_TRAINING_REPORT.md). AC-A2 benchmark chưa chạy, P6/marketing chưa triển khai. Mục tiêu là baseline, cải tiến, phân tích so sánh và giải thích kết quả theo mục II, IV của tài liệu giảng viên.
 
 ## 1. Câu hỏi nghiên cứu
 
@@ -59,3 +61,22 @@ Gán nhãn mô tả sau thực nghiệm dựa vào median/mean RFM, tỷ trọng
 ## 9. Kết quả cần chuyển cho báo cáo
 
 Bảng chất lượng, mô tả RFM, bảng metrics và biểu đồ K, model selection, hồ sơ/chiến lược từng cụm, benchmark nếu có, log cùng run_id, ảnh UI thật, cấu hình và hạn chế. Lưu số liệu thật từ Spark; biểu đồ giả chỉ dành cho thiết kế giao diện và phải ghi rõ minh họa, loại bỏ trước nộp.
+
+## Kết quả P5
+
+P5 đạt AC-06/07 kỹ thuật, run `p5-20261208T073837`, 15 K-means + 7 Bisecting; chọn `kmeans-log_standard-k4-s42`, silhouette0.499032, 4338 khách; reload/readback/từng khách PASS, 0 vi phạm. AC-A1 và phần seed AC-A3 có minh chứng, P5 chưa commit/nghiệm thu; dừng trước P6, AC-01 vẫn mở. Thực nghiệm seed ID A2 trong bảng ma trận thuộc AC-A3; không nhầm với tiêu chí AC-A2 benchmark. Baseline raw K4 có reference0.701824 nhưng mất cân đối4300/3/30/5; log K4 chọn để tăng chi tiết hành vi/balance, không tuyên bố cải tiến luôn tăng silhouette. Cả22 ứng viên và trade-off nằm trong biên bản.
+
+
+## P8 — Thực nghiệm tái lập, benchmark và độ nhạy
+
+P1–P7 đã nghiệm thu. P8 chạy mới từ XLSX đã xác minh checksum, không dùng output P3/P4/P5 cũ thay stage tái lập. Đối chiếu raw/clean/rejected, full6RFM từng khách, exact F/M và full7prediction; ARI bất biến hoán vị label. Model/mapping quyết định từ số liệu mới; không thay nguồn nghiên cứu chính.
+
+Benchmark chính: một app đo1x/2x/5x, một warm-up1x rồi3 lượt/mức. Khi tài nguyên cho phép bổ sung10x trong app khác, có warm-up và3lượt1x làm cầu nối cùng3lượt10x; không gộp baseline1x hai app mà không ghi rõ. Input generation ngoài timing, 8file đầu vào yêu cầu và shuffle8; record actual input/output partitions vì Spark có thể nhóm file. Dữ liệu nhân bản xác định, schema/policy cleaning và resources giữ nguyên, unpersist giữa lượt. Không flush OS page cache hoặc tuyên bố cold-cache. Phạm vi ETL: CSV read + unchanged P3 cleaning + completed Parquet write; kiểm scaling/readback ngoài timing. Bảng/PNG dùng median/min/max/thông lượng số đo, RAM/CPU project-scoped samples có jitter, không phải peak tuyệt đối.
+
+Sensitivity theo thứ tự: maxIter30/60/100 dùng P5 fitted preprocessing cố định, K4/seed42/các params còn lại giữ nguyên; exact8-column duplicate removal riêng, rebuild RFM và Decimal per-customer delta; nếu đủ tài nguyên, cap Monetary tại P99 approxQuantile0,001 được quyết định trước khi nhìn score. Duplicate/outlier model refit preprocessing một lần theo cùng quy trình, ghi khác không gian; không xếp hạng native scores như cùng điểm/thang. ARI trên giao CustomerID có coverage cảhai mẫu. Monetary cap chỉ là thay đặc trưng scenario, không nói doanh thu thực giảm. Giữ model/prediction/P6 bundle gốc.
+
+[Biên bản P8](P8_REPRODUCIBILITY_BENCHMARK_REPORT.md) ghi run/app/config/nguồn/metrics/seed/cost/numIter và trạng thái thực; Advanced chỉ đánh dấu phần có evidence. Không suy đa máy/HA/enterprise từ môi trường mộtWorker/DataNode. AC-01 mở, P9 chưa làm.
+
+## Kết luận nghiệm thu P8 và cách dùng hình
+
+Người dùng đã nghiệm thu kỹ thuật AC-11/AC-A2/AC-A3. Đã thực hiện đủ maxIter30/60/100, exact dedup và Monetary P99 cap; các chữ “nếu khả thi” ở kế hoạch trên là điều kiện trước khi chạy. Ba PNG throughput/dung lượng/RAM đã sửa trình bày từ saved metrics; results/CSV/JSON không đổi. Dung lượng CSV/Parquet khác số dòng và định dạng nên không quy toàn mức giảm cho nén. Scope RAM: NameNode+DataNode+Spark Master+Spark Worker P8, không exact peak/host/P1–P7. ARI không phải phần trăm khách được gán đúng. Các caveat còn lại giữ nguyên.

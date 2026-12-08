@@ -1,0 +1,11 @@
+{
+  "source_run_id": "p5-20261208T073837",
+  "selected_model_id": "kmeans-log_standard-k4-s42",
+  "source_manifest_sha256": "8611a047d7a36330d2b2222fef03fb64057c74968193067695ac07bd38c92ef0",
+  "segments": [
+    {"Cluster": 0, "SegmentName": "Khách hàng thường xuyên", "Strategy": "Thử nghiệm gợi ý mua bổ sung theo lịch sử giỏ hàng và nhắc mua theo chu kỳ từng khách; chia nhóm đối chứng trước khi gửi.", "SuggestedKPI": "Đề xuất: tỷ lệ mua lại 60 ngày = khách có mua mới / khách đủ cửa sổ theo dõi; so sánh chênh lệch với nhóm đối chứng.", "Limitation": "Thường xuyên là tên tương đối theo Frequency trong kỳ; không chứng minh lịch mua đều. Chưa có đo chiến dịch, lợi nhuận hoặc sở thích hiện tại."},
+    {"Cluster": 1, "SegmentName": "Khách hàng VIP", "Strategy": "Ưu tiên hỗ trợ và kiểm tra nhu cầu đặt hàng lớn; thử quyền lợi dịch vụ hoặc tiếp cận riêng, kiểm soát chi phí và nhóm đối chứng.", "SuggestedKPI": "Đề xuất: tỷ lệ duy trì mua 60 ngày; giá trị mua hợp lệ tăng thêm so với đối chứng; chi phí chăm sóc/khách. Chỉ đo khi có dữ liệu tương lai.", "Limitation": "VIP theo RFM quá khứ, không phải lợi nhuận hay giá trị vòng đời; có thể gồm khách bán buôn. Rủi ro tập trung và duplicate giữ lại có thể ảnh hưởng tỷ trọng."},
+    {"Cluster": 2, "SegmentName": "Khách hàng tiềm năng", "Strategy": "Thử chuỗi hướng dẫn sau mua và gợi ý sản phẩm bổ sung cho khách gần đây nhưng ít hóa đơn; ưu đãi nhỏ có đối chứng và giới hạn ngân sách.", "SuggestedKPI": "Đề xuất: tỷ lệ phát sinh hóa đơn tiếp theo trong 30/60 ngày; số hóa đơn tăng thêm/khách so với đối chứng; chi phí cho một lần mua tăng thêm.", "Limitation": "Tiềm năng là giả thuyết hành động từ Recency thấp và Frequency/Monetary thấp hơn VIP; không dự đoán chắc khả năng mua lại hoặc khách mới vì thiếu ngày bắt đầu quan hệ."},
+    {"Cluster": 3, "SegmentName": "Khách hàng ít hoạt động", "Strategy": "Thử khảo sát nhu cầu và chiến dịch tái tương tác giới hạn tần suất; dùng nhóm đối chứng, tôn trọng lựa chọn liên hệ và kiểm tra khả năng tiếp cận.", "SuggestedKPI": "Đề xuất: tỷ lệ tái mua 60 ngày = người có mua mới / người đủ cửa sổ theo dõi; mức tăng so đối chứng; tỷ lệ từ chối liên hệ và chi phí/khách tái mua.", "Limitation": "Recency cao chỉ phản ánh kỳ quan sát, không xác nhận churn hay nguyên nhân ngừng mua; có thể do mùa vụ. Chưa có dữ liệu liên hệ hoặc hiệu quả thực tế."}
+  ]
+}

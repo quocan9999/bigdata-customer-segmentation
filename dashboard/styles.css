@@ -1,0 +1,37 @@
+/* Small pinned Streamlit 1.68 shell overrides, plus application-owned classes.
+   Native navigation, errors, focus and controls remain visible and interactive. */
+[data-testid="stMainBlockContainer"]{max-width:1600px;padding:2.1rem 2.7rem 3rem;}
+[data-testid="stSidebar"]{min-width:15rem;max-width:15rem;border-right:1px solid #e5eaf1;}
+.st-key-workspace h1{font-size:2rem;letter-spacing:-.035em;line-height:1.2;font-weight:650;padding-bottom:.35rem;}
+.st-key-workspace h2{font-size:1.12rem;letter-spacing:-.015em;font-weight:650;padding-top:.3rem;}
+.st-key-workspace h3{font-size:1rem;font-weight:600;}
+.st-key-workspace p{line-height:1.55;}
+.st-key-workspace,.st-key-brand{font-variant-numeric:tabular-nums;}
+.st-key-brand h2{font-size:1.2rem;letter-spacing:-.025em;line-height:1.3;}
+.st-key-main_kpis [data-testid="stHorizontalBlock"]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;}
+.st-key-main_kpis [data-testid="stColumn"]{width:100%!important;min-width:0;}
+[data-testid="stMetric"]{background:#fff;border-color:#e3e8ef!important;border-radius:.65rem;padding:1rem 1.1rem;}
+[data-testid="stMetricValue"]{font-size:clamp(1.5rem,2.1vw,2rem);font-weight:600;letter-spacing:-.035em;}
+[data-testid="stMetricLabel"]{font-size:.88rem;color:#526176;}
+.ux-insight{border-left:3px solid #bd662e;background:#fff;padding:.9rem 1.2rem;border-radius:0 .5rem .5rem 0;margin:.25rem 0 .6rem;line-height:1.55;}
+.ux-insight strong{color:#16243a;}
+.ux-segments{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin:.25rem 0 1rem;}
+.ux-segment{border:1px solid #e3e8ef;border-top:3px solid var(--segment);border-radius:.65rem;background:white;padding:1.1rem;min-width:0;}
+.ux-segment h3{margin:0 0 .7rem;font-size:.95rem;line-height:1.35;}
+.ux-segment .ux-count{font-size:1.75rem;font-weight:600;letter-spacing:-.03em;}
+.ux-segment p{margin:.3rem 0;color:#526176;font-size:.875rem;}
+.ux-segment .ux-behavior{border-top:1px solid #edf0f5;margin-top:.8rem;padding-top:.65rem;font-size:.83rem;}
+.ux-pipeline{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;margin:.25rem 0 1.25rem;}
+.ux-pipeline span{padding:.45rem .6rem;border:1px solid #e3e8ef;background:white;border-radius:.5rem;font-size:.82rem;white-space:nowrap;}
+.ux-pipeline b{color:#728196;font-weight:400;}
+@media(max-width:1200px){
+ [data-testid="stMainBlockContainer"]{padding:1.8rem 1.5rem 2rem;}
+ .st-key-main_kpis [data-testid="stHorizontalBlock"],.ux-segments{grid-template-columns:repeat(2,minmax(0,1fr));}
+ .st-key-two_panels [data-testid="stHorizontalBlock"]{flex-direction:column;}
+ .st-key-two_panels [data-testid="stColumn"]{width:100%!important;flex:1 1 100%!important;}
+}
+@media(max-width:640px){
+ [data-testid="stMainBlockContainer"]{padding:1.4rem 1rem;}
+ .ux-segments{grid-template-columns:1fr;}
+ .st-key-workspace h1{font-size:1.7rem;}
+}
