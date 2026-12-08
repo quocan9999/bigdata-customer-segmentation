@@ -7,7 +7,7 @@ Mục tiêu: hoàn thành Core end-to-end trước, sau đó nâng chất lượ
 - Có: README, Docker Compose, cấu hình Hadoop, job 00_verify_hdfs.py, DATA_CONTRACT, tài liệu yêu cầu, dàn ý báo cáo.
 - Đã xác nhận P1: Docker/WSL2, HDFS/Spark, tài nguyên máy, Spark đọc–ghi–đọc lại HDFS; xem [biên bản P1](P1_ENVIRONMENT_REPORT.md).
 - Đã tải/khảo sát kỹ thuật dataset UCI dự kiến ở P2; chưa có xác nhận giảng viên duyệt. Vai trò và lịch nộp còn chờ nhóm xác nhận.
-- P2 đã nghiệm thu/commit `c4c8df0`; P3 ETL đã kiểm chứng với HDFS Parquet, run `p3-20261208T032545-verified`. P4 đã xác minh RFM, run `p4-20261208T064604`. P5 ML đã được kiểm chứng riêng; chưa có dashboard hoặc script toàn pipeline.
+- P2 đã nghiệm thu/commit `c4c8df0`; P3 ETL đã kiểm chứng với HDFS Parquet, run `p3-20261208T032545-verified`. P4 đã xác minh RFM, run `p4-20261208T064604`. P5 ML đã được kiểm chứng riêng; P7 đã có dashboard, chưa có script toàn pipeline P8.
 
 ## 2. Thứ tự thực hiện (mỗi phase có cổng nghiệm thu)
 
@@ -20,7 +20,7 @@ Mục tiêu: hoàn thành Core end-to-end trước, sau đó nâng chất lượ
 | P4 | jobs/03_build_rfm.py, jobs/rfm.py, scripts/verify_p3_inputs.py, tests/test_rfm.py, tests/rfm_fixture.py | AC-05, bảng RFM, phân phối và unit/integration tests | Đạt kỹ thuật ngày 08/12/2026, `p4-20261208T064604`, app `app-20261208000123-0022`; 4338 khách, AnalysisDate=2011-12-10, tổng F=18532, M=8911407.904000 GBP; per-customer/readback PASS; [biên bản P4](P4_RFM_FEATURE_REPORT.md). Đủ [5 ảnh thủ công nguyên bản và manifest ảnh](../report/screenshots/P4/), bổ sung ngoài ZIP/log/JSON gốc, không chạy lại Spark. Người dùng đã nghiệm thu P4 AC-05 kỹ thuật và cho phép chốt commit riêng, triển khai P5 |
 | P5 | jobs/04_train_kmeans.py, 05_compare_models.py, clustering.py; scripts run/plot/verify; tests clustering/fixture | AC-06/07, A1 và phần seed A3 | P5 đạt AC-06/07 kỹ thuật, run `p5-20261208T073837`, 15 K-means + 7 Bisecting; chọn `kmeans-log_standard-k4-s42`, silhouette0.499032, 4338 khách; reload/readback/từng khách PASS, 0 vi phạm. AC-A1 và phần seed AC-A3 có minh chứng, P5 đã được người dùng nghiệm thu AC-06/07, AC-A1 và phần seed AC-A3; cho phép chốt commit riêng và triển khai P6, AC-01 vẫn mở; [biên bản P5](P5_MODEL_TRAINING_REPORT.md)  Đã bổ sung đủ [7 ảnh thủ công nguyên bản và manifest ảnh](../report/screenshots/P5/), caption/4 biểu đồ tại mục11 biên bản; ZIP/log/JSON gốc giữ nguyên, không chạy lại Spark. |
 | P6 | jobs/06_analyze_segments.py, 07_export_results.py; tệp cấu hình chiến lược sau phân tích | AC-08/09, hồ sơ cụm, chiến lược, bundle thật | Đạt AC-08/09 kỹ thuật `p6-20261208T101115-verified`; profile/strategy và bundle HDFS-first validated. P6 đã được người dùng nghiệm thu AC-08/09 ngày 08/12/2026; chưa commit/push, chưa triển khai P7; [biên bản](P6_SEGMENT_ANALYSIS_REPORT.md). |
-| P7 | dashboard/app.py, pages/ nếu cần, requirements.txt, kiểm thử loader | AC-10, demo tương tác với bundle thật | Chưa làm |
+| P7 | dashboard/, config/theme, requirements-dashboard, launcher, tests và UX | AC-10, dashboard từ bundle thật | P7 UX đạt kỹ thuật,14P7testsPASS,57regressionpass/29skip,18browserchecks; nhánh develop được phép commit/push, chờ review giao diện; [biên bản](P7_DASHBOARD_REPORT.md) |
 | P8 | scripts/run_pipeline.ps1, kiểm thử end-to-end, README, benchmark jobs/08_benchmark.py nếu đủ tài nguyên | AC-11, AC-A1/A2/A3 nếu thực hiện | Chưa làm |
 | P9 | report/, Word, PPT, screenshots, phân công, ZIP | AC-12/13/14, demo và bộ nộp | Có dàn ý, chưa hoàn thành |
 
@@ -67,6 +67,11 @@ P1 đã commit `942ffb4`; P2 đã chạy và đạt AC-03 về nguồn/đối so
 
 ## P6 — Kết quả đã xác minh
 
-P6 đạt AC-08/09 kỹ thuật, run `p6-20261208T101115-verified`, apps `app-20261208032127-0031`/`app-20261208032223-0032`; 4338 khách, F=18532, exact M=8911407.904000 GBP; 4 nhóm có profile/chiến lược, bundle complete đã kiểm chứng độc lập. P5 đã commit `6b8a91b`. P6 đã được người dùng nghiệm thu AC-08/09 ngày 08/12/2026; chưa commit/push, chưa triển khai P7; AC-01 vẫn mở. [Biên bản và hướng dẫn ảnh thủ công](P6_SEGMENT_ANALYSIS_REPORT.md).
+P6 đạt AC-08/09 kỹ thuật, run `p6-20261208T101115-verified`, apps `app-20261208032127-0031`/`app-20261208032223-0032`; 4338 khách, F=18532, exact M=8911407.904000 GBP; 4 nhóm có profile/chiến lược, bundle complete đã kiểm chứng độc lập. P5 đã commit `6b8a91b`. P6 đã được người dùng nghiệm thu AC-08/09 và commit riêng `9a14b68` ngày 08/12/2026; P7 đạt AC-10 kỹ thuật, đã cải tiến UI/UX và được phép commit/push trên nhánh develop; chờ review giao diện mới, chưa P8/P9. AC-01 vẫn mở. [Biên bản và hướng dẫn ảnh thủ công](P6_SEGMENT_ANALYSIS_REPORT.md).
 
-Gate P6: đã được người dùng nghiệm thu AC-08/09 ngày 08/12/2026, đủ 6 ảnh thủ công; công việc P7 vẫn Chưa làm và chưa được phép ở yêu cầu này.
+Gate P6: đã nghiệm thu và commit `9a14b68`; P7 đã được cho phép và đạt AC-10 kỹ thuật. Chờ người dùng nghiệm thu P7 trước P8; P8/P9 chưa làm.
+
+
+## P7 — Cải tiến UI/UX ngày 08/12/2026
+
+Run p7-ux-20261208T141444, nhánh develop:14P7testsPASS; regression86discovered57pass29skip; browser18/18 lượt đúng1920×1080/1440×900/1024×900. [Biên bản](P7_DASHBOARD_REPORT.md), [thiết kế](P7_UI_UX_DESIGN.md), [minh chứng UX](../outputs/p7-ux-20261208T141444/). Verifier và dữ liệu P6 giữ nguyên; lỗi numeric-sort/sys.path/tiền Việt Nam/Reference đã sửa. Chức năng bản đầu đã được người dùng kiểm; giao diện mới chờ review. Được phép commit/push develop, chưa P8/P9. AC-01 có căn cứ ở Word mụcIV tuần8–9 và vẫn mở trong tài liệu quản lý, không hiển thị trong UI. Minh chứng cũ bảo toàn, ảnh thủ công mới chưa bổ sung.

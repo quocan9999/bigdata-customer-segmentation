@@ -185,3 +185,14 @@ P6 đã được người dùng nghiệm thu AC-08 và AC-09 ngày 08/12/2026; �
 - [P6_04_Customer_RFM_Pairs.png](../outputs/p6-20261208T101115-verified/charts/P6_04_Customer_RFM_Pairs.png): Hình P6.4. Tất cả khách trong CSV, không lấy mẫu/bỏ outlier; trục log10 chỉ để hiển thị, không fit lại hoặc đổi RFM.
 
 Ảnh Terminal thể hiện pending trước xác nhận mới; không sửa ảnh. Worker là chi tiết executor, không có header. [Manifest ảnh](../report/screenshots/P6/manifest.json).
+
+
+## P7 — Demo giao diện mới
+
+Nhánh `develop`; mở [localhost:8501](http://localhost:8501). Luồng demo: Tổng quan bốn KPI/donut/insight VIP → chất lượng dòng hàng/pipeline → RFM và ngày tham chiếu 2011 → mô hình chọn/so sánh cụm/Native–Reference → bốn thẻ phân khúc/scatter log/chiến lược → tra cứu và CSV.
+
+KPI thật: 4.338 khách, 18.532 hóa đơn/tổng Frequency, exact Monetary 8911407.904000 GBP. Trên UI hiển thị 8,91 triệu GBP. VIP chiếm 16,69% khách, 65,09% giá trị mua; đây không phải doanh thu ròng, lợi nhuận hoặc hiệu quả chiến dịch. Dữ liệu lịch sử, ngày tham chiếu 10/12/2011; KPI đề xuất chưa đo, không xác nhận churn.
+
+[Biên bản P7](P7_DASHBOARD_REPORT.md), [design system](P7_UI_UX_DESIGN.md), [minh chứng UX](../outputs/p7-ux-20261208T141444/), [ZIP UX](../outputs/p7-ux-20261208T141444-evidence.zip). 14 kiểm thử P7 PASS, regression 57 pass/29 skip, browser 18 lượt ở ba viewport. Các lỗi sort số, sys.path, nhập 1.000 và nhãn Reference đã sửa. Không dùng ảnh giao diện P7 cũ để mô tả bố cục mới.
+
+Chụp thủ công ở 1440px trở lên: Tổng quan, Chất lượng, RFM, Mô hình, Phân khúc, Tra cứu, Empty/Reset/CSV theo tên trong biên bản. Tool giới hạn ghi PNG, chưa có ảnh mới trên đĩa. Giữ nguyên toàn bộ gói/ảnh P1–P7 đầu. Word/PPT hoàn chỉnh P9 chưa làm. AC-01 vẫn mở theo Word chính thức mục IV tuần 8–9, chỉ ghi trong tài liệu quản lý.

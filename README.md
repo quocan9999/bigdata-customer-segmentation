@@ -19,7 +19,7 @@ Bộ đặc tả được lập dựa trên [kế hoạch đồ án chính thứ
 | [HANDOFF_WORD_PPT](docs/HANDOFF_WORD_PPT.md) | Bàn giao báo cáo và PPT |
 | [AGENTS.md](AGENTS.md) | Quy tắc làm việc cho coding agent |
 
-**Trạng thái ngày 08/12/2026:** P6 đạt AC-08/09 kỹ thuật, run `p6-20261208T101115-verified`, apps `app-20261208032127-0031`/`app-20261208032223-0032`; 4338 khách, F=18532, exact M=8911407.904000 GBP; 4 nhóm có profile/chiến lược, bundle complete đã kiểm chứng độc lập. P5 đã commit `6b8a91b`. P6 đã được người dùng nghiệm thu AC-08/09 ngày 08/12/2026; chưa commit/push, chưa triển khai P7; AC-01 vẫn mở. Xem [biên bản P6](docs/P6_SEGMENT_ANALYSIS_REPORT.md).
+**Trạng thái ngày 08/12/2026:** P6 đạt AC-08/09 kỹ thuật, run `p6-20261208T101115-verified`, apps `app-20261208032127-0031`/`app-20261208032223-0032`; 4338 khách, F=18532, exact M=8911407.904000 GBP; 4 nhóm có profile/chiến lược, bundle complete đã kiểm chứng độc lập. P5 đã commit `6b8a91b`. P6 đã được người dùng nghiệm thu AC-08/09 và commit riêng `9a14b68` ngày 08/12/2026; P7 đạt AC-10 kỹ thuật, đã cải tiến UI/UX và được phép commit/push trên nhánh develop; chờ review giao diện mới, chưa P8/P9. AC-01 vẫn mở. Xem [biên bản P6](docs/P6_SEGMENT_ANALYSIS_REPORT.md).
 
 ## 0. Phạm vi kiến trúc
 
@@ -295,6 +295,25 @@ Bản chốt ghim source run/manifest SHA vào đúng ZIP P4 người dùng đã
 
 ## P6 — Kết quả đã xác minh
 
-P6 đạt AC-08/09 kỹ thuật, run `p6-20261208T101115-verified`, apps `app-20261208032127-0031`/`app-20261208032223-0032`; 4338 khách, F=18532, exact M=8911407.904000 GBP; 4 nhóm có profile/chiến lược, bundle complete đã kiểm chứng độc lập. P5 đã commit `6b8a91b`. P6 đã được người dùng nghiệm thu AC-08/09 ngày 08/12/2026; chưa commit/push, chưa triển khai P7; AC-01 vẫn mở. [Biên bản và hướng dẫn ảnh thủ công](docs/P6_SEGMENT_ANALYSIS_REPORT.md).
+P6 đạt AC-08/09 kỹ thuật, run `p6-20261208T101115-verified`, apps `app-20261208032127-0031`/`app-20261208032223-0032`; 4338 khách, F=18532, exact M=8911407.904000 GBP; 4 nhóm có profile/chiến lược, bundle complete đã kiểm chứng độc lập. P5 đã commit `6b8a91b`. P6 đã được người dùng nghiệm thu AC-08/09 và commit riêng `9a14b68` ngày 08/12/2026; P7 đạt AC-10 kỹ thuật, đã cải tiến UI/UX và được phép commit/push trên nhánh develop; chờ review giao diện mới, chưa P8/P9. AC-01 vẫn mở. [Biên bản và hướng dẫn ảnh thủ công](docs/P6_SEGMENT_ANALYSIS_REPORT.md).
 
-Bổ sung ảnh P6 ngày 08/12/2026: đủ [6 ảnh nguyên bản và manifest SHA-256](report/screenshots/P6/). Người dùng đã nghiệm thu AC-08/09; không sửa ZIP/log/bundle lịch sử. Caption và 4 biểu đồ nằm ở biên bản P6, mục 13; AC-01 vẫn mở, chưa P7.
+Bổ sung ảnh P6 ngày 08/12/2026: đủ [6 ảnh nguyên bản và manifest SHA-256](report/screenshots/P6/). Người dùng đã nghiệm thu AC-08/09; không sửa ZIP/log/bundle lịch sử. Caption và 4 biểu đồ nằm ở biên bản P6, mục 13; AC-01 vẫn mở; mốc bổ sung ảnh này trước triển khai P7, xem trạng thái mới tại mục P7.
+
+
+## P7 — Phân tích khách hàng
+
+Nhánh phát triển: [develop](https://github.com/quocan9999/bigdata-customer-segmentation/tree/develop). P6 commit9a14b68; P7 đã được kiểm tra chức năng và cải tiến UI/UX theo yêu cầu. Bản mới đạt AC-10 kỹ thuật, chờ review giao diện; commit/push được ủy quyền, chưa P8/P9. [Biên bản P7](docs/P7_DASHBOARD_REPORT.md), [design system](docs/P7_UI_UX_DESIGN.md).
+
+```powershell
+py -3.11 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements-dashboard.txt
+pwsh -File scripts/run_dashboard.ps1
+```
+
+Mở [localhost:8501](http://localhost:8501). Python cần-Xutf8 qua launcher để verifier lịch sử đọc đúng Unicode; localhost mặc định8501, port bận báo lỗi, tùy chọn-Port/-BundleDir. Chỉ đọc bundle P6 đã nghiệm thu và xác minh mỗi tương tác; không chạy Hadoop/Spark/ETL hoặc huấn luyện khi demo.
+
+Sáu trang: Tổng quan4KPI/donut/giá trị mua; Chất lượng dòng hàng/pipeline; RFM; Mô hình/so sánh; Phân khúc/chiến lược; Tra cứu/CSV. Số Việt Nam, thông tin nguồn thu gọn, lọc nâng cao thu gọn, nhãn nhóm ngắn. Giữ ID string và Decimal6số lẻ; số hiển thị được làm tròn riêng. Native chỉ so trực tiếp cùng không gian; KPI marketing chưa đo.
+
+Kiểm thử với requirements-dashboard-dev.txt: `.venv\Scripts\python.exe -X utf8 -m unittest discover -s tests -v`. Kết quả86discovered,57pass/29Spark-hostskip; riêng P7 14/14PASS. Browser thật18lượt ở đúng1920×1080,1440×900,1024×900; đã kiểm filter/reset/empty/CSV, số Việt Nam, nhãnReference và layout.
+
+[Minh chứng UX](outputs/p7-ux-20261208T141444/), [ZIP UX](outputs/p7-ux-20261208T141444-evidence.zip), [P7 trước cải tiến được bảo toàn](outputs/p7-20261208T132840-evidence.zip). Không lưu được PNG qua tool do giới hạn filePath; hướng dẫn ảnh thủ công trong biên bản, ứng dụng giữ chạy local. Word chính thức mụcIV tuần8–9 có yêu cầu duyệt dataset: AC-01 vẫn mở trong tài liệu quản lý, không xuất hiện trên ứng dụng.

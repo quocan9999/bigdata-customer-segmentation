@@ -97,8 +97,19 @@ P5 đã chạy thực: P5 đạt AC-06/07 kỹ thuật, run `p5-20261208T073837`
 
 ## P6 — Kết quả đã xác minh
 
-P6 đạt AC-08/09 kỹ thuật, run `p6-20261208T101115-verified`, apps `app-20261208032127-0031`/`app-20261208032223-0032`; 4338 khách, F=18532, exact M=8911407.904000 GBP; 4 nhóm có profile/chiến lược, bundle complete đã kiểm chứng độc lập. P5 đã commit `6b8a91b`. P6 đã được người dùng nghiệm thu AC-08/09 ngày 08/12/2026; chưa commit/push, chưa triển khai P7; AC-01 vẫn mở. [Biên bản và hướng dẫn ảnh thủ công](P6_SEGMENT_ANALYSIS_REPORT.md).
+P6 đạt AC-08/09 kỹ thuật, run `p6-20261208T101115-verified`, apps `app-20261208032127-0031`/`app-20261208032223-0032`; 4338 khách, F=18532, exact M=8911407.904000 GBP; 4 nhóm có profile/chiến lược, bundle complete đã kiểm chứng độc lập. P5 đã commit `6b8a91b`. P6 đã được người dùng nghiệm thu AC-08/09 và commit riêng `9a14b68` ngày 08/12/2026; P7 đạt AC-10 kỹ thuật, đã cải tiến UI/UX và được phép commit/push trên nhánh develop; chờ review giao diện mới, chưa P8/P9. AC-01 vẫn mở. [Biên bản và hướng dẫn ảnh thủ công](P6_SEGMENT_ANALYSIS_REPORT.md).
 
 P6 bổ sung strategies Parquet `/bigdata/results/segment_strategies/<run_id>/`; profiles ở namespace đã thiết kế. Metrics có `_ANALYZE_CLAIM`, `_EXPORT_CLAIM`; bundle exact filenames tại `/bigdata/results/exports/<run_id>/bundle/`. Candidate validating nằm ở metrics; chỉ sau offline gate mới ghi manifest complete/_SUCCESS. HDFS-first, host recovery read-only, không đổi Compose hoặc kiến trúc P1.
 
-Ghi nhận mới: P6 đã được người dùng nghiệm thu AC-08 và AC-09 ngày 08/12/2026; đủ 6 ảnh chụp thủ công nguyên bản. AC-01 vẫn mở vì giảng viên chưa duyệt dataset. P6 chưa commit/push; chưa triển khai P7. Nghiệm thu này không thay schema, kiến trúc hoặc manifest lịch sử; [ảnh/caption P6](P6_SEGMENT_ANALYSIS_REPORT.md#13-bổ-sung-6-ảnh-thủ-công-và-nghiệm-thu-p6).
+Ghi nhận mới: P6 đã được người dùng nghiệm thu AC-08 và AC-09 ngày 08/12/2026; đủ 6 ảnh chụp thủ công nguyên bản. AC-01 vẫn mở vì giảng viên chưa duyệt dataset. P6 đã commit riêng `9a14b68`; P7 đọc bundle offline trên nhánh develop; được phép commit/push sau kiểm thử, chưa P8. Nghiệm thu này không thay schema, kiến trúc hoặc manifest lịch sử; [ảnh/caption P6](P6_SEGMENT_ANALYSIS_REPORT.md#13-bổ-sung-6-ảnh-thủ-công-và-nghiệm-thu-p6).
+
+
+## P7 — Lớp dashboard đã hiện thực
+
+Streamlit/Plotly chạy host localhost127.0.0.1:8501, chỉ đọc bundle37 file P6 đã ghim SHA `d4ebdedf2d6286544534f446d73cd8245e3eaee8a1f26fdabf53421bfdf8946b`. Không đổi Docker/HDFS/bind mount P1. `dashboard/data_loader.py` hash từng file mỗi rerun, dùng verifier độc lập P6 trên snapshot byte bất biến; cache chỉ proof của đúng bytes, kiểm nguồn lại sau parse, lỗi dừng trước render. Dữ liệu bounded 4338 customer và các tổng hợp/metadata nhỏ; pandas phục vụ giao diện, không thay Spark pipeline. ID string, Monetary Decimal, CSV UTF-8 BOM 6 số lẻ; float chỉ cho biểu đồ. `analytics` tách filter/export khỏi `presentation` và `views`; cấu hình theme ở root `.streamlit/`.
+
+`SEGMENT_BUNDLE_DIR` chỉ đổi vị trí cùng bundle đã nghiệm thu, không cho run/model/schema khác. Verifier/guard lịch sử giữ nguyên; hỗ trợ bundle mới cần trust/version cụ thể ở phase sau. Launcher dùng venv Python3.11 và `-X utf8` do verifier lịch sử đọc Unicode theo locale. [Biên bản P7](P7_DASHBOARD_REPORT.md) có test/cache/browser và giới hạn; chưa triển khai pipeline tái lập P8, public deployment hoặc P9.
+
+## Lớp trình bày P7 sau cải tiến
+
+Theme sáng/navy, CSS nhỏ theo key và shell đã pin; sidebar dùng st.navigation(hidden)+st.page_link để tên ứng dụng ở đầu. Metadata ở expander, không đổi gate backend. formatting.py tạo bản sao numeric cho thống kê, Styler formatViệtNam nhưng giữ kiểu sort; CSV và tiền nguồn Decimal không đổi. Parser tiền ưu tiên nghìnViệtNam ở1.000, nhận comma decimal và legacydecimal rõ ràng. Ngày lịch sử/ThamchiếuRFM có nhãn; Reference luôn hiện đúnglog_standard. Dưới1200px KPI4thẻ thành2×2,cặpchartxếpdọc. Nhánhdevelop, chưaP8/P9.
