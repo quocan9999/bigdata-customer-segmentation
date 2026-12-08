@@ -1,6 +1,7 @@
 param(
     [ValidateRange(1024,65535)][int]$Port=8501,
-    [string]$BundleDir=''
+    [string]$BundleDir='',
+    [string]$TrustFile=''
 )
 $ErrorActionPreference='Stop'
 $projectRoot=Split-Path -Parent $PSScriptRoot
@@ -12,9 +13,11 @@ if (Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction SilentlyCon
     throw "Local port $Port is already in use. Stop the intended old server manually or choose -Port <another-port>."
 }
 $previousBundle=$env:SEGMENT_BUNDLE_DIR
+$previousTrust=$env:SEGMENT_BUNDLE_TRUST
 $locationPushed=$false
 try {
     if ($BundleDir) { $env:SEGMENT_BUNDLE_DIR=(Resolve-Path -LiteralPath $BundleDir).Path }
+    if ($TrustFile) { $env:SEGMENT_BUNDLE_TRUST=(Resolve-Path -LiteralPath $TrustFile).Path }
     Push-Location -LiteralPath $projectRoot
     $locationPushed=$true
     & $python -X utf8 -m streamlit run dashboard/app.py --server.address 127.0.0.1 --server.port $Port --server.headless true --browser.gatherUsageStats false
@@ -22,4 +25,5 @@ try {
 } finally {
     if ($locationPushed) { Pop-Location }
     $env:SEGMENT_BUNDLE_DIR=$previousBundle
+    $env:SEGMENT_BUNDLE_TRUST=$previousTrust
 }
