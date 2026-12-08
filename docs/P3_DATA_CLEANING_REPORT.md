@@ -138,4 +138,4 @@ Kiểm tra ảnh: cả 5 PNG được giải mã đầy đủ và SHA-256 bản 
 
 Log, JSON, manifest thực nghiệm, source snapshot và ZIP P1/P2/P3 gốc **giữ nguyên**. Ảnh, manifest ảnh và tài liệu bổ sung nằm ngoài ZIP P3 gốc, không đóng gói lại hoặc sửa bằng chứng của lần chạy trước. Lượt bổ sung ảnh không chạy lại Spark và không thay đổi số liệu/kết luận kỹ thuật.
 
-AC-04 xác nhận kỹ thuật bằng log/JSON/Parquet đọc lại thực. AC-01 vẫn mở; P4 chưa được thực hiện. Người dùng đã nghiệm thu P3 và cho phép commit riêng với message `feat: clean retail transactions using Spark and HDFS`; tiếp tục P4 trên cùng worktree, không push/merge hoặc sửa main.
+AC-04 xác nhận kỹ thuật bằng log/JSON/Parquet đọc lại thực. AC-01 vẫn mở; P4 chưa được thực hiện. Người dùng đã nghiệm thu P3 và cho phép commit riêng với message `feat: clean retail transactions using Spark and HDFS`; P3 đã commit riêng `d21ddce`, tiếp tục P4 trên cùng worktree, không push/merge hoặc sửa main.

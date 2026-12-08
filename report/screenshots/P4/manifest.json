@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "related_run_id": "p4-20261208T064604",
+  "related_application_id": "app-20261208000123-0022",
+  "provided_by": "user",
+  "capture_method": "manual screenshots supplied in chat",
+  "capture_timestamp": null,
+  "recorded_at": "2026-12-08T07:29:57.745893+07:00",
+  "note": "Original PNG bytes preserved. Terminal images replay saved P4 JSON/CSV/logs; no Spark rerun. Images supplement the existing ZIP. P4 acceptance is not inferred.",
+  "filename_normalization": "Removed the user escape before .png in P4_04_RFM_Overview; image content unchanged.",
+  "images": [
+    {
+      "file": "P4_01_HDFS_RFM_Parquet.png",
+      "source_attachment": "codex-clipboard-9defab3e-7f06-4d57-a986-68c658f38fbb.png",
+      "subject": "HDFS Browse Directory: RFM Parquet parts and _SUCCESS for the P4 run",
+      "sha256": "468bfa279eab0c7acad23b994e031f096af82fe82c68b6f477fcf998ed85f74e",
+      "bytes": 2057247,
+      "width": 1912,
+      "height": 962,
+      "edited": false,
+      "decode_verified": true
+    },
+    {
+      "file": "P4_02_Spark_Master.png",
+      "source_attachment": "codex-clipboard-17a3120a-dffb-4ec9-9cac-9a9c6bd3a7c2.png",
+      "subject": "Spark Master: P4BuildRFM app-20261208000123-0022 FINISHED; one ALIVE worker",
+      "sha256": "aa20dd5beec9f35f84f09ac150fa1cf11aa4d2354da09592d20cb9d12fcd2566",
+      "bytes": 3027252,
+      "width": 1912,
+      "height": 1247,
+      "edited": false,
+      "decode_verified": true
+    },
+    {
+      "file": "P4_03_Spark_Worker.png",
+      "source_attachment": "codex-clipboard-f166a097-cdff-464a-8a20-8a472f5b79f4.png",
+      "subject": "Spark Worker full-page Finished Executors, including the P4 application at the bottom",
+      "sha256": "c077321374738e7aa97fabbec6e7633e8e5b64d0de84921b800f34e2a6cd58e3",
+      "bytes": 3710851,
+      "width": 1646,
+      "height": 2048,
+      "edited": false,
+      "decode_verified": true
+    },
+    {
+      "file": "P4_04_RFM_Overview.png",
+      "source_attachment": "codex-clipboard-5b5ddfce-3e9c-4aa4-bbc3-f94570a46afd.png",
+      "subject": "Terminal Overview: saved RFM schema, formulas, actual samples, totals, invariants and tests",
+      "sha256": "3e866ceee4c4c3f885d42e363d8a9be358d511a47f315f7d4fbc394bacca50e4",
+      "bytes": 151347,
+      "width": 1920,
+      "height": 1032,
+      "edited": false,
+      "decode_verified": true
+    },
+    {
+      "file": "P4_05_RFM_Statistics.png",
+      "source_attachment": "codex-clipboard-37c1e56b-a97f-4fcb-97f6-efb11ff49efe.png",
+      "subject": "Terminal Statistics: saved RFM summary, quantiles, dispersion, skewness and IQR flags",
+      "sha256": "372c6859f2d240712f26bc997e6a91c2a6480a0f42b61b77bded0e8592bb1067",
+      "bytes": 157371,
+      "width": 1920,
+      "height": 1032,
+      "edited": false,
+      "decode_verified": true
+    }
+  ]
+}

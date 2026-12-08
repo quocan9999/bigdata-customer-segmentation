@@ -110,3 +110,18 @@ Dùng chú thích Hình P3.1–P3.5 ở [biên bản P3, mục 7](P3_DATA_CLEANI
 - Hình P3.5 — [Rejection Reconciliation](../report/screenshots/P3/P3_05_Rejection_Reconciliation.png): first reasons, diagnostics chồng lấn, duplicate, Parquet/multiset/readback và test.
 
 Hai ảnh Terminal hiển thị lại kết quả đã lưu, không chạy lại Spark. Dùng cho mục cleaning/đối soát, chưa phải RFM hoặc kết quả mô hình. Giữ file ảnh nguồn và tỷ lệ ảnh; ảnh Worker có thể đưa vào phụ lục. Ảnh P3 không thay đổi trạng thái nghiệm thu thay người dùng.
+
+## Bàn giao P4 ngày 08/12/2026
+
+[Biên bản P4](P4_RFM_FEATURE_REPORT.md), run `p4-20261208T064604`, app `app-20261208000123-0022`: 4338 khách, AnalysisDate=2011-12-10, tổng Frequency=18532, Monetary=8911407.904000 GBP; đúng từng khách/tập ID/readback/multiset, 0 vi phạm. [rfm_summary.csv](../outputs/p4-20261208T064604/rfm_summary.csv), [RFM CSV nhỏ](../outputs/p4-20261208T064604/rfm.csv), [validation/manifest/log](../outputs/p4-20261208T064604/), [ZIP riêng](../outputs/p4-20261208T064604-evidence.zip). Quantile xấp xỉ sai số hạng0,001; tiền đối soát decimal, không phải net revenue. Dùng cho mục RFM/chuẩn bị thí nghiệm P5, chưa có model/scaler/log features. Đã có đủ [5 ảnh P4 chụp thủ công nguyên bản](../report/screenshots/P4/) và [manifest ảnh](../report/screenshots/P4/manifest.json), chú thích Hình P4.1–P4.5 tại mục 8 biên bản; minh chứng phase trước giữ nguyên. AC-01 vẫn mở, Người dùng đã nghiệm thu P4 AC-05 kỹ thuật và cho phép chốt commit riêng, triển khai P5.
+
+
+Ảnh P4 cho Word/PPT, giữ nguyên tỷ lệ và dùng chú thích chi tiết tại [biên bản P4, mục 8](P4_RFM_FEATURE_REPORT.md#8-ảnh-thủ-công-và-phần-còn-mở):
+
+- Hình P4.1 — [HDFS RFM Parquet](../report/screenshots/P4/P4_01_HDFS_RFM_Parquet.png): part Parquet và `_SUCCESS` ở đúng namespace P4.
+- Hình P4.2 — [Spark Master](../report/screenshots/P4/P4_02_Spark_Master.png): app `app-20261208000123-0022` FINISHED, Worker ALIVE.
+- Hình P4.3 — [Spark Worker](../report/screenshots/P4/P4_03_Spark_Worker.png): ảnh dài toàn trang, executor app P4 ở cuối; đối chiếu KILLED với log/readback, không suy ra job lỗi chỉ từ trạng thái executor.
+- Hình P4.4 — [RFM Overview](../report/screenshots/P4/P4_04_RFM_Overview.png): schema/công thức/ngày tham chiếu, 5 dòng mẫu, tổng và các kiểm tra RFM.
+- Hình P4.5 — [RFM Statistics](../report/screenshots/P4/P4_05_RFM_Statistics.png): phân vị, độ phân tán/lệch phải, IQR và phương pháp quantile xấp xỉ.
+
+Hai ảnh Terminal chỉ hiển thị lại JSON/CSV/log đã lưu, không phải lần chạy mới. Dùng cho phần RFM/chuẩn bị thực nghiệm, chưa phải đặc trưng đã chuẩn hóa hoặc kết quả mô hình P5. Ảnh Worker có thể đặt trong phụ lục để đọc đủ nội dung. Ảnh và manifest ảnh bổ sung ngoài ZIP gốc; không sửa log, JSON hoặc snapshot thực nghiệm và không thay người dùng nghiệm thu P4.

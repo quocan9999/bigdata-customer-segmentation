@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống đề xuất
 
-Trạng thái: P3 ETL đã được xác minh trên HDFS/Spark, run `p3-20261208T032545-verified`; [biên bản P3](P3_DATA_CLEANING_REPORT.md). RFM/ML/dashboard vẫn là thiết kế. Riêng hạ tầng Compose và smoke test đã được xác minh ngày 08/12/2026, run `p1-20261208T022333`, đã có đủ 4 ảnh UI thực tế do người dùng chụp thủ công và được người dùng nghiệm thu AC-02; xem [biên bản P1](P1_ENVIRONMENT_REPORT.md). P2 đã xác minh thu thập/khảo sát kỹ thuật, [biên bản P2](P2_DATA_ACQUISITION_REPORT.md); dataset chưa được giảng viên duyệt. Người dùng đã nghiệm thu AC-03 kỹ thuật và cho phép P3; chưa có kết quả phân khúc.
+Trạng thái: P3 ETL đã được xác minh trên HDFS/Spark, run `p3-20261208T032545-verified`; [biên bản P3](P3_DATA_CLEANING_REPORT.md). P4 RFM đã xác minh, run `p4-20261208T064604`; [biên bản P4](P4_RFM_FEATURE_REPORT.md). ML/dashboard vẫn là thiết kế. Riêng hạ tầng Compose và smoke test đã được xác minh ngày 08/12/2026, run `p1-20261208T022333`, đã có đủ 4 ảnh UI thực tế do người dùng chụp thủ công và được người dùng nghiệm thu AC-02; xem [biên bản P1](P1_ENVIRONMENT_REPORT.md). P2 đã xác minh thu thập/khảo sát kỹ thuật, [biên bản P2](P2_DATA_ACQUISITION_REPORT.md); dataset chưa được giảng viên duyệt. Người dùng đã nghiệm thu AC-03 kỹ thuật và cho phép P3; chưa có kết quả phân khúc.
 
 ## 1. Kiến trúc logic
 
@@ -41,7 +41,7 @@ Sử dụng hdfs://namenode:8020 làm filesystem mặc định trong container. 
 | --- | --- | --- |
 | Raw | /bigdata/raw/online_retail/<run_id>/online_retail.csv | CSV; mỗi dòng một mặt hàng; namespace run mới, không overwrite |
 | Clean | /bigdata/clean/transactions/<run_id>/ | P3 đã xác minh Parquet 8 trường chuẩn + LineAmount decimal(38,6), giữ duplicate, errorifexists và đọc lại đối soát |
-| Features | /bigdata/features/rfm/<run_id>/ | Parquet; mỗi khách hàng một dòng |
+| Features | /bigdata/features/rfm/<run_id>/ | P4 đã xác minh Parquet CustomerID string, Recency integer, Frequency long, Monetary decimal(38,6) và 2 trường date; một dòng/khách, per-customer/readback/multiset validation |
 | Models | /bigdata/models/<run_id>/ | Spark ML persistence; preprocessing và model được chọn |
 | Results | /bigdata/results/customer_segments/<run_id>/ | Parquet; CustomerID, RFM, cluster |
 | Profiles | /bigdata/results/segment_profiles/<run_id>/ | Parquet; mỗi cụm một dòng |

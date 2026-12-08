@@ -1,6 +1,6 @@
 # Quy ước dữ liệu và mô hình
 
-Trạng thái: chính sách cleaning đã được áp dụng và kiểm chứng ở P3; xem [biên bản P3](P3_DATA_CLEANING_REPORT.md). RFM/ML/export toàn pipeline còn là thiết kế. Mọi thay đổi phải có lý do, kiểm thử và ghi vào manifest. Xem PROJECT_SPEC.md và ACCEPTANCE_CRITERIA.md.
+Trạng thái: chính sách cleaning đã được áp dụng và kiểm chứng ở P3; xem [biên bản P3](P3_DATA_CLEANING_REPORT.md). RFM đã áp dụng và kiểm chứng ở P4, xem [biên bản P4](P4_RFM_FEATURE_REPORT.md); ML/export toàn pipeline còn là thiết kế. Công thức RFM giữ nguyên. Mọi thay đổi phải có lý do, kiểm thử và ghi vào manifest. Xem PROJECT_SPEC.md và ACCEPTANCE_CRITERIA.md.
 
 ## 1. Nguồn và chuyển định dạng
 

@@ -19,7 +19,7 @@ Bộ đặc tả được lập dựa trên [kế hoạch đồ án chính thứ
 | [HANDOFF_WORD_PPT](docs/HANDOFF_WORD_PPT.md) | Bàn giao báo cáo và PPT |
 | [AGENTS.md](AGENTS.md) | Quy tắc làm việc cho coding agent |
 
-**Trạng thái ngày 08/12/2026:** P1 đã được nghiệm thu AC-02 và commit riêng `942ffb4`; đủ [4 ảnh UI thực tế](report/screenshots/P1/). P2 đã đạt **AC-03 về kỹ thuật** trên dataset UCI dự kiến, run `p2-20261208T025322`; xem [biên bản P2](docs/P2_DATA_ACQUISITION_REPORT.md). **Giảng viên chưa duyệt dataset, AC-01 chưa đạt.** P2 đã nghiệm thu và commit `c4c8df0`; P3 ETL đạt AC-04 kỹ thuật, run `p3-20261208T032545-verified`; xem [biên bản P3](docs/P3_DATA_CLEANING_REPORT.md). Chưa làm RFM, mô hình hoặc dashboard. P3 đã được người dùng nghiệm thu AC-04 kỹ thuật, cho phép chốt commit riêng và triển khai P4; AC-01 vẫn mở.
+**Trạng thái ngày 08/12/2026:** P1 đã được nghiệm thu AC-02 và commit riêng `942ffb4`; đủ [4 ảnh UI thực tế](report/screenshots/P1/). P2 đã đạt **AC-03 về kỹ thuật** trên dataset UCI dự kiến, run `p2-20261208T025322`; xem [biên bản P2](docs/P2_DATA_ACQUISITION_REPORT.md). **Giảng viên chưa duyệt dataset, AC-01 chưa đạt.** P2 đã nghiệm thu và commit `c4c8df0`; P3 ETL đạt AC-04 kỹ thuật, run `p3-20261208T032545-verified`; xem [biên bản P3](docs/P3_DATA_CLEANING_REPORT.md). P4 RFM đã xác minh AC-05 kỹ thuật, xem [biên bản P4](docs/P4_RFM_FEATURE_REPORT.md); chưa làm mô hình hoặc dashboard. P3 đã được người dùng nghiệm thu AC-04 kỹ thuật, cho phép chốt commit riêng và triển khai P4; AC-01 vẫn mở.
 
 ## 0. Phạm vi kiến trúc
 
@@ -211,3 +211,45 @@ Host có 7 Spark test skip vì không cài pyspark; container phải chạy đ�
 Minh chứng cuối tại [outputs/p3-20261208T032545-verified/](outputs/p3-20261208T032545-verified/), [ZIP P3](outputs/p3-20261208T032545-verified-evidence.zip); có logs, code/docs snapshot, manifest/checksum, JSON/CSV HDFS và evidence lần trước. Raw/clean dataset lớn không đóng trong ZIP. Muốn chụp số liệu, đọc JSON đã lưu; không cần chạy lại P3.
 
 Đã bổ sung đủ [5 ảnh P3 thực tế chụp thủ công](report/screenshots/P3/) nguyên bản, kèm [manifest nguồn/hash/kích thước](report/screenshots/P3/manifest.json). Chú thích Hình P3.1–P3.5 và đường dẫn chèn Word/PPT tại [biên bản P3, mục 7](docs/P3_DATA_CLEANING_REPORT.md#7-ảnh-minh-chứng-thủ-công-và-phần-còn-mở). Hai ảnh Terminal hiển thị lại JSON/log đã lưu. Ảnh bổ sung nằm ngoài ZIP P3 gốc; log/ZIP/manifest thực nghiệm giữ nguyên. Người dùng đã nghiệm thu P3 và cho phép P4; không push/merge.
+
+
+## 9. P4 — RFM Feature Engineering
+
+P3 đã nghiệm thu AC-04 và commit `d21ddce`. P4 đạt AC-05 kỹ thuật: run `p4-20261208T064604`, app `app-20261208000123-0022`, AnalysisDate **2011-12-10** từ max ngày mua +1, **4338 khách**, tổng F **18532**, M **8911407.904000 GBP**. [Biên bản P4](docs/P4_RFM_FEATURE_REPORT.md) có schema, phân phối, kiểm thử, lệnh và hướng dẫn chụp thủ công. Không chạy lại P3; giữ duplicate/outlier, Monetary decimal. P4 đã được người dùng nghiệm thu AC-05 kỹ thuật và cho phép chốt commit riêng, triển khai P5; AC-01 vẫn mở.
+
+Chạy trên cùng worktree với run ID mới. Parent `/bigdata/features/rfm` đã được tạo và thuộc spark; không đổi quyền dữ liệu cũ. Source run và raw SHA được lấy/ràng buộc từ metadata đã nghiệm thu:
+
+```powershell
+$sourceRun = 'p3-20261208T032545-verified'
+$sourceDir = "outputs/$sourceRun"
+$rawHash = (Get-Content outputs/p2-20261208T025322/verified-upload/upload/upload_manifest.json -Raw | ConvertFrom-Json).hdfs_readback_sha256
+$source = (python -X utf8 scripts/verify_p3_inputs.py --source-dir $sourceDir --source-run-id $sourceRun --raw-source-sha256 $rawHash | ConvertFrom-Json)
+if ($LASTEXITCODE -ne 0 -or $source.status -ne 'verified') { throw 'P3 provenance failed' }
+$runId = 'p4-' + (Get-Date -Format 'yyyyMMddTHHmmss') + '-' + ([guid]::NewGuid().ToString('N').Substring(0,8))
+$evidenceDir = Join-Path (Get-Location) "outputs/$runId"
+$metadataDir = Join-Path $evidenceDir 'source_p3_metadata'
+New-Item -ItemType Directory -Path "$evidenceDir/logs", "$metadataDir/logs" | Out-Null
+foreach ($name in @('manifest.json','data_quality.json','validation.json','logs/31-hdfs-fsck.stdout.txt')) { Copy-Item -LiteralPath (Join-Path $sourceDir $name) -Destination (Join-Path $metadataDir $name) }
+docker compose cp $metadataDir "spark-master:/tmp/$runId-source-metadata"
+if ($LASTEXITCODE -ne 0) { throw 'Cannot stage verified metadata' }
+foreach ($kind in @('metrics','exports')) {
+    docker compose exec -T namenode hdfs dfs -mkdir "/bigdata/results/$kind/$runId"
+    if ($LASTEXITCODE -ne 0) { throw 'New namespace required' }
+    docker compose exec -T namenode hdfs dfs -chown spark "/bigdata/results/$kind/$runId"
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot own new namespace' }
+}
+docker compose exec -T spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 --deploy-mode client --conf spark.driver.host=spark-master --conf spark.driver.bindAddress=0.0.0.0 --conf spark.driver.memory=768m --conf spark.executor.memory=2g --conf spark.executor.cores=2 --conf spark.cores.max=2 --py-files '/opt/project/jobs/rfm.py,/opt/project/jobs/cleaning.py' /opt/project/jobs/03_build_rfm.py --run-id $runId --source-run-id $sourceRun --input-uri $source.clean_uri --source-metadata-dir "/tmp/$runId-source-metadata" --raw-source-sha256 $rawHash > "$evidenceDir/logs/spark-rfm.txt" 2>&1
+if ($LASTEXITCODE -ne 0) { throw 'P4 failed; preserve evidence and use a new run ID' }
+docker compose exec -T namenode hdfs dfs -get "/bigdata/results/metrics/$runId" "/tmp/$runId-metrics"
+if ($LASTEXITCODE -ne 0) { throw 'Cannot read HDFS metrics' }
+docker compose cp "namenode:/tmp/$runId-metrics" "$evidenceDir/hdfs-metrics"
+if ($LASTEXITCODE -ne 0) { throw 'Cannot export metrics' }
+```
+
+Feature Parquet ở `/bigdata/features/rfm/<run_id>/`; JSON validation/summary/source_snapshot ở metrics. CSV RFM chỉ xuất nếu <=10000 dòng tại `/bigdata/results/exports/<run_id>/rfm`; dùng HDFS CLI + docker cp như metrics để lấy bảng nhỏ, không redirect binary. Atomic claim `_P4_RUN_CLAIM` giữ lại kể cả lỗi; không xóa để ép chạy lại. Invariant/đối chiếu độc lập từng khách và Parquet multiset/source SHA phải pass trước complete.
+
+Host regression: `python -X utf8 -m unittest discover -s tests -v`. P3/P4 Spark tests chạy trong image hiện có bằng cách copy `tests/test_cleaning.py` hoặc `tests/test_rfm.py` vào `/tmp/<unique-name>.py`, chạy `docker compose exec -T -e 'PYTHONPATH=/opt/spark/python:/opt/spark/python/lib/py4j-0.10.9.7-src.zip' -e 'PYSPARK_SUBMIT_ARGS=--driver-memory 768m pyspark-shell' spark-master python3 <copied-path>`. P3 phải9/9 và P4 phải12/12, không lấy skip host làm nghiệm thu. Fixture standalone theo `tests/rfm_fixture.py --prepare-uri <new-smoke-clean-uri> --source-run-id <fixture-source>`; dùng provenance synthetic in stdout và job với `--dataset-kind synthetic_fixture`; kiểm JSON/CSV bằng `--verify-report`/`--verify-csv`, tách namespace smoke khỏi nghiên cứu.
+
+[validation](outputs/p4-20261208T064604/validation.json), [summary](outputs/p4-20261208T064604/rfm_summary.csv), [RFM CSV nhỏ](outputs/p4-20261208T064604/rfm.csv), [manifest/bundle](outputs/p4-20261208T064604/), [ZIP P4](outputs/p4-20261208T064604-evidence.zip). Quantile0,001 dùng cho mô tả, không thay Monetary gốc. Chưa thực hiện scaler/log transform/model/dashboard hoặc benchmark.
+
+Đã bổ sung đủ [5 ảnh P4 thực tế chụp thủ công](report/screenshots/P4/) nguyên bản, kèm [manifest nguồn/hash/kích thước](report/screenshots/P4/manifest.json). Chú thích Hình P4.1–P4.5 và đường dẫn chèn Word/PPT tại [biên bản P4, mục 8](docs/P4_RFM_FEATURE_REPORT.md#8-ảnh-thủ-công-và-phần-còn-mở). Hai ảnh Terminal hiển thị lại JSON/CSV/log đã lưu; không chạy lại Spark. Ảnh bổ sung nằm ngoài ZIP P4 gốc, ZIP/log/JSON/manifest thực nghiệm giữ nguyên. Người dùng đã nghiệm thu P4 AC-05 kỹ thuật và cho phép chốt commit riêng, triển khai P5.
