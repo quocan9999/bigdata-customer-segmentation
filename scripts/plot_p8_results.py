@@ -12,7 +12,12 @@ def sha(path):
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--evidence-dir',type=Path,required=True);p.add_argument('--output-dir',type=Path,required=True);a=p.parse_args()
+    chart_names=['P8_01_ETL_Time.png','P8_02_Throughput.png','P8_03_HDFS_Size.png',
+                 'P8_04_Observed_RAM.png','P8_05_MaxIter_Sensitivity.png','P8_06_Policy_Sensitivity.png']
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--evidence-dir',type=Path,required=True);p.add_argument('--output-dir',type=Path,required=True)
+    p.add_argument('--charts',nargs='+',choices=chart_names,default=chart_names,
+                   help='Regenerate only these PNGs; existing measured results must remain identical.')
+    a=p.parse_args()
     sources={};groups=[]
     for relative,series in [('benchmark-r1','A: 1x/2x/5x'),('benchmark-10x','B: bridge 1x/10x')]:
         folder=a.evidence_dir/relative;report=json.loads((folder/'benchmark_report.json').read_text(encoding='utf-8'))
@@ -36,17 +41,33 @@ def main():
     metrics=sensitivity['metrics']
     if any(r['status']!='ok' for r in metrics):raise ValueError('Failed sensitivity measurement')
     sources['sensitivity/sensitivity_report.json']=sha(a.evidence_dir/'sensitivity/sensitivity_report.json')
-    out=a.output_dir;out.mkdir(parents=True,exist_ok=False)
+    summary=dict(schema_version='p8-curated-results-v1',benchmark_groups=groups,sensitivity_metrics=metrics,
+        duplicate=sensitivity['duplicate'],outlier=sensitivity['outlier'],sources=sources,
+        caveat='A/B have separate warm-ups and 1x baselines; no pooling. Sensitivity native scores across refitted spaces are not a same-space ranking.')
+    out=a.output_dir
+    previous={}
+    if out.exists():
+        previous=json.loads((out/'manifest.json').read_text(encoding='utf-8'))
+        if json.loads((out/'results.json').read_text(encoding='utf-8'))!=summary or previous['source_files']!=sources:
+            raise ValueError('Presentation-only regeneration requires unchanged measured results and source hashes')
+        for name,digest in previous['files'].items():
+            if sha(out/name)!=digest:raise ValueError('Existing chart differs from its manifest: '+name)
+    else:
+        if set(a.charts)!=set(chart_names):raise ValueError('Partial regeneration requires an existing complete chart directory')
+        out.mkdir(parents=True,exist_ok=False)
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     plt.rcParams.update({'font.size':11,'axes.spines.top':False,'axes.spines.right':False,'figure.facecolor':'white'})
-    files={}
+    files=dict(previous.get('files',{}));captions={};changed=[]
     colors=['#176d88','#bc672f']
     footer='1 worker / 2 executor cores / 2g; 3 measured trials per point; deterministic replicas; warm-ups excluded'
     def save(fig,name,caption):
+        if name not in a.charts:
+            plt.close(fig);return
         fig.tight_layout(rect=(0,.07,1,.96));fig.text(.5,.018,caption,ha='center',fontsize=9)
         path=out/name;fig.savefig(path,dpi=200,bbox_inches='tight');plt.close(fig);files[name]=sha(path)
+        captions[name]=caption;changed.append(name)
     for name,field,ylabel,title in [('P8_01_ETL_Time.png','elapsed_median_seconds','Completed ETL time (seconds)','CSV read + P3 cleaning + completed Parquet write'),
                                   ('P8_02_Throughput.png','throughput_median_rows_per_second','Measured raw rows / completed ETL second','Measured throughput; separate application baselines')]:
         fig,ax=plt.subplots(figsize=(10,5.6))
@@ -57,18 +78,21 @@ def main():
                 ax.errorbar(x,y,yerr=[low,high],fmt='o-',capsize=5,label=series,color=colors[index])
             else:ax.plot(x,y,'o-',label=series,color=colors[index])
         ax.set(xlabel='Deterministic replication factor',ylabel=ylabel,title=title,xticks=[1,2,5,10]);ax.set_ylim(bottom=0);ax.grid(axis='y',alpha=.2);ax.legend()
-        save(fig,name,footer+'\nA and B are different applications; 1x bridge is shown separately, not pooled. Time bars show observed min/max.')
+        caption=footer+'\nA and B are different applications; 1x bridge is shown separately, not pooled.'
+        if field=='elapsed_median_seconds':caption+=' Time bars show observed min/max.'
+        save(fig,name,caption)
     fig,ax=plt.subplots(figsize=(10,5.6))
     primary=[r for r in groups if r['series'].startswith('A')]+[r for r in groups if r['scale_factor']==10]
-    x=list(range(len(primary)));ax.bar(x,[r['input_bytes']/1024**2 for r in primary],label='Actual generated CSV',color='#176d88')
-    ax.bar(x,[r['output_bytes_median']/1024**2 for r in primary],label='Median clean Parquet',color='#bc672f')
-    ax.set(xticks=x,xticklabels=[str(r['scale_factor'])+'x' for r in primary],ylabel='MiB (2^20 bytes)',title='Measured HDFS input and clean output size');ax.legend();ax.grid(axis='y',alpha=.2)
-    save(fig,'P8_03_HDFS_Size.png',footer+'\nEight generated CSV files; actual reader partitions are recorded separately. Data replication is not new customers.')
+    x=list(range(len(primary)));width=.36
+    ax.bar([v-width/2 for v in x],[r['input_bytes']/1024**2 for r in primary],width=width,label='Actual generated CSV',color='#176d88')
+    ax.bar([v+width/2 for v in x],[r['output_bytes_median']/1024**2 for r in primary],width=width,label='Median clean Parquet',color='#bc672f')
+    ax.set(xticks=x,xticklabels=[str(r['scale_factor'])+'x' for r in primary],ylabel='MiB (2^20 bytes)',title='Measured HDFS input and clean output size',ylim=(0,None));ax.legend();ax.grid(axis='y',alpha=.2)
+    save(fig,'P8_03_HDFS_Size.png','Actual CSV versus clean Parquet: different row counts and formats; size reduction is not solely compression.\n1x/2x/5x from A; 10x from B. Eight input CSV files; replicas do not represent new customers.')
     fig,ax=plt.subplots(figsize=(10,5.6));labels=[str(r['scale_factor'])+'x / '+r['series'][0] for r in groups]
     if any(r['observed_ram_bytes_max'] is None for r in groups):raise ValueError('RAM samples missing; cannot invent peak values')
     ax.bar(range(len(groups)),[r['observed_ram_bytes_max']/1024**3 for r in groups],color=['#176d88' if r['series'].startswith('A') else '#bc672f' for r in groups])
-    ax.set(xticks=range(len(groups)),xticklabels=labels,ylabel='Observed project RAM (GiB)',title='Maximum observed sum during ETL: NN + DN + driver + executor');ax.grid(axis='y',alpha=.2)
-    save(fig,'P8_04_Observed_RAM.png','Project-scoped Docker samples, configured 5-second delay plus command jitter; sampled maxima, not exact peaks.\nDifferent applications A/B are retained; original research containers are excluded.')
+    ax.set(xticks=range(len(groups)),xticklabels=labels,ylabel='Observed project RAM (GiB)',title='Observed project RAM during ETL');ax.grid(axis='y',alpha=.2)
+    save(fig,'P8_04_Observed_RAM.png','NameNode + DataNode + Spark Master + Spark Worker; maximum observed samples, not exact peak or whole-host RAM.\n5-second sampling plus command jitter; A/B baselines separate; P1-P7 research containers excluded.')
     fixed=[r for r in metrics if r['scenario'].startswith('maxiter-')]
     fig,axes=plt.subplots(1,3,figsize=(13,4.8));x=[r['configured_max_iter'] for r in fixed]
     for ax,key,label in zip(axes,['actual_num_iter','silhouette','ari_vs_historical'],['Actual iterations','Silhouette (fixed P5 feature space)','ARI versus historical P5']):
@@ -86,12 +110,19 @@ def main():
     axes[1].set(ylabel='Customers',title='Cluster sizes ranked within each model');axes[1].legend(fontsize=8)
     for ax in axes:ax.set_xticks(positions,labels,rotation=25,ha='right');ax.grid(axis='y',alpha=.2)
     save(fig,'P8_06_Policy_Sensitivity.png','Fixed maxIter space versus separately refitted dedup/P99-cap scenarios. Cluster labels are not aligned across models.\nP99 is an a-priori feature cap, not financial loss or proof that outliers/duplicates are erroneous; sources remain unchanged.')
-    summary=dict(schema_version='p8-curated-results-v1',benchmark_groups=groups,sensitivity_metrics=metrics,
-        duplicate=sensitivity['duplicate'],outlier=sensitivity['outlier'],sources=sources,
-        caveat='A/B have separate warm-ups and 1x baselines; no pooling. Sensitivity native scores across refitted spaces are not a same-space ranking.')
-    (out/'results.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-    (out/'manifest.json').write_text(json.dumps(dict(source_files=sources,files=files,matplotlib_version=matplotlib.__version__),indent=2)+'\n',encoding='utf-8')
-    print(json.dumps(dict(charts=len(files),files=files),indent=2))
+    if not (out/'results.json').exists():
+        (out/'results.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    from PIL import Image
+    metadata={}
+    for name,digest in files.items():
+        with Image.open(out/name) as image:width,height=image.size
+        metadata[name]=dict(width=width,height=height,bytes=(out/name).stat().st_size,sha256=digest)
+    manifest=dict(source_files=sources,files=files,matplotlib_version=matplotlib.__version__,file_metadata=metadata,
+        presentation_revision=dict(changed_files=changed,previous_sha256={n:previous['files'][n] for n in changed} if previous else {},
+            captions=captions,reason='Grouped size bars; accurate four-container RAM scope; throughput caption without time-errorbar claim.',
+            measurement_data_changed=False,prior_version='Git 59255a6 and the original P8 evidence ZIP remain available'))
+    (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8')
+    print(json.dumps(dict(charts_regenerated=len(changed),files=files),indent=2))
 
 
 if __name__=='__main__':main()

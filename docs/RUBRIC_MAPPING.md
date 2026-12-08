@@ -1,6 +1,6 @@
 # Đối chiếu rubric chính thức và minh chứng
 
-> Trạng thái hiện tại 08/12/2026: P1–P7 đã nghiệm thu. P8 đạt kỹ thuật AC-11, AC-A2 và các phần AC-A3 theo [báo cáo P8](P8_REPRODUCIBILITY_BENCHMARK_REPORT.md); chờ người dùng review/nghiệm thu P8. AC-01 vẫn mở, không hiện trên Dashboard. P9 chưa triển khai. Các đoạn P7 bên dưới là ghi nhận tại mốc lịch sử.
+> Trạng thái hiện hành 08/12/2026: người dùng đã nghiệm thu kỹ thuật P8 — AC-11, AC-A2 và toàn bộ các phần AC-A3 sau review độc lập. P1–P7 đã nghiệm thu. Hồ sơ ảnh P8 hiện **5/8**; ba ảnh UI chưa nhận. AC-01 vẫn mở trong tài liệu quản lý, không hiện trên Dashboard. P9 chưa triển khai. Các ghi nhận P7 bên dưới thuộc mốc lịch sử; xem [biên bản P8](P8_REPRODUCIBILITY_BENCHMARK_REPORT.md) và [bàn giao thống nhất](HANDOFF_WORD_PPT.md).
 
 Nguồn: [Kế hoạch đồ án môn Nhập môn Big Data](Ke%20hoach%20Do%20an%20mon%20hoc%20Nhap%20mon%20Big%20data_SV%20%281%29.docx), mục III (trang 4), mục II và đề tài 6. Cả hai giai đoạn dùng cùng rubric 10 điểm, 6 tiêu chí. Không tự chia nhỏ điểm hoặc cam kết điểm số.
 
@@ -59,15 +59,17 @@ Minh chứng bổ sung cho E04/E08: [7 ảnh P5 thủ công](../report/screensho
 
 ## P6 — Kết quả đã xác minh
 
-P6 đạt AC-08/09 kỹ thuật, run `p6-20261208T101115-verified`, apps `app-20261208032127-0031`/`app-20261208032223-0032`; 4338 khách, F=18532, exact M=8911407.904000 GBP; 4 nhóm có profile/chiến lược, bundle complete đã kiểm chứng độc lập. P5 đã commit `6b8a91b`. P6 đã được người dùng nghiệm thu AC-08/09 và commit riêng `9a14b68` ngày 08/12/2026; P7 đã được người dùng nghiệm thu hoàn tất AC-10 cả kỹ thuật và giao diện ngày 08/12/2026 trên nhánh develop; đã bổ sung 7 ảnh thủ công nguyên bản. P8/P9 chưa triển khai. AC-01 vẫn mở. [Biên bản và hướng dẫn ảnh thủ công](P6_SEGMENT_ANALYSIS_REPORT.md).
+P6 đạt AC-08/09 kỹ thuật, run `p6-20261208T101115-verified`, apps `app-20261208032127-0031`/`app-20261208032223-0032`; 4338 khách, F=18532, exact M=8911407.904000 GBP; 4 nhóm có profile/chiến lược, bundle complete đã kiểm chứng độc lập. P5 đã commit `6b8a91b`. P6 đã được người dùng nghiệm thu AC-08/09 và commit riêng `9a14b68` ngày 08/12/2026; P7 đã được người dùng nghiệm thu hoàn tất AC-10 cả kỹ thuật và giao diện ngày 08/12/2026 trên nhánh develop; đã bổ sung 7 ảnh thủ công nguyên bản. Ở mốc P7 trước đây, P8/P9 chưa triển khai; đây không phải trạng thái hiện hành. AC-01 vẫn mở. [Biên bản và hướng dẫn ảnh thủ công](P6_SEGMENT_ANALYSIS_REPORT.md).
 
 
 ## P7 — Cải tiến UI/UX ngày 08/12/2026
 
-Run p7-ux-20261208T141444, nhánh develop: 14 kiểm thử P7 PASS; regression 86 bài: 57 pass, 29 skip; browser 18/18 lượt đúng 1920×1080/1440×900/1024×900. [Biên bản](P7_DASHBOARD_REPORT.md), [thiết kế](P7_UI_UX_DESIGN.md), [minh chứng UX](../outputs/p7-ux-20261208T141444/). Verifier và dữ liệu P6 giữ nguyên; lỗi numeric-sort/sys.path/tiền Việt Nam/Reference đã sửa. Người dùng đã kiểm tra trực tiếp cả sáu trang sau cải tiến và nghiệm thu hoàn tất P7 — AC-10 cả kỹ thuật lẫn giao diện ngày 08/12/2026; P8/P9 chưa triển khai. AC-01 có căn cứ ở Word mục IV tuần 8–9 và vẫn mở trong tài liệu quản lý, không hiển thị trong UI. Minh chứng cũ bảo toàn; đã bổ sung [7 ảnh thủ công nguyên bản, kích thước/SHA-256 và caption](../report/screenshots/P7/manifest.json) ngoài các ZIP lịch sử. Các số kiểm thử trên thuộc run UX đã lưu, không chạy lại trong lượt bổ sung ảnh.
+Run p7-ux-20261208T141444, nhánh develop: 14 kiểm thử P7 PASS; regression 86 bài: 57 pass, 29 skip; browser 18/18 lượt đúng 1920×1080/1440×900/1024×900. [Biên bản](P7_DASHBOARD_REPORT.md), [thiết kế](P7_UI_UX_DESIGN.md), [minh chứng UX](../outputs/p7-ux-20261208T141444/). Verifier và dữ liệu P6 giữ nguyên; lỗi numeric-sort/sys.path/tiền Việt Nam/Reference đã sửa. Người dùng đã kiểm tra trực tiếp cả sáu trang sau cải tiến và nghiệm thu hoàn tất P7 — AC-10 cả kỹ thuật lẫn giao diện ngày 08/12/2026; Ở mốc P7 trước đây, P8/P9 chưa triển khai; đây không phải trạng thái hiện hành. AC-01 có căn cứ ở Word mục IV tuần 8–9 và vẫn mở trong tài liệu quản lý, không hiển thị trong UI. Minh chứng cũ bảo toàn; đã bổ sung [7 ảnh thủ công nguyên bản, kích thước/SHA-256 và caption](../report/screenshots/P7/manifest.json) ngoài các ZIP lịch sử. Các số kiểm thử trên thuộc run UX đã lưu, không chạy lại trong lượt bổ sung ảnh.
 
 Bổ sung E06/E08: [7 ảnh Dashboard mới và caption P7.UI.1–7](../report/screenshots/P7/README.md), [manifest tên/kích thước/SHA-256](../report/screenshots/P7/manifest.json), dùng cho Word/PPT; không tuyên bố Word/PPT P9 đã hoàn thành. P7 đã nghiệm thu đầy đủ; lỗi thẩm mỹ P8-UI-01 được ghi trong kế hoạch, không đổi kết quả thực nghiệm hoặc yêu cầu thiết kế lại.
 
 ## Bổ sung P8 — tái lập và độ nhạy
 
 E02–E06 được kiểm lại bằng fresh cluster/namespace, không lấy output lịch sử làm E2E. E07 có measured CSV/JSON/4biểu đồ benchmark, thêm2sensitivity; AC-A3 maxIter30/60/100, dedup5192dòng, P99cap47khách. E08 nhận README/lock/scripts/caption và verified offline bundle, chưa coi Word/PPT/bộ nộp P9 hoàn thành. [Báo cáo P8](P8_REPRODUCIBILITY_BENCHMARK_REPORT.md), [data summary public](../report/P8/results.json). AC-01 vẫn chờ giảng viên.
+
+Người dùng xác nhận nghiệm thu kỹ thuật P8 sau kiểm tra độc lập mã nguồn, ZIP CRC/926 hash và số liệu. E07 dùng ba PNG benchmark đã sửa presentation-only cùng PNG thời gian/sensitivity giữ nguyên; E08 nhận [năm ảnh Terminal/caption](../report/screenshots/P8/README.md), ba ảnh UI còn thiếu. P9 chưa làm.

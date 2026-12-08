@@ -2,7 +2,7 @@
 
 Đồ án Nhập môn Big Data, đề tài 6: dùng lịch sử giao dịch UCI Online Retail để tạo RFM, so sánh K-means/Bisecting K-means và trình bày phân khúc trên Dashboard tiếng Việt. Xử lý giao dịch bằng PySpark DataFrame/MLlib trên HDFS; Dashboard chỉ đọc bundle nhỏ đã xác minh, không huấn luyện khi mở trang.
 
-P1–P7 đã được người dùng nghiệm thu; P7 AC-10 hoàn tất cả kỹ thuật và giao diện. P8 bổ sung môi trường tái lập, điều phối, end-to-end, benchmark và độ nhạy; xem [kế hoạch](docs/P8_EXECUTION_PLAN.md) và [biên bản P8](docs/P8_REPRODUCIBILITY_BENCHMARK_REPORT.md) cho trạng thái đo thực tế. P9 chưa triển khai. AC-01 vẫn mở theo yêu cầu giảng viên, chỉ theo dõi trong [tài liệu quản lý](docs/ACCEPTANCE_CRITERIA.md), không trên Dashboard.
+P1–P7 đã được người dùng nghiệm thu; P7 AC-10 hoàn tất cả kỹ thuật và giao diện. P8 đã được người dùng nghiệm thu kỹ thuật AC-11/AC-A2/AC-A3 sau review độc lập; đã bổ sung môi trường tái lập, điều phối, end-to-end, benchmark và độ nhạy; xem [kế hoạch](docs/P8_EXECUTION_PLAN.md) và [biên bản P8](docs/P8_REPRODUCIBILITY_BENCHMARK_REPORT.md) cho trạng thái đo thực tế. P9 chưa triển khai. AC-01 vẫn mở theo yêu cầu giảng viên, chỉ theo dõi trong [tài liệu quản lý](docs/ACCEPTANCE_CRITERIA.md), không trên Dashboard.
 
 ## Kết quả nghiên cứu và nguồn
 
@@ -168,3 +168,7 @@ Không dùng `down -v`, `docker system prune`, `docker volume prune`, hoặc xó
 - outputs/ chứa evidence lớn không commit: raw/log/ZIP/model/HDFS/venv/cache giữ ngoài Git. Báo cáo P8 ghi chính xác run, application, SHA/CRC, biểu đồ và những gì chưa được kiểm.
 
 Đây là nghiên cứu trên dữ liệu lịch sử với một Worker/DataNode trên máy cá nhân; không tuyên bố hiệu năng doanh nghiệp, đa máy, HA, dự đoán churn hoặc hiệu quả marketing đã đo. P9 Word/PPT/bộ nộp hoàn chỉnh và phân công nhóm vẫn là công việc riêng sau review P8.
+
+## Hoàn thiện minh chứng P8 sau review
+
+Đã lưu [5 ảnh Terminal nguyên bản, SHA-256 và caption](report/screenshots/P8/README.md); hồ sơ hiện5/8, [3 ảnh UI còn chờ chụp](docs/P8_SCREENSHOT_GUIDE.md). Ba PNG throughput/HDFS-size/RAM trong report/P8 đã sửa trình bày từ số liệu cũ; các hình ETL/maxIter/policy và results.json giữ nguyên. Chart manifest lưu SHA trước/sau; Git59255a6 và ZIP P8 gốc giữ phiên bản trước. ZIP/metrics/models/bundles không đổi; không chạy Spark/fit trong lượt hoàn thiện này. [Bàn giao Word/PPT thống nhất](docs/HANDOFF_WORD_PPT.md) có22ứng viên, hồ sơ/chiến lược, bảng benchmark/sensitivity, nguồn và caption, chưa phải sản phẩm P9.

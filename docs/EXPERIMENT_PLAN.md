@@ -1,5 +1,7 @@
 # Kế hoạch thực nghiệm và đánh giá
 
+> Trạng thái hiện hành 08/12/2026: người dùng đã nghiệm thu kỹ thuật P8 — AC-11, AC-A2 và toàn bộ các phần AC-A3 sau review độc lập. P1–P7 đã nghiệm thu. Hồ sơ ảnh P8 hiện **5/8**; ba ảnh UI chưa nhận. AC-01 vẫn mở trong tài liệu quản lý, không hiện trên Dashboard. P9 chưa triển khai. Các ghi nhận P7 bên dưới thuộc mốc lịch sử; xem [biên bản P8](P8_REPRODUCIBILITY_BENCHMARK_REPORT.md) và [bàn giao thống nhất](HANDOFF_WORD_PPT.md).
+
 Trạng thái: ma trận P5 đã chạy thực và được kiểm chứng kỹ thuật; xem [biên bản P5](P5_MODEL_TRAINING_REPORT.md). AC-A2 benchmark chưa chạy, P6/marketing chưa triển khai. Mục tiêu là baseline, cải tiến, phân tích so sánh và giải thích kết quả theo mục II, IV của tài liệu giảng viên.
 
 ## 1. Câu hỏi nghiên cứu
@@ -74,3 +76,7 @@ Benchmark chính: một app đo1x/2x/5x, một warm-up1x rồi3 lượt/mức. K
 Sensitivity theo thứ tự: maxIter30/60/100 dùng P5 fitted preprocessing cố định, K4/seed42/các params còn lại giữ nguyên; exact8-column duplicate removal riêng, rebuild RFM và Decimal per-customer delta; nếu đủ tài nguyên, cap Monetary tại P99 approxQuantile0,001 được quyết định trước khi nhìn score. Duplicate/outlier model refit preprocessing một lần theo cùng quy trình, ghi khác không gian; không xếp hạng native scores như cùng điểm/thang. ARI trên giao CustomerID có coverage cảhai mẫu. Monetary cap chỉ là thay đặc trưng scenario, không nói doanh thu thực giảm. Giữ model/prediction/P6 bundle gốc.
 
 [Biên bản P8](P8_REPRODUCIBILITY_BENCHMARK_REPORT.md) ghi run/app/config/nguồn/metrics/seed/cost/numIter và trạng thái thực; Advanced chỉ đánh dấu phần có evidence. Không suy đa máy/HA/enterprise từ môi trường mộtWorker/DataNode. AC-01 mở, P9 chưa làm.
+
+## Kết luận nghiệm thu P8 và cách dùng hình
+
+Người dùng đã nghiệm thu kỹ thuật AC-11/AC-A2/AC-A3. Đã thực hiện đủ maxIter30/60/100, exact dedup và Monetary P99 cap; các chữ “nếu khả thi” ở kế hoạch trên là điều kiện trước khi chạy. Ba PNG throughput/dung lượng/RAM đã sửa trình bày từ saved metrics; results/CSV/JSON không đổi. Dung lượng CSV/Parquet khác số dòng và định dạng nên không quy toàn mức giảm cho nén. Scope RAM: NameNode+DataNode+Spark Master+Spark Worker P8, không exact peak/host/P1–P7. ARI không phải phần trăm khách được gán đúng. Các caveat còn lại giữ nguyên.

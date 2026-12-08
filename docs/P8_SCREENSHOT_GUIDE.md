@@ -2,7 +2,7 @@
 
 Run evidence `p8-20261208T150917`, reproduction `p8-e2e-20261208T150917`. Scientific PNG tại [report/P8](../report/P8/) đã tạo từ số đo thật, không cần chụp lại.
 
-Công cụ browser đã từ chối lưu ảnh ngoài workspace được cấu hình. Không chuyển đường dẫn hoặc dùng cơ chế khác để vượt từ chối. Hiện chưa có ảnh screenshot P8 mới; người dùng chụp thủ công các màn hình dưới đây. Ảnh P1–P7 giữ nguyên.
+Công cụ browser đã từ chối lưu ảnh ngoài workspace được cấu hình. Không chuyển đường dẫn hoặc dùng cơ chế khác để vượt từ chối. Đã nhận [năm ảnh Terminal nguyên bản/caption](../report/screenshots/P8/README.md), có [manifest/hash](../report/screenshots/P8/manifest.json). Hồ sơ hiện5/8; chỉ còn ba ảnh UI bên dưới. Ảnh P1–P7 giữ nguyên.
 
 ## Terminal — năm tab chỉ đọc
 
@@ -44,4 +44,23 @@ Nếu8502 đã dừng, khởi động bằng launcher (không huấn luyện):
 pwsh -File scripts/run_dashboard.ps1 -Port 8502 -BundleDir outputs/p8-20261208T150917/reproduction/dashboard_bundle -TrustFile outputs/p8-20261208T150917/reproduction/operator_trust.json
 ```
 
-Lưu ảnh gốc sau khi chụp vào `report/screenshots/P8/`, rồi mới lập manifest tên/bytes/width/height/SHA/caption. Chưa tạo file ảnh trống hoặc đánh dấu đã chụp. P9 Word/PPT chưa triển khai.
+Năm ảnh Terminal đã có manifest tên/bytes/width/height/SHA/caption. Ba ảnh UI sau khi chụp sẽ bổ sung nguyên bản vào `report/screenshots/P8/` và manifest; không sửa ảnh/ZIP lịch sử. Chưa tạo file ảnh trống hoặc đánh dấu đã chụp. P9 Word/PPT chưa triển khai.
+
+## Checklist hiện hành sau nghiệm thu kỹ thuật P8
+
+- [x] P8_01_Environment_Reproduction.png —1440×852, nguyên byte.
+- [x] P8_02_End_To_End_Pipeline.png —1440×852, nguyên byte.
+- [ ] P8_03_HDFS_Benchmark.png —chưa nhận.
+- [ ] P8_04_Spark_Benchmark_Applications.png —chưa nhận.
+- [x] P8_05_Benchmark_Results.png —1440×852, nguyên byte.
+- [x] P8_06_Regression_Validation.png —1440×852, nguyên byte.
+- [x] P8_07_Sensitivity_Results.png —1440×852, nguyên byte.
+- [ ] P8_08_Dashboard_Reproduced_Bundle.png —chưa nhận.
+
+HDFS/Spark/Dashboard đã kiểm HTTP hoạt động, Spark không bị restart và đủ lịch sử. Chrome tool lỗi selected-page-closed, CUA lỗi khởi tạo; lệnh mở ba URL bằng Start-Process bị bộ kiểm duyệt tự động từ chối “blocked by policy”. Không thử cơ chế khác để vượt chặn. Người dùng cần bấm ba URL phía trên; ở8502 chọn Tổng quan và mở rộng “Thông tin dữ liệu”. Hash cần hiện là manifest thực tế trong `reproduction/dashboard_bundle/manifest.json`, không hash P6 hoặc composite cache fingerprint. AC-11/AC-A2/AC-A3 đã nghiệm thu kỹ thuật; ba ảnh thiếu không được ghi là đã có.
+
+Manifest SHA-256 cần đối chiếu trên Dashboard8502:
+
+`bc09be79f81ef383876698a65d3b6531cde3c391b6873be046b897b72272f74e`
+
+HDFS LISTSTATUS đã xác minh hiện có đúng hai run r1/10x. Spark Master còn giữ application0007 của lần thử đầu lỗi permission; không xóa hoặc giấu lịch sử lỗi khi chụp.

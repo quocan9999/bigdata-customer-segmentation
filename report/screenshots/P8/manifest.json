@@ -1,0 +1,109 @@
+{
+  "schema_version": "p8-manual-screenshots-v1",
+  "status": "partial_5_of_8",
+  "source": "user-provided manual Terminal PNG attachments",
+  "evidence_run_id": "p8-20261208T150917",
+  "reproduction_run_id": "p8-e2e-20261208T150917",
+  "experimental_rerun": false,
+  "acceptance": {
+    "AC_11": "user_accepted_technical",
+    "AC_A2": "user_accepted_technical",
+    "AC_A3": "user_accepted_technical",
+    "AC_01": "open_management_only",
+    "P9": "not_implemented"
+  },
+  "files": [
+    {
+      "file": "P8_01_Environment_Reproduction.png",
+      "source_file": "codex-clipboard-be5077ff-8880-43ed-9018-2a038b8be6d9.png",
+      "width": 1440,
+      "height": 852,
+      "bytes": 95842,
+      "sha256": "3ae21907d585f2f7625409c7458b735c142970416ae92bb62963f2660d0f29aa",
+      "caption": "Môi trường P8 được tái lập: Python/Spark/NumPy/SciPy trên driver và executor, import từ image ghim phiên bản; probe standalone và cấu hình tài nguyên. Terminal hiển thị kết quả đã lưu, không chạy Spark mới.",
+      "view": "environment",
+      "application_ids": [
+        "app-20261208081806-0000"
+      ],
+      "content_verified": "Visually matched supplied image/tab, run/application text checked against saved evidence",
+      "decode": "passed",
+      "source_destination_byte_equal": true
+    },
+    {
+      "file": "P8_02_End_To_End_Pipeline.png",
+      "source_file": "codex-clipboard-aafbb60f-99d6-41a6-864b-4b38a31f9a2e.png",
+      "width": 1440,
+      "height": 852,
+      "bytes": 99721,
+      "sha256": "10ae2d434e89298315696f917a11f6e14774334dd4f6519058c339112b965460",
+      "caption": "Chín stage P8 đã hoàn tất: prepare/upload/export trên host, sáu stage Spark có Application ID. Đối soát raw/clean/rejected, RFM từng khách, Frequency, exact Monetary và ARI1.0. Đây là replay kết quả đã lưu.",
+      "view": "pipeline",
+      "application_ids": [
+        "app-20261208082159-0001",
+        "app-20261208082257-0002",
+        "app-20261208082422-0003",
+        "app-20261208082611-0004",
+        "app-20261208083915-0005",
+        "app-20261208084147-0006"
+      ],
+      "content_verified": "Visually matched supplied image/tab, run/application text checked against saved evidence",
+      "decode": "passed",
+      "source_destination_byte_equal": true
+    },
+    {
+      "file": "P8_05_Benchmark_Results.png",
+      "source_file": "codex-clipboard-c06557a3-7133-48f2-b104-4ed586fb57ef.png",
+      "width": 1440,
+      "height": 852,
+      "bytes": 91719,
+      "sha256": "5b009ea4e689bd53552447d7c8d1e587297b38e6c430c94d6b9427c4ba80842d",
+      "caption": "Bảng benchmark ETL thực nghiệm 1×/2×/5×/10× từ CSV/JSON đã lưu, ba lượt đo mỗi scale, baseline A/B riêng; RAM là maximum quan sát của project P8, không exact peak. Replica không phải khách hàng mới.",
+      "view": "benchmark",
+      "application_ids": [
+        "app-20261208084601-0008",
+        "app-20261208085357-0009"
+      ],
+      "content_verified": "Visually matched supplied image/tab, run/application text checked against saved evidence",
+      "decode": "passed",
+      "source_destination_byte_equal": true
+    },
+    {
+      "file": "P8_07_Sensitivity_Results.png",
+      "source_file": "codex-clipboard-bdc11522-5acc-4387-9587-908900820958.png",
+      "width": 1440,
+      "height": 852,
+      "bytes": 97345,
+      "sha256": "d1cea1a0366272e6cf0d44584f854a71572bd5a7c8d9a0266bbe0c04136b67e4",
+      "caption": "Kết quả maxIter30/60/100, exact dedup và Monetary P99 cap đã lưu; silhouette, ARI theo common CustomerID và sizes. MaxIter giữ preprocessing P5; dedup/cap refit riêng, feature-M cap không phải tổn thất tài chính.",
+      "view": "sensitivity",
+      "application_ids": [
+        "app-20261208090140-0010"
+      ],
+      "content_verified": "Visually matched supplied image/tab, run/application text checked against saved evidence",
+      "decode": "passed",
+      "source_destination_byte_equal": true
+    },
+    {
+      "file": "P8_06_Regression_Validation.png",
+      "source_file": "codex-clipboard-ce80b136-955d-4cfe-815d-7e97c5feab66.png",
+      "width": 1440,
+      "height": 852,
+      "bytes": 98611,
+      "sha256": "241ac4c38fe659f2cf146e11608465b41f3ba9d2db37793fcdfca23444b996a2",
+      "caption": "Bundle/audit0fit, regression host96pass34skip và container62pass4skip, preservation2217file, clone và ZIP/HEAD receipts. 34hostSparkskip đã pass container. Commit clone kiểm code de9d8bb khác HEAD bàn giao59255a6; ảnh giữ đúng trạng thái tại thời điểm chụp trước nghiệm thu này.",
+      "view": "validation",
+      "application_ids": [
+        "app-20261208091020-0011"
+      ],
+      "content_verified": "Visually matched supplied image/tab, run/application text checked against saved evidence",
+      "decode": "passed",
+      "source_destination_byte_equal": true
+    }
+  ],
+  "missing_ui_screenshots": [
+    "P8_03_HDFS_Benchmark.png",
+    "P8_04_Spark_Benchmark_Applications.png",
+    "P8_08_Dashboard_Reproduced_Bundle.png"
+  ],
+  "association_note": "Each Terminal image displays evidence/reproduction identity; application IDs differ by view. No capture timestamp is inferred from clipboard mtime. Validation image preserves pre-finalization Git/acceptance receipts."
+}

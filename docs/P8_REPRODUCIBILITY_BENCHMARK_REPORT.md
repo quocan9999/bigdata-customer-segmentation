@@ -1,6 +1,6 @@
 # P8 — Tái lập, kiểm thử end-to-end, benchmark và sensitivity
 
-Ngày thực nghiệm: 08/12/2026 (Asia/Ho_Chi_Minh). Evidence root: `outputs/p8-20261208T150917/`. Đây là kết quả kỹ thuật để người dùng review P8; không thay lời nghiệm thu của người dùng. P1–P7 đã nghiệm thu; AC-01 vẫn mở trong quản lý. **Dừng tại P8, P9 chưa triển khai.**
+Ngày thực nghiệm: 08/12/2026 (Asia/Ho_Chi_Minh). Evidence root: `outputs/p8-20261208T150917/`. Người dùng đã xác nhận nghiệm thu kỹ thuật AC-11, AC-A2 và toàn bộ các phần AC-A3 sau review độc lập mã nguồn/ZIP/số liệu/ảnh. Lượt hoàn thiện này chỉ sửa trình bày và bổ sung minh chứng, không chạy lại thực nghiệm. P1–P7 đã nghiệm thu; AC-01 vẫn mở trong quản lý. **Dừng tại P8, P9 chưa triển khai.**
 
 ## 1. Mục tiêu
 
@@ -134,13 +134,13 @@ Dashboard:17P7 tests trong host suite; sáu trang bundle mới AppTest pass ở 
 
 Một máy, một Worker/DataNode; trials tuần tự, warm cache OS, n3/scale, sampled resource maxima. Chưa đo cloud/multi-machine/failover/pandas tốc độ hay cold-cache. Chưa kiểm lần thứ hai fulltraining từ clone hoặc hệ điều hành khác; clone dependency/offline kiểm độc lập, cluster mới E2E thật đã có. Source downloaded XLSX được dùng lại sau SHA, nhánh download có sẵn nhưng không thử tải mới. RFM/profile quantile xấp xỉ theo rank; Decimal tiền đối soát exact.
 
-AC-01 chưa có xác nhận giảng viên. KPI chỉ đề xuất, không measured campaign lift/churn. Công cụ browser từ chối lưu screenshot do workspace scope; **không thử đường vòng**. Chưa có ảnh P8 chụp màn hình mới; hướng dẫn/Terminal/trang localhost chuẩn bị cho người dùng chụp thủ công. Scientific PNG là từ số liệu thật, không ảnh dựng UI.
+AC-01 chưa có xác nhận giảng viên. KPI chỉ đề xuất, không measured campaign lift/churn. Đã nhận năm ảnh Terminal nguyên bản; ba ảnh UI P8 còn thiếu. Công cụ browser từ chối lưu screenshot do workspace scope; **không thử đường vòng**. Trong lượt hoàn thiện, điều khiển browser tiếp tục lỗi, lệnh mở URL bằng Start-Process bị bộ kiểm duyệt tự động chặn (“blocked by policy”); dịch vụ HTTP vẫn hoạt động. Người dùng cần mở ba liên kết trong hướng dẫn và mở rộng “Thông tin dữ liệu” để chụp Dashboard. Scientific PNG là từ số liệu thật, không ảnh dựng UI.
 
 ## 14. Danh sách thay đổi và bàn giao
 
 Môi trường: Compose P8, Dockerfile/lock, source identity, environment/resource probes. Pipeline: orchestrator/helpers/adapters/audit, externaltrust v2 verifier, launcher và version dispatch loader; regressiontests. Thực nghiệm: benchmark/sensitivity jobs+runners, reusable unit runner, plot/display scripts. Tài liệu: README, architecture/contract/experiment/implementation/acceptance/rubric/handoff, P8 plan/report. `report/P8/` có6PNG/results/manifest; ảnh P7 bổ sung7file gốc/caption/manifest, không commit lại source P7.
 
-Các commit trên `develop` tách theo lỗi/môi trường/tái lập/thực nghiệm/tài liệu; không force/rebase/main checkout. Receipt cuối [git_delivery.json](../outputs/p8-20261208T150917/git_delivery.json) ghi HEADlocal/remote/clone và main. Giữ source/raw/model/log/ZIP/venv/cache ngoài Git; source snapshot nằm trong ZIP. Handoff bundle nhỏ có manifest+provenance và externaltrust; nhận bundle từ người bàn giao hoặc tự tái lập theo README, không tự chọn latest.
+Các commit P8 gốc trên `develop` tách theo lỗi/môi trường/tái lập/thực nghiệm/tài liệu; không force/rebase/main checkout. Receipt cuối [git_delivery.json](../outputs/p8-20261208T150917/git_delivery.json) ghi HEADlocal/remote/clone và main. Giữ source/raw/model/log/ZIP/venv/cache ngoài Git; source snapshot nằm trong ZIP. Handoff bundle nhỏ có manifest+provenance và externaltrust; nhận bundle từ người bàn giao hoặc tự tái lập theo README, không tự chọn latest.
 
 [Evidence ZIP](../outputs/p8-20261208T150917-evidence.zip), [SHA-256](../outputs/p8-20261208T150917-evidence.zip.sha256), [ZIP gate](../outputs/p8-20261208T150917/zip_validation.json). Manifest evidence kê bytes/SHA toàn bộ member; gate CRC/entryset/hash/status complete và PNG decode. ZIP chứa source/config/log/results/bundle nhỏ và bản sao bundle P6 gốc tại `handoff/historical_bundle/`; không copy raw47MB, workbook23MB, Dockerimages, HDFS replicas hay binarymodels. Source identities/URI/tree hashes và lệnh dựng lại được cung cấp. Git delivery/ZIP validation là receipt hậu đóng băng nằm ngoài ZIP; không tự sửa manifest để tạo vòng hash.
 
@@ -148,18 +148,39 @@ Các commit trên `develop` tách theo lỗi/môi trường/tái lập/thực ng
 
 | ID | Kết quả kỹ thuật P8 | Bằng chứng / giới hạn |
 | --- | --- | --- |
-| AC-11 | PASS kỹ thuật; chờ người dùng review P8 | Fresh image+standalone E2E, clone install/offline6pages, trust guards, full regression, preservation, README |
-| AC-A2 | PASS kỹ thuật | 1/2/5/10× thật,15trial+2warmup, reconciliation, sampled resource, PNG, giới hạn n3/mộtWorker |
+| AC-11 | PASS kỹ thuật; người dùng đã nghiệm thu | Fresh image+standalone E2E, clone install/offline6pages, trust guards, full regression, preservation, README |
+| AC-A2 | PASS kỹ thuật; đã nghiệm thu | 1/2/5/10× thật,15trial+2warmup, reconciliation, sampled resource, PNG, giới hạn n3/mộtWorker |
 | AC-A3 seeds | PASS đã nghiệm thu P5 | seed42/123/2026 lịch sử; không tái gán thành runP8 |
-| AC-A3 maxIter | PASS kỹ thuật | 30/60/100, actual30/37/37, silhouette/cost/ARI/coverage |
-| AC-A3 duplicate | PASS kỹ thuật | exact8columns, per-customer delta, refit alternative scenario |
-| AC-A3 outlier | PASS kỹ thuật | A-priori P99cap,47affected, ARI/coverage; feature scenario |
+| AC-A3 maxIter | PASS kỹ thuật; đã nghiệm thu | 30/60/100, actual30/37/37, silhouette/cost/ARI/coverage |
+| AC-A3 duplicate | PASS kỹ thuật; đã nghiệm thu | exact8columns, per-customer delta, refit alternative scenario |
+| AC-A3 outlier | PASS kỹ thuật; đã nghiệm thu | A-priori P99cap,47affected, ARI/coverage; feature scenario |
 | AC-01 | MỞ | Chờ giảng viên duyệt, quản lý-only; không hiển thị Dashboard |
 | AC-10 | Đã nghiệm thu P7 | Chỉ sửa cosmetic và checksum identity trongP8, sixpage regression |
 | P9 / AC-12–14 | CHƯA TRIỂN KHAI | Word/PPT/bộ nộp chỉ có dữ liệu/ảnh/caption bàn giao |
 
-## 16. Chụp ảnh minh chứng
+## 16. Chụp ảnh minh chứng và chốt sau review
 
-[Hướng dẫn](P8_SCREENSHOT_GUIDE.md) có5Terminal views chỉ đọc saved JSON/CSV/logs, đường dẫn HDFS/application và Dashboard8502. Các view kiểm ≤24dòng, tối đa125ký tự sau receipt cuối; phóng lớn Terminal và chỉnh font vừa màn hình. Chụp đủ đầu/cuối, giữ ảnh gốc; sau khi người dùng gửi ảnh mới lập screenshotmanifest, không tạo placeholder ảnh.
+Đã nhận **5/8 PNG screenshot** nguyên byte, mỗi ảnh1440×852px, decode/load thành công; nguồn và SHA tại [manifest ảnh](../report/screenshots/P8/manifest.json), caption tại [README ảnh](../report/screenshots/P8/README.md). Năm ảnh là replay JSON/CSV/log đã lưu, không lần chạy Spark mới. Ảnh validation giữ đúng receipts trước nghiệm thu: code kiểm clone de9d8bb và HEAD bàn giao cũ59255a6; không sửa ảnh để thay trạng thái lịch sử.
 
-Đồ thị6PNG đã decode/hash kiểm tại [chart_validation.json](../outputs/p8-20261208T150917/chart_validation.json); caption tại [handoff](HANDOFF_WORD_PPT.md). Môi trường để sẵn hai Dashboard: lịch sử8501, tái lập8502; dừng bằngCtrl+C đúng cửa sổ. Cluster P8 có thể `docker compose ... stop` giữ toàn bộ binddata; không down-v/prune.
+| Ảnh | Trạng thái |
+| --- | --- |
+| P8_01_Environment_Reproduction.png | Đã lưu, probe app0000 và driver/executor khớp |
+| P8_02_End_To_End_Pipeline.png | Đã lưu,9stage và apps0001–0006 khớp; host prepare/upload/export |
+| P8_03_HDFS_Benchmark.png | CHƯA NHẬN, mở HDFS19870/benchmark |
+| P8_04_Spark_Benchmark_Applications.png | CHƯA NHẬN, mở Spark Master18080 |
+| P8_05_Benchmark_Results.png | Đã lưu, baseline A/B và metrics khớp |
+| P8_06_Regression_Validation.png | Đã lưu, audit0011/host96/container62 và receipts đúng mốc |
+| P8_07_Sensitivity_Results.png | Đã lưu, app0010 và5scenario khớp |
+| P8_08_Dashboard_Reproduced_Bundle.png | CHƯA NHẬN, mở8502/Tổng quan và “Thông tin dữ liệu” |
+
+[Hướng dẫn chụp](P8_SCREENSHOT_GUIDE.md) có ba URL và yêu cầu nội dung. HDFS/Spark/Dashboard đã được kiểm HTTP; Spark giữ đủ12app lịch sử (gồm một app permission fail trước benchmark), không restart dịch vụ. Công cụ điều khiển không hoạt động và lệnh mở URL bị policy chặn; không dùng phương thức khác để vượt chặn hoặc lưu ảnh thay thế.
+
+### Sửa ba biểu đồ trình bày
+
+Chỉ regenerate `P8_02_Throughput.png`, `P8_03_HDFS_Size.png`, `P8_04_Observed_RAM.png` từ saved sources. HDFS-size dùng grouped bars CSV/Parquet cạnh nhau, MiB/trục0, không cộng hai loại và không quy toàn mức giảm cho nén. RAM title “Observed project RAM during ETL”, caption NameNode + DataNode + Spark Master + Spark Worker, sampled maximum, không exact peak/wholehost hoặc P1–P7. Throughput bỏ câu về time bars; giữ mộtWorker/2cores/2g,3trial/warm-up excluded, deterministic replicas và baseline A/B riêng.
+
+PNG ETL01/maxIter05/policy06 giữ nguyên byte, dùng bản độ phân giải cao từ repository, không dùng ảnh chat giảm độ phân giải. `results.json`, benchmark CSV/JSON, sensitivity JSON, RFM/prediction/model/bundles và toàn bộ ZIP/log lịch sử không đổi. [Chart manifest](../report/P8/manifest.json) có bytes/resolution/SHA mới, source hashes, SHA trước và lý do. Bản trước truy xuất ở Git59255a6/ZIP gốc; không sửa ZIP để chèn ảnh mới. Sáu PNG được decode/hash; đã mở kiểm trực quan cả ba ảnh mới, không cắt tiêu đề/nhãn/legend/caption.
+
+### Biên bản kiểm tra nhẹ sau sửa
+
+Syntax Python, partial-render guards, PNG decode/size/SHA, screenshot/chart manifests, số liệu từ nguồn, link tài liệu, git diff/check và preservation baseline được kiểm; không chạy toàn Spark pipeline, model training, benchmark hoặc sensitivity. [Receipt finalization](../outputs/p8-finalization-20261208T215943/finalization_validation.json) tách riêng với gate ZIP P8 gốc, [receipt Git mới](../outputs/p8-finalization-20261208T215943/git_delivery.json) ghi commit cuối. Nghiệm thu kỹ thuật hoàn tất; ảnh UI còn3, P9 chưa triển khai.
