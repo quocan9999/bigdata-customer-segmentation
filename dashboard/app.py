@@ -37,6 +37,5 @@ with st.sidebar:
         st.caption('Tham chiếu RFM: '+data.manifest['analysis_date'])
         st.write('Run: '+data.manifest['run_id']);st.write('Model: '+data.manifest['selected_model_id'])
         st.caption('Schema: '+data.manifest['schema_version'])
-        from dashboard.data_loader import ACCEPTED_MANIFEST_SHA
-        st.caption('SHA-256: '+ACCEPTED_MANIFEST_SHA)
+        st.caption('SHA-256: '+data.verified['manifest_sha256'])
 with st.container(key='workspace'):navigation.run()

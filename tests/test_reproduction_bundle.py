@@ -271,6 +271,7 @@ class ReproductionLoaderTests(unittest.TestCase):
             self.assertEqual(sum(data.customers.Monetary),Decimal('11.000010'))
             self.assertEqual(data.strategies.set_index('Cluster').loc[0,'SegmentName'],'Khách hàng VIP')
             self.assertEqual(data.verified['customer_rows'],4)
+            self.assertEqual(data.verified['manifest_sha256'],sha((folder/'manifest.json').read_bytes()))
 
     def test_loader_requires_trust_and_rechecks_trust_and_csv_after_cache(self):
         from dashboard.data_loader import load_bundle,BundleError

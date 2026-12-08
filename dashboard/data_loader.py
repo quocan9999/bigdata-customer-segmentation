@@ -92,6 +92,7 @@ def load_bundle(folder=None,trust_file=None):
         m,items,fingerprint=_snapshot(folder,trust_file)
         verified=dict(_semantic(fingerprint,items))
         payload=dict(items)
+        verified['manifest_sha256']=hashlib.sha256(payload['manifest.json']).hexdigest()
         tables={name:pd.read_csv(io.BytesIO(data),dtype=str,keep_default_na=False,engine='c') for name,data in items if '/' not in name and name.endswith('.csv')}
         docs={name:json.loads(data) for name,data in items if '/' not in name and name.endswith('.json') and name!='__operator_trust__.json'}
         customers=tables['customer_segments.csv'].copy()
