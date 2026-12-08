@@ -1,13 +1,13 @@
 # Kế hoạch triển khai theo giai đoạn
 
-Mục tiêu: hoàn thành Core end-to-end trước, sau đó nâng chất lượng mô hình/dashboard và bổ sung thực nghiệm. P1/P2/P3 đã nghiệm thu và commit riêng; P3 commit `d21ddce`. P4 đã xác minh kỹ thuật AC-05; P5 trở đi chưa thực hiện.
+Mục tiêu: hoàn thành Core end-to-end trước, sau đó nâng chất lượng mô hình/dashboard và bổ sung thực nghiệm. P1/P2/P3 đã nghiệm thu và commit riêng; P3 commit `d21ddce`. P4 đã nghiệm thu và commit `cad3839`. P5 đạt AC-06/07 kỹ thuật, run `p5-20261208T073837`, 15 K-means + 7 Bisecting; chọn `kmeans-log_standard-k4-s42`, silhouette0.499032, 4338 khách; reload/readback/từng khách PASS, 0 vi phạm. AC-A1 và phần seed AC-A3 có minh chứng, P5 đã được người dùng nghiệm thu AC-06/07, AC-A1 và phần seed AC-A3; cho phép chốt commit riêng và triển khai P6, AC-01 vẫn mở.
 
 ## 1. Trạng thái khởi đầu
 
 - Có: README, Docker Compose, cấu hình Hadoop, job 00_verify_hdfs.py, DATA_CONTRACT, tài liệu yêu cầu, dàn ý báo cáo.
 - Đã xác nhận P1: Docker/WSL2, HDFS/Spark, tài nguyên máy, Spark đọc–ghi–đọc lại HDFS; xem [biên bản P1](P1_ENVIRONMENT_REPORT.md).
 - Đã tải/khảo sát kỹ thuật dataset UCI dự kiến ở P2; chưa có xác nhận giảng viên duyệt. Vai trò và lịch nộp còn chờ nhóm xác nhận.
-- P2 đã nghiệm thu/commit `c4c8df0`; P3 ETL đã kiểm chứng với HDFS Parquet, run `p3-20261208T032545-verified`. P4 đã xác minh RFM, run `p4-20261208T064604`. Chưa có ML pipeline, dashboard hoặc script toàn pipeline.
+- P2 đã nghiệm thu/commit `c4c8df0`; P3 ETL đã kiểm chứng với HDFS Parquet, run `p3-20261208T032545-verified`. P4 đã xác minh RFM, run `p4-20261208T064604`. P5 ML đã được kiểm chứng riêng; chưa có dashboard hoặc script toàn pipeline.
 
 ## 2. Thứ tự thực hiện (mỗi phase có cổng nghiệm thu)
 
@@ -18,7 +18,7 @@ Mục tiêu: hoàn thành Core end-to-end trước, sau đó nâng chất lượ
 | P2 | scripts/download_dataset.py, prepare_dataset.py, upload_hdfs.ps1; jobs/01_explore_data.py | AC-03, raw HDFS và data diagnostics | Đạt AC-03 kỹ thuật ngày 08/12/2026, `p2-20261208T025322`; [biên bản P2](P2_DATA_ACQUISITION_REPORT.md). Đủ [5 ảnh chụp thủ công nguyên bản và manifest](../report/screenshots/P2/), bổ sung ngoài ZIP/log gốc; không chạy lại P2. Người dùng đã nghiệm thu AC-03 kỹ thuật và cho phép P3; dataset chưa được giảng viên duyệt |
 | P3 | jobs/02_clean_transactions.py, jobs/cleaning.py, tests/test_cleaning.py, tests/cleaning_fixture.py | AC-04, clean Parquet, reject audit | Đạt kỹ thuật ngày 08/12/2026, `p3-20261208T032545-verified`, app `app-20261207204015-0014`; 541909=397884+144025, Parquet readback PASS; [biên bản P3](P3_DATA_CLEANING_REPORT.md). Đủ [5 ảnh thủ công nguyên bản và manifest ảnh](../report/screenshots/P3/), bổ sung ngoài ZIP/log gốc, không chạy lại Spark. Người dùng đã nghiệm thu AC-04 kỹ thuật, P3 đã commit `d21ddce`; P4 được xác minh riêng |
 | P4 | jobs/03_build_rfm.py, jobs/rfm.py, scripts/verify_p3_inputs.py, tests/test_rfm.py, tests/rfm_fixture.py | AC-05, bảng RFM, phân phối và unit/integration tests | Đạt kỹ thuật ngày 08/12/2026, `p4-20261208T064604`, app `app-20261208000123-0022`; 4338 khách, AnalysisDate=2011-12-10, tổng F=18532, M=8911407.904000 GBP; per-customer/readback PASS; [biên bản P4](P4_RFM_FEATURE_REPORT.md). Đủ [5 ảnh thủ công nguyên bản và manifest ảnh](../report/screenshots/P4/), bổ sung ngoài ZIP/log/JSON gốc, không chạy lại Spark. Người dùng đã nghiệm thu P4 AC-05 kỹ thuật và cho phép chốt commit riêng, triển khai P5 |
-| P5 | jobs/04_train_kmeans.py, 05_compare_models.py | AC-06/07, baseline, K sweep, mô hình chọn; đối chứng nâng cao sau Core | Chưa làm |
+| P5 | jobs/04_train_kmeans.py, 05_compare_models.py, clustering.py; scripts run/plot/verify; tests clustering/fixture | AC-06/07, A1 và phần seed A3 | P5 đạt AC-06/07 kỹ thuật, run `p5-20261208T073837`, 15 K-means + 7 Bisecting; chọn `kmeans-log_standard-k4-s42`, silhouette0.499032, 4338 khách; reload/readback/từng khách PASS, 0 vi phạm. AC-A1 và phần seed AC-A3 có minh chứng, P5 đã được người dùng nghiệm thu AC-06/07, AC-A1 và phần seed AC-A3; cho phép chốt commit riêng và triển khai P6, AC-01 vẫn mở; [biên bản P5](P5_MODEL_TRAINING_REPORT.md)  Đã bổ sung đủ [7 ảnh thủ công nguyên bản và manifest ảnh](../report/screenshots/P5/), caption/4 biểu đồ tại mục11 biên bản; ZIP/log/JSON gốc giữ nguyên, không chạy lại Spark. |
 | P6 | jobs/06_analyze_segments.py, 07_export_results.py; tệp cấu hình chiến lược sau phân tích | AC-08/09, hồ sơ cụm, chiến lược, bundle thật | Chưa làm |
 | P7 | dashboard/app.py, pages/ nếu cần, requirements.txt, kiểm thử loader | AC-10, demo tương tác với bundle thật | Chưa làm |
 | P8 | scripts/run_pipeline.ps1, kiểm thử end-to-end, README, benchmark jobs/08_benchmark.py nếu đủ tài nguyên | AC-11, AC-A1/A2/A3 nếu thực hiện | Chưa làm |
@@ -63,4 +63,4 @@ Sau mỗi phase: lưu code, test/log, output run_id, ảnh nếu hữu ích, c�
 
 Giữ HDFS + Spark thật, ETL/RFM đúng, baseline và K-means có đánh giá, phân tích cụm, dashboard và báo cáo. Giảm benchmark 10x, đa Worker hoặc nhiều seed trước; không bỏ dashboard (2,5 điểm) để làm quá nhiều thuật toán. Bisecting K-means là nâng cao, không phải điều kiện cứng. Không tuyên bố đã hoàn thành khi chưa test.
 
-P1 đã commit `942ffb4`; P2 đã chạy và đạt AC-03 về nguồn/đối soát kỹ thuật trên dataset dự kiến, chưa phải giảng viên duyệt dataset. P3 đã nghiệm thu/commit `d21ddce`; P4 đạt AC-05 kỹ thuật, chưa commit và đã được người dùng nghiệm thu AC-05 kỹ thuật ngày 08/12/2026; cho phép P5. AC-01 và các tiêu chí ML vẫn chưa hoàn thành.
+P1 đã commit `942ffb4`; P2 đã chạy và đạt AC-03 về nguồn/đối soát kỹ thuật trên dataset dự kiến, chưa phải giảng viên duyệt dataset. P3 đã nghiệm thu/commit `d21ddce`; P4 đã được người dùng nghiệm thu AC-05 kỹ thuật ngày 08/12/2026 và commit riêng cad3839; P5 đã được cho phép. AC-01 vẫn mở. P5 đạt AC-06/07 kỹ thuật, run `p5-20261208T073837`, 15 K-means + 7 Bisecting; chọn `kmeans-log_standard-k4-s42`, silhouette0.499032, 4338 khách; reload/readback/từng khách PASS, 0 vi phạm. AC-A1 và phần seed AC-A3 có minh chứng, P5 đã được người dùng nghiệm thu AC-06/07, AC-A1 và phần seed AC-A3; cho phép chốt commit riêng và triển khai P6, AC-01 vẫn mở.

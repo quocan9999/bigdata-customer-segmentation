@@ -19,7 +19,7 @@ Bộ đặc tả được lập dựa trên [kế hoạch đồ án chính thứ
 | [HANDOFF_WORD_PPT](docs/HANDOFF_WORD_PPT.md) | Bàn giao báo cáo và PPT |
 | [AGENTS.md](AGENTS.md) | Quy tắc làm việc cho coding agent |
 
-**Trạng thái ngày 08/12/2026:** P1 đã được nghiệm thu AC-02 và commit riêng `942ffb4`; đủ [4 ảnh UI thực tế](report/screenshots/P1/). P2 đã đạt **AC-03 về kỹ thuật** trên dataset UCI dự kiến, run `p2-20261208T025322`; xem [biên bản P2](docs/P2_DATA_ACQUISITION_REPORT.md). **Giảng viên chưa duyệt dataset, AC-01 chưa đạt.** P2 đã nghiệm thu và commit `c4c8df0`; P3 ETL đạt AC-04 kỹ thuật, run `p3-20261208T032545-verified`; xem [biên bản P3](docs/P3_DATA_CLEANING_REPORT.md). P4 RFM đã xác minh AC-05 kỹ thuật, xem [biên bản P4](docs/P4_RFM_FEATURE_REPORT.md); chưa làm mô hình hoặc dashboard. P3 đã được người dùng nghiệm thu AC-04 kỹ thuật, cho phép chốt commit riêng và triển khai P4; AC-01 vẫn mở.
+**Trạng thái ngày 08/12/2026:** P1 `942ffb4`, P2 `c4c8df0`, P3 `d21ddce`, P4 `cad3839` đã nghiệm thu và commit riêng. P5 đạt AC-06/07 kỹ thuật, run `p5-20261208T073837`, 15 K-means + 7 Bisecting; chọn `kmeans-log_standard-k4-s42`, silhouette0.499032, 4338 khách; reload/readback/từng khách PASS, 0 vi phạm. AC-A1 và phần seed AC-A3 có minh chứng, P5 đã được người dùng nghiệm thu AC-06/07, AC-A1 và phần seed AC-A3; cho phép chốt commit riêng và triển khai P6, AC-01 vẫn mở. Xem [biên bản P5](docs/P5_MODEL_TRAINING_REPORT.md). Không có dashboard hoặc benchmark mở rộng.
 
 ## 0. Phạm vi kiến trúc
 
@@ -253,3 +253,42 @@ Host regression: `python -X utf8 -m unittest discover -s tests -v`. P3/P4 Spark 
 [validation](outputs/p4-20261208T064604/validation.json), [summary](outputs/p4-20261208T064604/rfm_summary.csv), [RFM CSV nhỏ](outputs/p4-20261208T064604/rfm.csv), [manifest/bundle](outputs/p4-20261208T064604/), [ZIP P4](outputs/p4-20261208T064604-evidence.zip). Quantile0,001 dùng cho mô tả, không thay Monetary gốc. Chưa thực hiện scaler/log transform/model/dashboard hoặc benchmark.
 
 Đã bổ sung đủ [5 ảnh P4 thực tế chụp thủ công](report/screenshots/P4/) nguyên bản, kèm [manifest nguồn/hash/kích thước](report/screenshots/P4/manifest.json). Chú thích Hình P4.1–P4.5 và đường dẫn chèn Word/PPT tại [biên bản P4, mục 8](docs/P4_RFM_FEATURE_REPORT.md#8-ảnh-thủ-công-và-phần-còn-mở). Hai ảnh Terminal hiển thị lại JSON/CSV/log đã lưu; không chạy lại Spark. Ảnh bổ sung nằm ngoài ZIP P4 gốc, ZIP/log/JSON/manifest thực nghiệm giữ nguyên. Người dùng đã nghiệm thu P4 AC-05 kỹ thuật và cho phép chốt commit riêng, triển khai P5.
+
+## 10. P5 — Spark MLlib clustering
+
+P4 đã commit riêng `cad3839` với message `feat: build and validate customer RFM features with Spark`. P5 dùng đúng RFM P4, kiểm FSCK/block-generation, SHA part files và toàn bộ nội dung từng khách so với CSV được P4 xác minh. Xem [biên bản P5](docs/P5_MODEL_TRAINING_REPORT.md) để biết trạng thái và kết quả đo thật; AC-01 vẫn mở. P5 không có dashboard hay chiến lược marketing P6.
+
+Image Spark hiện có thiếu NumPy/SciPy. Trên container mới tạo lại, cài đúng phụ thuộc vào thư mục tạm của cả Master/Worker; không đổi Compose hoặc volume:
+
+```powershell
+foreach ($service in @('spark-master','spark-worker')) {
+    docker compose cp requirements-ml.txt "${service}:/tmp/requirements-ml.txt"
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot copy ML requirements' }
+    docker compose exec -T $service python3 -m pip install --only-binary=:all: --target /tmp/bigdata-ml-py38 -r /tmp/requirements-ml.txt
+    if ($LASTEXITCODE -ne 0) { throw 'ML dependencies failed' }
+}
+```
+
+Thư mục `/tmp/bigdata-ml-py38` không tồn tại sau recreate container; cần khôi phục trước lần chạy mới. `scripts/run_clustering.py` đặt PYTHONPATH tương ứng cho driver/executor. Spark MLlib xử lý dữ liệu, host Python chỉ điều phối, ghi argv/exit/log, lấy kết quả HDFS nhỏ và đo Docker CPU/RAM định kỳ.
+
+```powershell
+$runId = 'p5-' + (Get-Date -Format 'yyyyMMddTHHmmss') + '-' + ([guid]::NewGuid().ToString('N').Substring(0,8))
+$sourceDir = 'outputs/p4-20261208T064604'
+$rawHash = (Get-Content outputs/p2-20261208T025322/verified-upload/upload/upload_manifest.json -Raw | ConvertFrom-Json).hdfs_readback_sha256
+python -X utf8 scripts/run_clustering.py --stage core --run-id $runId --source-dir $sourceDir --raw-source-sha256 $rawHash
+if ($LASTEXITCODE -ne 0) { throw 'Core failed; preserve evidence and use a new run' }
+```
+
+Core export `core_report.json`/`core_metrics.csv`. Review số thật và viết decision JSON có `feature_variant`/`reason` rồi gọi cùng lệnh với `--stage advanced --decision-file <comparison.json>`. Sau khi review cả hai thuật toán, decision cuối phải có `selected_model_id`, `contenders` (ID đã đo), `reason`, trade-off; chạy `--stage final --decision-file <selection.json>`. Mỗi stage có atomic claim và namespace riêng, không xóa claim hoặc overwrite để chạy lại.
+
+Core fit đúng 15 ứng viên: raw K4, standard K2..8, log_standard K2..8; B1/B2 được tái sử dụng. withMean=False/withStd=True cho cả hai scaler, feature order R/F/M, không đưa CustomerID/date vào vector; giữ exact decimal và cả 4338 khách của snapshot nguồn. Advanced reload cùng preprocessing để đối chứng Bisecting; final lưu preprocessing/model/pipeline, kiểm seed 42/123/2026 bằng ARI bất biến nhãn, ghi prediction Parquet và reload đối soát. Native silhouette chỉ so trực tiếp cùng không gian; reference dùng log_standard fit một lần, không phải chân lý tuyệt đối.
+
+`python -X utf8 scripts/verify_clustering_bundle.py --run-dir outputs/<run_id> --source-dir <sourceDir>` kiểm lại CSV từng khách/Decimal, matrix/metrics/cluster sizes và gate. `scripts/plot_clustering.py --run-dir outputs/<run_id>` tạo bốn hình thực nghiệm từ JSON đã export, cần matplotlib trên host (phiên bản đo ghi trong manifest hình); không fit model. Mỗi tiện ích ghi output mới, không ghi đè kết quả đã có.
+
+Unit/regression: `python -X utf8 -m unittest discover -s tests -v` trên host; các test Spark skip phải chạy trong image. Copy `tests/test_clustering.py` và `tests/clustering_fixture.py` vào cùng thư mục `/tmp/`, chạy như P4 nhưng bổ sung `/tmp/bigdata-ml-py38` vào PYTHONPATH. Fixture standalone theo `tests/clustering_fixture.py --integration-uri hdfs://namenode:8020/bigdata/smoke/<new-p5-fixture>`; tách hoàn toàn dữ liệu giả lập khỏi nghiên cứu. Biên bản có lệnh thực tế và số pass/skip.
+
+Kết quả P5: P5 đạt AC-06/07 kỹ thuật, run `p5-20261208T073837`, 15 K-means + 7 Bisecting; chọn `kmeans-log_standard-k4-s42`, silhouette0.499032, 4338 khách; reload/readback/từng khách PASS, 0 vi phạm. AC-A1 và phần seed AC-A3 có minh chứng, P5 đã được người dùng nghiệm thu AC-06/07, AC-A1 và phần seed AC-A3; cho phép chốt commit riêng và triển khai P6, AC-01 vẫn mở; [biên bản](docs/P5_MODEL_TRAINING_REPORT.md), [bundle](outputs/p5-20261208T073837/), [ZIP](outputs/p5-20261208T073837-evidence.zip). Đã có đủ [7 ảnh P5 chụp thủ công nguyên bản](report/screenshots/P5/) và 4 biểu đồ thực nghiệm. P5 đã được người dùng nghiệm thu; đang chốt commit riêng trước P6.
+
+Bản chốt ghim source run/manifest SHA vào đúng ZIP P4 người dùng đã nghiệm thu, không suy identity từ thư mục đang kiểm. Nếu host export gián đoạn, dùng cùng lệnh nguồn/run với `--stage final --export-only` (không cần decision file); chỉ đọc report HDFS đã có `_SUCCESS`, không spark-submit/claim/fit. Có thể thêm `--export-dir outputs/<run_id>/recovery`. File đã có phải giống payload (JSON cho phép khác LF/CRLF); giữ nguyên byte/mtime, chỉ tạo file thiếu. Nếu khác nội dung, dừng và giữ file cũ, không âm thầm ghi đè. `verify_clustering_bundle.py` dùng exception thật kể cả `python -O`, kiểm cả CSV metrics và đủ ma trận A1, không chỉ JSON. Test/audit sau review xác minh các guard này mà không fit lại 22 model nghiên cứu.
+
+Đã bổ sung 7 ảnh P5 nguyên bản tại [report/screenshots/P5/](report/screenshots/P5/), kèm [manifest SHA-256/kích thước/nguồn](report/screenshots/P5/manifest.json). Caption P5.UI.1–P5.UI.7 và liên kết trực tiếp 4 PNG biểu đồ ở [biên bản P5, mục11](docs/P5_MODEL_TRAINING_REPORT.md#11-bổ-sung-7-ảnh-minh-chứng-p5-do-người-dùng-chụp-thủ-công) và [bàn giao Word/PPT](docs/HANDOFF_WORD_PPT.md). Ba ảnh Terminal đọc lại số liệu đã lưu; không chạy lại Spark. Ảnh nằm ngoài ZIP gốc, toàn bộ ZIP/manifest/JSON/log thực nghiệm giữ nguyên; P5 đã được người dùng nghiệm thu, cho phép commit riêng và triển khai P6.

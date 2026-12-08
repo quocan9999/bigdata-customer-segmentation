@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống đề xuất
 
-Trạng thái: P3 ETL đã được xác minh trên HDFS/Spark, run `p3-20261208T032545-verified`; [biên bản P3](P3_DATA_CLEANING_REPORT.md). P4 RFM đã xác minh, run `p4-20261208T064604`; [biên bản P4](P4_RFM_FEATURE_REPORT.md). ML/dashboard vẫn là thiết kế. Riêng hạ tầng Compose và smoke test đã được xác minh ngày 08/12/2026, run `p1-20261208T022333`, đã có đủ 4 ảnh UI thực tế do người dùng chụp thủ công và được người dùng nghiệm thu AC-02; xem [biên bản P1](P1_ENVIRONMENT_REPORT.md). P2 đã xác minh thu thập/khảo sát kỹ thuật, [biên bản P2](P2_DATA_ACQUISITION_REPORT.md); dataset chưa được giảng viên duyệt. Người dùng đã nghiệm thu AC-03 kỹ thuật và cho phép P3; chưa có kết quả phân khúc.
+Trạng thái: P3 ETL đã được xác minh trên HDFS/Spark, run `p3-20261208T032545-verified`; [biên bản P3](P3_DATA_CLEANING_REPORT.md). P4 RFM đã xác minh, run `p4-20261208T064604`; [biên bản P4](P4_RFM_FEATURE_REPORT.md). ML đã kiểm chứng ở [biên bản P5](P5_MODEL_TRAINING_REPORT.md); dashboard còn là thiết kế. Riêng hạ tầng Compose và smoke test đã được xác minh ngày 08/12/2026, run `p1-20261208T022333`, đã có đủ 4 ảnh UI thực tế do người dùng chụp thủ công và được người dùng nghiệm thu AC-02; xem [biên bản P1](P1_ENVIRONMENT_REPORT.md). P2 đã xác minh thu thập/khảo sát kỹ thuật, [biên bản P2](P2_DATA_ACQUISITION_REPORT.md); dataset chưa được giảng viên duyệt. Người dùng đã nghiệm thu AC-03 kỹ thuật và cho phép P3; chưa có kết quả phân khúc.
 
 ## 1. Kiến trúc logic
 
@@ -53,6 +53,12 @@ Các schema cụ thể xem DATA_CONTRACT.md. Không ghi đè dữ liệu raw; m�
 
 ## 4. Bundle đầu ra trên host
 
+### Triển khai P5
+
+`04_train_kmeans.py --stage core` xác minh đầu vào P4 bằng manifest/validation/CSV/FSCK, claim `_P5_CORE_CLAIM`, fit ba preprocessing một lần và lưu `/bigdata/models/<run_id>/preprocessing/<variant>`. Candidate model nằm dưới `candidates/<model_id>`. Stage advanced claim `_P5_ADVANCED_CLAIM`, reload đúng preprocessing và kiểm snapshot bằng Core trước khi đối chứng. Stage final claim `_P5_FINAL_CLAIM`, đọc metrics HDFS/decision đo thật và lưu `selected/{preprocessing,model,pipeline}`, `stability/<model_id>`, prediction `/bigdata/results/customer_segments/<run_id>`.
+
+Metrics/report/candidate JSON được ghi trước tại `/bigdata/results/metrics/<run_id>/{core,advanced,final}/`; exports nhỏ tại `/bigdata/results/exports/<run_id>/customer_segments`. Source snapshot RFM gồm part path/size/block-generation/SHA trước/sau mỗi stage, và đối chiếu đủ sáu cột từng khách với CSV lịch sử P4. `source_snapshot.json` của P4 là clean P3, không được dùng thay bằng chứng RFM. Core/advanced là trạng thái trung gian; chỉ final validation thành công mới được công bố complete. `run_clustering.py` export JSON/CSV về host sau khi Spark ghi HDFS, giữ log/exit/resource samples. Không xóa namespace cũ khi stage thất bại.
+
 Cấu trúc đề xuất:
 
     outputs/<run_id>/
@@ -86,3 +92,5 @@ Biểu đồ có đơn vị, legend, chú giải; đối soát KPI với dữ li
 ## 6. Giới hạn và rủi ro
 
 Một máy/Worker/DataNode chỉ minh họa kiến trúc lưu trữ và xử lý phân tán, không chứng minh khả năng mở rộng theo số máy hay HA. Dataset lịch sử có quy mô vừa. Cần đo tài nguyên và ghi cấu hình thực, tránh tuyên bố Spark nhanh hơn pandas nếu không có so sánh kiểm soát. Benchmark mô phỏng là luồng độc lập, không ghi đè kết quả phân khúc thật.
+
+P5 đã chạy thực: P5 đạt AC-06/07 kỹ thuật, run `p5-20261208T073837`, 15 K-means + 7 Bisecting; chọn `kmeans-log_standard-k4-s42`, silhouette0.499032, 4338 khách; reload/readback/từng khách PASS, 0 vi phạm. AC-A1 và phần seed AC-A3 có minh chứng, P5 chưa commit/nghiệm thu; dừng trước P6, AC-01 vẫn mở. HDFS có pipeline/model/predictions và metrics, host có bounded customer CSV/artifact/biểu đồ. Nếu A1 bị chặn trước khi có report, final chỉ được bỏ qua khi decision JSON ghi rõ `advanced_unavailable_reason`; không bịa metrics Advanced hoặc xóa bằng chứng lỗi.

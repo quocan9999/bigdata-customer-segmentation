@@ -1,6 +1,6 @@
 # Quy ước dữ liệu và mô hình
 
-Trạng thái: chính sách cleaning đã được áp dụng và kiểm chứng ở P3; xem [biên bản P3](P3_DATA_CLEANING_REPORT.md). RFM đã áp dụng và kiểm chứng ở P4, xem [biên bản P4](P4_RFM_FEATURE_REPORT.md); ML/export toàn pipeline còn là thiết kế. Công thức RFM giữ nguyên. Mọi thay đổi phải có lý do, kiểm thử và ghi vào manifest. Xem PROJECT_SPEC.md và ACCEPTANCE_CRITERIA.md.
+Trạng thái: chính sách cleaning đã được áp dụng và kiểm chứng ở P3; xem [biên bản P3](P3_DATA_CLEANING_REPORT.md). RFM đã áp dụng và kiểm chứng ở P4, xem [biên bản P4](P4_RFM_FEATURE_REPORT.md); ML đã kiểm chứng P5; export toàn pipeline/dashboard còn là thiết kế. Công thức RFM giữ nguyên. Mọi thay đổi phải có lý do, kiểm thử và ghi vào manifest. Xem PROJECT_SPEC.md và ACCEPTANCE_CRITERIA.md.
 
 ## 1. Nguồn và chuyển định dạng
 
@@ -63,6 +63,14 @@ Dùng chính xác R/F/M, không đưa CustomerID hoặc cluster label vào featu
 
 ## 6. Contract kết quả và export
 
+### Cụ thể hóa P5
+
+Feature order cố định `[Recency, Frequency, Monetary]`, cast double ở ba cột `_ml_0..2`, giữ nguyên sáu cột RFM gốc. `raw` chỉ assemble; `standard` chia sample standard deviation; `log_standard` áp dụng log1p từng cột rồi chia sample standard deviation. Cả hai scaler dùng **withMean=False, withStd=True**, zero variance thành 0, NaN/Infinity làm fail. Lý do: fixture đã ghi nhận Bisecting suy biến khi tâm gần zero với centering; cấu hình chung này được áp dụng trước thí nghiệm nghiên cứu cho cả hai thuật toán/reference, không sửa RFM hoặc bỏ khách. Reference chính là preprocessing log_standard đã fit một lần, không fit lại theo ứng viên. Native silhouette chỉ so trực tiếp trong cùng không gian.
+
+Prediction P5 Parquet/CSV gồm sáu trường RFM gốc đúng thứ tự và `Cluster int`, bổ sung LastPurchaseDate/AnalysisDate vào contract CSV để bảo toàn provenance. Hồ sơ cụm P5 chỉ mô tả số liệu sơ bộ phục vụ lựa chọn mô hình; tên/chiến lược chính thức thuộc P6. Median mô tả dùng Spark percentile_approx accuracy=10000; MonetaryTotal đối soát bằng decimal(38,6). JSON tiền biểu diễn chuỗi exact.
+
+P5 có ba stage `core`, `advanced`, `final` cùng run_id, mỗi stage có claim atomic giữ lại và output riêng không overwrite. Core lưu preprocessing một lần và 15 model ứng viên (B1/B2 K=4 được tái sử dụng); advanced reload preprocessing đó; final kiểm tra source snapshot/metadata, chọn từ metrics đo thật, lưu/reload model và prediction. `core_experiments_complete` chỉ là trạng thái trung gian; toàn P5 chỉ `complete` sau gate final/readback. Manifest và ZIP host tạo sau kiểm chứng. Dữ liệu nguồn, bằng chứng lỗi và claim không bị xóa để ép chạy lại.
+
 Các tên trường dưới đây là interface đích giữa Spark và dashboard, mọi thay đổi schema phải đồng bộ producer/consumer/test.
 
 | File | Trường bắt buộc |
@@ -71,7 +79,7 @@ Các tên trường dưới đây là interface đích giữa Spark và dashboar
 | data_quality.json | raw_count, clean_count, rejected_count_by_reason, diagnostic_counts, duplicate_extra_rows, distinct_customers, distinct_invoices, distinct_customer_invoice_pairs, clean_total_amount, date_min, date_max |
 | rfm_summary.csv | feature, count, min, p25, median, p75, max, mean |
 | model_metrics.csv | model_id, algorithm, feature_variant, requested_k, actual_k, seed, status, silhouette_native, silhouette_reference, fit_seconds, min_cluster_size, cluster_sizes, failure_reason |
-| customer_segments.csv | CustomerID, Recency, Frequency, Monetary, Cluster |
+| customer_segments.csv | CustomerID, Recency, Frequency, Monetary, LastPurchaseDate, AnalysisDate, Cluster |
 | segment_profiles.csv | Cluster, CustomerCount, CustomerShare, MonetaryTotal, MonetaryShare, RecencyMean, RecencyMedian, FrequencyMean, FrequencyMedian, MonetaryMean, MonetaryMedian |
 | segment_strategies.csv | Cluster, SegmentName, Evidence, Strategy, SuggestedKPI, Limitation |
 

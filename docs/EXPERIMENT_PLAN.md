@@ -1,6 +1,6 @@
 # Kế hoạch thực nghiệm và đánh giá
 
-Trạng thái: thiết kế trước khi chạy; không có số liệu thực nghiệm đã xác nhận ở thời điểm này. Mục tiêu là baseline, cải tiến, phân tích so sánh và giải thích kết quả theo mục II, IV của tài liệu giảng viên.
+Trạng thái: ma trận P5 đã chạy thực và được kiểm chứng kỹ thuật; xem [biên bản P5](P5_MODEL_TRAINING_REPORT.md). AC-A2 benchmark chưa chạy, P6/marketing chưa triển khai. Mục tiêu là baseline, cải tiến, phân tích so sánh và giải thích kết quả theo mục II, IV của tài liệu giảng viên.
 
 ## 1. Câu hỏi nghiên cứu
 
@@ -59,3 +59,7 @@ Gán nhãn mô tả sau thực nghiệm dựa vào median/mean RFM, tỷ trọng
 ## 9. Kết quả cần chuyển cho báo cáo
 
 Bảng chất lượng, mô tả RFM, bảng metrics và biểu đồ K, model selection, hồ sơ/chiến lược từng cụm, benchmark nếu có, log cùng run_id, ảnh UI thật, cấu hình và hạn chế. Lưu số liệu thật từ Spark; biểu đồ giả chỉ dành cho thiết kế giao diện và phải ghi rõ minh họa, loại bỏ trước nộp.
+
+## Kết quả P5
+
+P5 đạt AC-06/07 kỹ thuật, run `p5-20261208T073837`, 15 K-means + 7 Bisecting; chọn `kmeans-log_standard-k4-s42`, silhouette0.499032, 4338 khách; reload/readback/từng khách PASS, 0 vi phạm. AC-A1 và phần seed AC-A3 có minh chứng, P5 chưa commit/nghiệm thu; dừng trước P6, AC-01 vẫn mở. Thực nghiệm seed ID A2 trong bảng ma trận thuộc AC-A3; không nhầm với tiêu chí AC-A2 benchmark. Baseline raw K4 có reference0.701824 nhưng mất cân đối4300/3/30/5; log K4 chọn để tăng chi tiết hành vi/balance, không tuyên bố cải tiến luôn tăng silhouette. Cả22 ứng viên và trade-off nằm trong biên bản.

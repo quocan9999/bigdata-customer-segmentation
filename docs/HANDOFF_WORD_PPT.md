@@ -48,7 +48,7 @@ Bàn giao theo từng phase: mã nguồn, run_id, manifest và bundle thật, lo
 - Slide 8: K-means, chuẩn hóa và cách chọn K.
 - Slide 9: Quy trình thực nghiệm.
 - Slide 10: Thống kê dữ liệu làm sạch [CHỜ LOG].
-- Slide 11: Đánh giá K-means [CHỜ SỐ LIỆU].
+- Slide 11: Đánh giá K-means: bảng22 ứng viên và hình P5.1/P5.2 trong biên bản P5; native/reference tách rõ.
 - Slide 12: Đặc trưng cụm và chiến lược tiếp thị [CHỜ KẾT QUẢ].
 - Slide 13: Dashboard và ảnh demo [CHỜ CHỤP MÀN HÌNH].
 - Slide 14: Kết luận/hạn chế/hướng phát triển [CHỜ THỰC NGHIỆM].
@@ -125,3 +125,35 @@ Hai ảnh Terminal hiển thị lại kết quả đã lưu, không chạy lại
 - Hình P4.5 — [RFM Statistics](../report/screenshots/P4/P4_05_RFM_Statistics.png): phân vị, độ phân tán/lệch phải, IQR và phương pháp quantile xấp xỉ.
 
 Hai ảnh Terminal chỉ hiển thị lại JSON/CSV/log đã lưu, không phải lần chạy mới. Dùng cho phần RFM/chuẩn bị thực nghiệm, chưa phải đặc trưng đã chuẩn hóa hoặc kết quả mô hình P5. Ảnh Worker có thể đặt trong phụ lục để đọc đủ nội dung. Ảnh và manifest ảnh bổ sung ngoài ZIP gốc; không sửa log, JSON hoặc snapshot thực nghiệm và không thay người dùng nghiệm thu P4.
+
+## Bàn giao P5 — mô hình và hình thực nghiệm
+
+P5 đạt AC-06/07 kỹ thuật, run `p5-20261208T073837`, 15 K-means + 7 Bisecting; chọn `kmeans-log_standard-k4-s42`, silhouette0.499032, 4338 khách; reload/readback/từng khách PASS, 0 vi phạm. AC-A1 và phần seed AC-A3 có minh chứng, P5 đã được người dùng nghiệm thu AC-06/07, AC-A1 và phần seed AC-A3; cho phép chốt commit riêng và triển khai P6, AC-01 vẫn mở. [biên bản P5](P5_MODEL_TRAINING_REPORT.md) gồm bảng22 ứng viên/seed và hồ sơ RFM sơ bộ, công thức/scaler/reference/trade-off, lệnh thật và bảng kiểm thử.
+
+Chèn bốn hình P5.1–P5.4 theo caption ở mục8 biên bản: silhouette theoK, baseline reference, sizes và RFM mean/median. Tệp tại `outputs/p5-20261208T073837/charts/`; giữ tỷ lệ, ghi ngày/invoice/GBP và không so native ngang không gian. Raw reference cao vẫn có cụm rất nhỏ; giải thích lý do chọn bằng hồ sơ, không chỉ score. K4 là lựa chọn có điều kiện sau thực nghiệm. ARI0.88484/0.91490 cho hai seed khác42 chỉ cho thấy khá nhất quán trên ba lượt.
+
+Chưa đặt tên/chiến lược chính thức, chưa có dashboard/benchmark. Đã bổ sung đủ 7 ảnh thủ công nguyên bản, xem mục11 biên bản P5: HDFS prediction/model, Master/Worker và bảng kết quả đã lưu. App chính Core25/A1_26/Final27, phân biệt negative retry28 exit1 đúng kỳ vọng; UI FINISHED không thay thế driver exit0/validation. AC-01 còn chờ giảng viên duyệt.
+
+
+### Ảnh minh chứng P5 đã nhận và caption Word/PPT
+
+Đủ [7 ảnh chụp thủ công nguyên bản](../report/screenshots/P5/), [manifest nguồn/hash/kích thước](../report/screenshots/P5/manifest.json). Caption **P5.UI.1–P5.UI.7** dành cho ảnh chụp, **P5.1–P5.4** dành cho biểu đồ thực nghiệm; không trộn hai loại minh chứng. Đường dẫn và chú thích sẵn dùng:
+
+| Hình chụp | Tệp nguyên bản | Chú thích |
+| --- | --- | --- |
+| P5.UI.1 | [P5_01_HDFS_Predictions.png](../report/screenshots/P5/P5_01_HDFS_Predictions.png) | Prediction Parquet và _SUCCESS trên HDFS, namespace /bigdata/results/customer_segments/p5-20261208T073837/; đối soát số khách/ID/RFM và đọc lại xem validation gốc. |
+| P5.UI.2 | [P5_02_HDFS_Selected_Model.png](../report/screenshots/P5/P5_02_HDFS_Selected_Model.png) | Ba thư mục model, pipeline, preprocessing đã lưu tại /bigdata/models/p5-20261208T073837/selected/. 0 B hiển thị ở dòng thư mục không phải kích thước toàn bộ artifact bên trong. |
+| P5.UI.3 | [P5_03_Spark_Master.png](../report/screenshots/P5/P5_03_Spark_Master.png) | Spark Master có Worker ALIVE và lịch sử P5 Core, A1, Final, audit. Danh sách còn gồm phase cũ, fixture lỗi và negative test; FINISHED trên UI không thay thế driver exit code/validation. |
+| P5.UI.4 | [P5_04_Spark_Worker.png](../report/screenshots/P5/P5_04_Spark_Worker.png) | Spark Worker và lịch sử executor, gồm các app P5 ở cuối ảnh dài. Trạng thái KILLED trong lịch sử phải đối chiếu driver exit và validation; không suy ra toàn bộ job thất bại từ nhãn executor. |
+| P5.UI.5 | [P5_05_Model_Experiments.png](../report/screenshots/P5/P5_05_Model_Experiments.png) | Terminal hiển thị lại bảng ứng viên từ model_metrics.csv/JSON/log đã lưu, K yêu cầu/thực tế, silhouette native/reference và min cluster size. Native chỉ so trực tiếp cùng không gian đặc trưng; không phải chạy Spark mới. |
+| P5.UI.6 | [P5_06_Model_Selection.png](../report/screenshots/P5/P5_06_Model_Selection.png) | Terminal hiển thị lại baseline, kmeans-log_standard-k4-s42, lý do/trade-off, kích thước cụm và mean/median RFM ở thang gốc. MonetaryTotal exact, giá trị mua hợp lệ GBP; không đặt tên/chiến lược P6. |
+| P5.UI.7 | [P5_07_Stability_Validation.png](../report/screenshots/P5/P5_07_Stability_Validation.png) | Terminal hiển thị lại seed/ARI, reload/readback, RFM/ID/decimal, regression/guards và audit 0 lần fit; trạng thái AC kỹ thuật còn chờ người dùng nghiệm thu. |
+
+| Biểu đồ | PNG thực nghiệm gốc |
+| --- | --- |
+| P5.1 | [Silhouette theo K](../outputs/p5-20261208T073837/charts/P5_01_Silhouette_vs_K.png) |
+| P5.2 | [So sánh baseline bằng reference silhouette](../outputs/p5-20261208T073837/charts/P5_02_Baseline_Reference.png) |
+| P5.3 | [Kích thước cụm được chọn](../outputs/p5-20261208T073837/charts/P5_03_Selected_Cluster_Sizes.png) |
+| P5.4 | [RFM mean/median sơ bộ theo cụm](../outputs/p5-20261208T073837/charts/P5_04_Selected_RFM_Profiles.png) |
+
+Giữ tỷ lệ ảnh khi đưa vào Word/PPT. Ảnh Worker dài nên đính kèm đầy đủ trong phụ lục/trang riêng; ba ảnh Terminal là replay số liệu đã lưu, không phải lần chạy mới. Master/Worker hiển thị cả lịch sử kiểm thử lỗi có chủ đích; dùng exit code/validation gốc để kết luận. ZIP/manifest/JSON/log/source snapshot và 4 biểu đồ gốc giữ nguyên. Bổ sung ảnh chưa thay thế người dùng nghiệm thu P5; P5 đã được người dùng nghiệm thu, cho phép commit riêng và triển khai P6.
