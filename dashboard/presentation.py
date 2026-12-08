@@ -196,6 +196,11 @@ def models(d):
         st.caption('Giới hạn vòng lặp '+number(chosen['max_iter'])+'; số vòng ghi nhận '+number(chosen.get('num_iter',0))+'. Chưa khẳng định hội tụ.')
         st.json(chosen['parameters'])
 
+def suggested_kpi_summary(value):
+    summary=value.split(';',1)[0]
+    prefix='Đề xuất:'
+    return summary[len(prefix):].lstrip() if summary.startswith(prefix) else summary
+
 def segments(d):
     header('Phân khúc khách hàng','Hành vi tại ngày tham chiếu '+reference_date(d)+' và hướng chăm sóc đề xuất.')
     segment_cards(d)
@@ -220,7 +225,7 @@ def segments(d):
         with st.container(border=True):
             st.subheader(row['SegmentName'])
             st.write(row['Strategy'].split(';')[0].rstrip('.')+'.')
-            st.write('**KPI đề xuất:** '+row['SuggestedKPI'].split(';')[0])
+            st.write('**KPI đề xuất:** '+suggested_kpi_summary(row['SuggestedKPI']))
             with st.expander('Xem đầy đủ chiến lược và giới hạn'):
                 st.write(row['Strategy']);st.write(row['SuggestedKPI']);st.caption(row['Limitation'])
 
@@ -274,6 +279,6 @@ def customers(d):
             st.write('Lần mua cuối cách ngày '+reference_date(d)+' '+number(person.Recency)+' ngày · '+number(person.Frequency)+' hóa đơn · '+money(person.Monetary)+' GBP')
             st.caption('Lần mua cuối: '+date.fromisoformat(person.LastPurchaseDate).strftime('%d/%m/%Y'))
             st.write(strategy.Strategy.split(';')[0].rstrip('.')+'.')
-            st.caption('KPI đề xuất, chưa đo: '+strategy.SuggestedKPI.split(';')[0])
+            st.caption('KPI đề xuất, chưa đo: '+suggested_kpi_summary(strategy.SuggestedKPI))
     with st.expander('Thông tin xuất CSV'):
         st.caption('UTF-8, tên nhóm tiếng Việt; giữ mã khách dạng chuỗi và tiền đủ 6 số lẻ. Khi nhập Excel, chọn kiểu Text cho CustomerID để giữ số 0 đầu. Dữ liệu là RFM tổng hợp, không gồm lịch sử từng hóa đơn hoặc sản phẩm.')

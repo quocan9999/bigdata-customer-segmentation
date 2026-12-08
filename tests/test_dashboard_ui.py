@@ -11,6 +11,48 @@ AVAILABLE=importlib.util.find_spec('streamlit') is not None
 
 @unittest.skipUnless(AVAILABLE,'P7 dependencies required')
 class DashboardUX(unittest.TestCase):
+    def test_segment_kpi_summary_omits_source_prefix_and_keeps_full_disclosure(self):
+        from streamlit.testing.v1 import AppTest
+        from dashboard.data_loader import load_bundle
+        d=load_bundle();original=d.strategies.copy(deep=True)
+        at=AppTest.from_file(str(ROOT/'dashboard/app.py'),default_timeout=45).run()
+        at.switch_page('views/segments.py').run()
+        self.assertFalse(at.exception);self.assertFalse(at.error)
+        summaries=[x.value for x in at.markdown if x.value.startswith('**KPI đề xuất:** ')]
+        self.assertEqual(summaries,[
+            '**KPI đề xuất:** tỷ lệ mua lại 60 ngày = khách có mua mới / khách đủ cửa sổ theo dõi',
+            '**KPI đề xuất:** tỷ lệ duy trì mua 60 ngày',
+            '**KPI đề xuất:** tỷ lệ phát sinh hóa đơn tiếp theo trong 30/60 ngày',
+            '**KPI đề xuất:** tỷ lệ tái mua 60 ngày = người có mua mới / người đủ cửa sổ theo dõi',
+        ])
+        disclosed=[x.value for x in at.markdown]
+        for source in original.SuggestedKPI:self.assertIn(source,disclosed)
+        self.assertTrue(at.session_state['_verified_bundle'].strategies.equals(original))
+
+    def test_customer_kpi_summary_omits_source_prefix(self):
+        from streamlit.testing.v1 import AppTest
+        from dashboard.data_loader import load_bundle
+        d=load_bundle();person=d.customers.loc[d.customers.Cluster==0].iloc[0]
+        at=AppTest.from_file(str(ROOT/'dashboard/app.py'),default_timeout=45).run()
+        at.switch_page('views/customers.py').run()
+        at.selectbox(key='selected_customer_0').select(person.CustomerID).run()
+        self.assertFalse(at.exception);self.assertFalse(at.error)
+        summaries=[x.value for x in at.caption if x.value.startswith('KPI đề xuất, chưa đo: ')]
+        self.assertEqual(summaries,[
+            'KPI đề xuất, chưa đo: tỷ lệ mua lại 60 ngày = khách có mua mới / khách đủ cửa sổ theo dõi',
+        ])
+
+    def test_kpi_summary_removes_only_one_leading_prefix(self):
+        from dashboard.presentation import suggested_kpi_summary
+        for source,expected in [
+            ('Đề xuất: tỷ lệ mua lại 60 ngày; so với đối chứng.','tỷ lệ mua lại 60 ngày'),
+            ('tỷ lệ duy trì mua 60 ngày; giới hạn theo dõi.','tỷ lệ duy trì mua 60 ngày'),
+            ('Đề xuất: Đề xuất: giữ nguyên nội dung','Đề xuất: giữ nguyên nội dung'),
+            ('tỷ lệ mua lại; Đề xuất: không thuộc tóm tắt','tỷ lệ mua lại'),
+            ('tỷ lệ Đề xuất: trong nội dung','tỷ lệ Đề xuất: trong nội dung'),
+        ]:
+            with self.subTest(source=source):self.assertEqual(suggested_kpi_summary(source),expected)
+
     def test_vietnamese_display_and_numeric_summary(self):
         from dashboard.formatting import number,percent,compact_money,numeric_summary
         from dashboard.data_loader import load_bundle
