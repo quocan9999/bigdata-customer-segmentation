@@ -1,0 +1,20 @@
+{
+  "source_files": {
+    "benchmark-r1/benchmark_report.json": "ee2e5d817b8f7e37ea2d2d63e29a4c9ee75917e1143523e4dd99bd1b9c072a6f",
+    "benchmark-r1/benchmark_metrics.csv": "206d64932a8631a334e2bf20a5417e2e5e02089a5e3c409b8464dcf3d142ea59",
+    "benchmark-r1/runner_report.json": "8869c7c73c951deb3781ff506bb8a8cad003297603808e39001d360b9a817b9a",
+    "benchmark-10x/benchmark_report.json": "d5155d61b973a356acf55c4a06f26c1a6f537c8f8f053923aa4b70b93b87c519",
+    "benchmark-10x/benchmark_metrics.csv": "0cf54d0b674582b6fac0bb44c196585e1a991f46de3dd4e0cf9e897043336639",
+    "benchmark-10x/runner_report.json": "4fd3260bd50c01c7bf38cb4a7fa800021f5a99318d041fb928b9ddd7a02ac707",
+    "sensitivity/sensitivity_report.json": "68fb3068fe5531fc8f8e6e4ef4f6bccf5cba0efc36aa67ae6225ad52f126a6b0"
+  },
+  "files": {
+    "P8_01_ETL_Time.png": "75464b6990425cc52b7d300795bcc2ef692f28bf5eeef622a576f0167d774f8a",
+    "P8_02_Throughput.png": "5b1243a29adbb3415a3d0d342fef0f04b6cb1183b836d97f9dfc04279c53aab8",
+    "P8_03_HDFS_Size.png": "d22a7991175aec4119ae7e9ae89a3557440313e0bc59bddf1437fcb12157ecdd",
+    "P8_04_Observed_RAM.png": "c77ea24c7da06bc7e172646127db103750bdc036fef22822b0a2d138d901b2fe",
+    "P8_05_MaxIter_Sensitivity.png": "d136a564a0b028f096e8778849a43214ed951bae1f54d5e4d16f0706a9bd1fe6",
+    "P8_06_Policy_Sensitivity.png": "dba11feb310bcd65dec4cb8c228cd3eecd90899cc74c3dba1c925dddeef9b036"
+  },
+  "matplotlib_version": "3.11.2"
+}

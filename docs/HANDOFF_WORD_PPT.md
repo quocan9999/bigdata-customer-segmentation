@@ -1,5 +1,7 @@
 # Cập nhật theo rubric chính thức (đọc trước)
 
+> Trạng thái hiện tại 08/12/2026: P1–P7 đã nghiệm thu. P8 đạt kỹ thuật AC-11, AC-A2 và các phần AC-A3 theo [báo cáo P8](P8_REPRODUCIBILITY_BENCHMARK_REPORT.md); chờ người dùng review/nghiệm thu P8. AC-01 vẫn mở, không hiện trên Dashboard. P9 chưa triển khai. Các đoạn P7 bên dưới là ghi nhận tại mốc lịch sử.
+
 Nguồn: [Kế hoạch của giảng viên](Ke%20hoach%20Do%20an%20mon%20hoc%20Nhap%20mon%20Big%20data_SV%20%281%29.docx), mục II–IV. Tham chiếu [RUBRIC_MAPPING.md](RUBRIC_MAPPING.md), [PROJECT_SPEC.md](PROJECT_SPEC.md), [EXPERIMENT_PLAN.md](EXPERIMENT_PLAN.md) và [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md). Phần phân công bên dưới là gợi ý, chưa xác nhận danh tính hoặc mức đóng góp thực tế.
 
 Rubric: ứng dụng 1 điểm; lưu trữ/xử lý 2; mô hình 2,5; trực quan hóa/ứng dụng 2,5; báo cáo 1; nhóm 1. Ưu tiên viết theo cấu trúc 10 mục của giảng viên: bìa, lịch nhóm, phân công, mục lục, giới thiệu, lý thuyết, xây dựng ứng dụng/trực quan hóa, kết luận/hướng phát triển, tham khảo, phụ lục nếu có. Chuẩn bị cả PPT và demo.
@@ -160,15 +162,15 @@ Giữ tỷ lệ ảnh khi đưa vào Word/PPT. Ảnh Worker dài nên đính kè
 
 ## P6 — Kết quả đã xác minh
 
-P6 đạt AC-08/09 kỹ thuật, run `p6-20261208T101115-verified`, apps `app-20261208032127-0031`/`app-20261208032223-0032`; 4338 khách, F=18532, exact M=8911407.904000 GBP; 4 nhóm có profile/chiến lược, bundle complete đã kiểm chứng độc lập. P5 đã commit `6b8a91b`. P6 đã được người dùng nghiệm thu AC-08/09 ngày 08/12/2026; chưa commit/push, chưa triển khai P7; AC-01 vẫn mở. [Biên bản và hướng dẫn ảnh thủ công](P6_SEGMENT_ANALYSIS_REPORT.md).
+P6 đạt AC-08/09 kỹ thuật, run `p6-20261208T101115-verified`, apps `app-20261208032127-0031`/`app-20261208032223-0032`; 4338 khách, F=18532, exact M=8911407.904000 GBP; 4 nhóm có profile/chiến lược, bundle complete đã kiểm chứng độc lập. P5 đã commit `6b8a91b`. P6 đã được người dùng nghiệm thu AC-08/09 ngày 08/12/2026 và commit `9a14b68`; P7 hiện đã nghiệm thu AC-10; AC-01 vẫn mở. [Biên bản và hướng dẫn ảnh thủ công](P6_SEGMENT_ANALYSIS_REPORT.md).
 
 Dùng bảng hồ sơ, chiến lược/KPI và caption P6.1–P6.4 ở biên bản; bốn hình PNG có source/hash trong charts/manifest.json. Nhấn mạnh 724 VIP/16,69% khách/65,09% giá trị mua, không gọi net revenue/churn hay đo hiệu quả chiến dịch. Đã có đủ 6 ảnh UI P6 thủ công; dùng đúng caption P6.UI.1–6, bốn PNG phân tích là các hình riêng.
 
-Bổ sung ảnh P6 ngày 08/12/2026: đủ [6 ảnh nguyên bản và manifest SHA-256](../report/screenshots/P6/). Người dùng đã nghiệm thu AC-08/09; không sửa ZIP/log/bundle lịch sử. Caption và 4 biểu đồ nằm ở biên bản P6, mục 13; AC-01 vẫn mở, chưa P7.
+Bổ sung ảnh P6 ngày 08/12/2026: đủ [6 ảnh nguyên bản và manifest SHA-256](../report/screenshots/P6/). Người dùng đã nghiệm thu AC-08/09; không sửa ZIP/log/bundle lịch sử. Caption và 4 biểu đồ nằm ở biên bản P6, mục 13; AC-01 vẫn mở; ảnh P6 thuộc mốc trước P7, xem nghiệm thu P7 bên dưới.
 
 ## Ảnh P6 thủ công đã lưu và nghiệm thu
 
-P6 đã được người dùng nghiệm thu AC-08 và AC-09 ngày 08/12/2026; đủ 6 ảnh chụp thủ công nguyên bản. AC-01 vẫn mở vì giảng viên chưa duyệt dataset. P6 chưa commit/push; chưa triển khai P7.
+P6 đã được người dùng nghiệm thu AC-08 và AC-09 ngày 08/12/2026; đủ 6 ảnh chụp thủ công nguyên bản. AC-01 vẫn mở vì giảng viên chưa duyệt dataset. Tại mốc chụp ảnh P6, P6 chưa commit/push và P7 chưa triển khai; hiện P6 đã commit `9a14b68`, P7 đã nghiệm thu AC-10, xem mục P7 bên dưới.
 
 | Chú thích | Ảnh nguyên bản | Kích thước (px) | Nội dung/giới hạn |
 | --- | --- | --- | --- |
@@ -195,4 +197,41 @@ KPI thật: 4.338 khách, 18.532 hóa đơn/tổng Frequency, exact Monetary 891
 
 [Biên bản P7](P7_DASHBOARD_REPORT.md), [design system](P7_UI_UX_DESIGN.md), [minh chứng UX](../outputs/p7-ux-20261208T141444/), [ZIP UX](../outputs/p7-ux-20261208T141444-evidence.zip). 14 kiểm thử P7 PASS, regression 57 pass/29 skip, browser 18 lượt ở ba viewport. Các lỗi sort số, sys.path, nhập 1.000 và nhãn Reference đã sửa. Không dùng ảnh giao diện P7 cũ để mô tả bố cục mới.
 
-Chụp thủ công ở 1440px trở lên: Tổng quan, Chất lượng, RFM, Mô hình, Phân khúc, Tra cứu, Empty/Reset/CSV theo tên trong biên bản. Tool giới hạn ghi PNG, chưa có ảnh mới trên đĩa. Giữ nguyên toàn bộ gói/ảnh P1–P7 đầu. Word/PPT hoàn chỉnh P9 chưa làm. AC-01 vẫn mở theo Word chính thức mục IV tuần 8–9, chỉ ghi trong tài liệu quản lý.
+Người dùng đã trực tiếp review cả sáu trang sau cải tiến và nghiệm thu hoàn tất P7 — AC-10 cả kỹ thuật và UI ngày 08/12/2026. Đã có 7 ảnh nguyên bản với caption bên dưới; ảnh chiến lược là phần tiếp theo của trang Phân khúc. Giữ nguyên toàn bộ gói/ảnh P1–P7 đầu; Word/PPT hoàn chỉnh P9 chưa làm. AC-01 vẫn mở theo Word chính thức mục IV tuần 8–9, chỉ ghi trong tài liệu quản lý và không hiển thị trên Dashboard.
+
+### Bảy ảnh Dashboard mới — caption sẵn dùng
+
+Đủ **7/7 PNG** mở và giải mã được, SHA-256 nguồn/đích trùng khớp, sao chép nguyên byte; không crop/resize/nén lại. [Manifest ảnh](../report/screenshots/P7/manifest.json) ghi tên, nguồn, số byte, chiều rộng/cao, SHA-256 và caption. Thời điểm chụp không được suy từ mtime clipboard. Run/App ID không hiện trên ảnh; liên hệ phiên bản UX `p7-ux-20261208T141444` và bundle P6 `p6-20261208T101115-verified` dựa trên xác nhận người dùng và hồ sơ phiên bản. P7 đọc offline, không có Spark Application ID riêng.
+
+| Hình | Ảnh nguyên bản | Kích thước (px) | Caption Word/PPT |
+| --- | --- | --- | --- |
+| P7.UI.1 | [P7_01_Overview.png](../report/screenshots/P7/P7_01_Overview.png) | 1432 × 1488 | Tổng quan Dashboard mới: bốn KPI khách hàng, giá trị mua, hóa đơn và phân khúc; insight VIP, cơ cấu khách, giá trị mua và bảng bốn nhóm. Giá trị mua lịch sử không phải doanh thu ròng hoặc lợi nhuận. |
+| P7.UI.2 | [P7_02_Data_Quality.png](../report/screenshots/P7/P7_02_Data_Quality.png) | 1432 × 908 | Chất lượng dữ liệu: dòng ban đầu/hợp lệ/bị loại và tỷ lệ giữ lại, luồng xử lý, lý do loại bỏ đầu tiên và thuộc tính thiếu trong nguồn. Mỗi dòng chỉ tính vào lý do loại bỏ đầu tiên. |
+| P7.UI.3 | [P7_03_RFM_Analysis.png](../report/screenshots/P7/P7_03_RFM_Analysis.png) | 1432 × 1196 | Phân tích RFM tại ngày tham chiếu 10/12/2011: KPI trung vị, histogram và boxplot Recency ở thang gốc, bảng thống kê R/F/M. Ảnh thể hiện công tắc log10 tắt; ngoại lệ vẫn được giữ. |
+| P7.UI.4 | [P7_04_Model_Evaluation.png](../report/screenshots/P7/P7_04_Model_Evaluation.png) | 1432 × 1111 | Đánh giá mô hình K-means bốn cụm: KPI mô hình chọn, silhouette Native theo K trong không gian Log1p + chuẩn hóa và cơ cấu cụm baseline/chuẩn hóa/log. Native chỉ so trực tiếp cùng không gian đặc trưng; nhãn cụm giữa các mô hình không đồng nhất. |
+| P7.UI.5 | [P7_05_Segment_Analysis.png](../report/screenshots/P7/P7_05_Segment_Analysis.png) | 1431 × 1666 | Phân khúc khách hàng: bốn thẻ hồ sơ, bộ lọc nhóm, so sánh trung vị Recency và scatter Recency–Monetary cho toàn bộ khách. Trục log10 chỉ đổi cách hiển thị, không đổi dữ liệu hoặc huấn luyện lại. |
+| P7.UI.6 | [P7_06_Marketing_Strategy.png](../report/screenshots/P7/P7_06_Marketing_Strategy.png) | 1195 × 1003 | Phần Chiến lược chăm sóc trong trang Phân khúc khách hàng, gồm hành động và KPI đề xuất cho bốn nhóm. KPI chưa đo, dữ liệu không xác nhận churn. Ảnh giữ nguyên lỗi nhãn lặp “KPI đề xuất: Đề xuất:” để theo dõi sửa tại P8; đây không phải trang Dashboard thứ bảy. |
+| P7.UI.7 | [P7_07_Customer_Lookup.png](../report/screenshots/P7/P7_07_Customer_Lookup.png) | 1432 × 1149 | Tra cứu khách hàng ở trạng thái mặc định: bộ lọc, KPI tổng, bảng khách thực tế, nút tải CSV và bộ chọn chi tiết. Ảnh chưa chọn một khách cụ thể; không dùng ảnh tĩnh này để chứng minh thao tác empty/reset/tải CSV đã chạy. |
+
+Giữ đúng tỷ lệ ảnh; ảnh dài dùng trang phụ lục hoặc slide riêng đủ đọc chữ. Ảnh P7.UI.6 là phần Chiến lược chăm sóc của trang Phân khúc; tổng cộng vẫn sáu trang Dashboard. Các thao tác không hiện trong ảnh tra cứu phải dẫn log/browser UX, không suy từ ảnh mặc định.
+
+**P8-UI-01 — lỗi thẩm mỹ nhỏ, hoãn tới P8:** nhãn “KPI đề xuất: Đề xuất:” lặp tiền tố trong phần Chiến lược chăm sóc (ảnh P7.UI.6). Khi triển khai P8, chỉ sửa lớp hiển thị để còn một tiền tố, kiểm tra bốn nhóm; giữ nguyên KPI/CSV/bundle P6 và ảnh gốc. Không cần thiết kế lại Dashboard. Chưa thực hiện thay đổi này; P8/P9 chưa triển khai.
+
+## P8 — tài nguyên Word/PPT đã sẵn sàng, chưa làm P9
+
+[Báo cáo16mục](P8_REPRODUCIBILITY_BENCHMARK_REPORT.md), [results tổng hợp](../report/P8/results.json), [manifest biểu đồ](../report/P8/manifest.json), [hướng dẫn chụp thủ công](P8_SCREENSHOT_GUIDE.md). Bảng benchmark phân biệt application A1/2/5× và B1/10×, không gộp baseline.15lượt đo +2warmup; resource maximum quan sát, không exactpeak. Dùng bảng sensitivity kèm ARIcommonID/coverage và ghi rõ preprocessing fixed/refit. P8 đạt kỹ thuật để review, chưa tự nghiệm thu người dùng.
+
+| Caption dùng trong Word/PPT | PNG gốc |
+| --- | --- |
+| Hình P8.1. Median ETL và min–max ba lượt; hai application có warm-up/baseline riêng. CSV read + P3cleaning + Parquet write, không gồm generation/readback. | [ETL time](../report/P8/P8_01_ETL_Time.png) |
+| Hình P8.2. Throughput raw rows/elapsed ETL theo scale; dữ liệu replica synthetic giữ phân phối, không khách hàng mới. | [Throughput](../report/P8/P8_02_Throughput.png) |
+| Hình P8.3. Input/output HDFS bytes;8file CSV/block đầu vào, output Parquet nén, không biểu diễn RAM. | [HDFS size](../report/P8/P8_03_HDFS_Size.png) |
+| Hình P8.4. Maximum RAM quan sát từ tổng container P8 tại samples có timestamp; khoảng5s cộng jitter, không exact peak. | [Observed RAM](../report/P8/P8_04_Observed_RAM.png) |
+| Hình P8.5. maxIter30/60/100 với P5preprocessing giữ nguyên; numIter30/37/37, ARI so P5, không chứng minh global optimum. | [MaxIter](../report/P8/P8_05_MaxIter_Sensitivity.png) |
+| Hình P8.6. Dedup/P99cap là kịch bản policy riêng có refit; sizes xếp theo quy mô, không đồng nhất label giữa model. Cap là feature-M, không financial loss. | [Policy sensitivity](../report/P8/P8_06_Policy_Sensitivity.png) |
+
+KPI lặp tiền tố đã sửa ở UI;7ảnh P7 nguyên bản vẫn phản ánh mốc trước sửa và giữ manifest/knownissue lịch sử. P8 chưa có screenshot mới vì browser tool từ chối workspace scope, không vượt policy. Terminal5tab saved-results và URL có trong hướng dẫn.
+
+Demo offline: bundle P6 gốc đầy đủ37file hoặc bundle tái lập v2 gồm16file + externaltrust. Mỗi bundle phải đi cùng manifest/provenance; xác minh trước mở. Clone sạch/venv mới mở cả hai bundle và6trang v2 khi chặn mạng ngoài/child processes. Fulltraining E2E chạy riêng trên freshcluster; không gọi cloneoffline là lầntraining thứ hai. Dataset có nguồn/checksum và hướng dẫn tải/tái lập trong README; raw/log/ZIP/models/venv không commit.
+
+Đã sẵn sàng để P9 viết Word/PPT, demo và đóng gói theo yêu cầu tiếp theo; **chưa tạo Word/PPT/bộ ZIP nộp P9**, chưa tự phân công nhóm hoặc xác nhận giảng viên duyệt dataset. AC-01 theo dõi ở tài liệu quản lý, không UI.

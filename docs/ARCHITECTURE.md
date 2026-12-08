@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống đề xuất
 
-Trạng thái: P3 ETL đã được xác minh trên HDFS/Spark, run `p3-20261208T032545-verified`; [biên bản P3](P3_DATA_CLEANING_REPORT.md). P4 RFM đã xác minh, run `p4-20261208T064604`; [biên bản P4](P4_RFM_FEATURE_REPORT.md). ML đã kiểm chứng ở [biên bản P5](P5_MODEL_TRAINING_REPORT.md); dashboard còn là thiết kế. Riêng hạ tầng Compose và smoke test đã được xác minh ngày 08/12/2026, run `p1-20261208T022333`, đã có đủ 4 ảnh UI thực tế do người dùng chụp thủ công và được người dùng nghiệm thu AC-02; xem [biên bản P1](P1_ENVIRONMENT_REPORT.md). P2 đã xác minh thu thập/khảo sát kỹ thuật, [biên bản P2](P2_DATA_ACQUISITION_REPORT.md); dataset chưa được giảng viên duyệt. Người dùng đã nghiệm thu AC-03 kỹ thuật và cho phép P3; P6 đã có hồ sơ/chiến lược/bundle thật; dashboard P7 chưa triển khai.
+Trạng thái: P3 ETL đã được xác minh trên HDFS/Spark, run `p3-20261208T032545-verified`; [biên bản P3](P3_DATA_CLEANING_REPORT.md). P4 RFM đã xác minh, run `p4-20261208T064604`; [biên bản P4](P4_RFM_FEATURE_REPORT.md). ML đã kiểm chứng ở [biên bản P5](P5_MODEL_TRAINING_REPORT.md); dashboard P7 đã hiện thực và được nghiệm thu AC-10 cả kỹ thuật lẫn giao diện. Riêng hạ tầng Compose và smoke test đã được xác minh ngày 08/12/2026, run `p1-20261208T022333`, đã có đủ 4 ảnh UI thực tế do người dùng chụp thủ công và được người dùng nghiệm thu AC-02; xem [biên bản P1](P1_ENVIRONMENT_REPORT.md). P2 đã xác minh thu thập/khảo sát kỹ thuật, [biên bản P2](P2_DATA_ACQUISITION_REPORT.md); dataset chưa được giảng viên duyệt. Người dùng đã nghiệm thu AC-03 kỹ thuật và cho phép P3; P6 đã có hồ sơ/chiến lược/bundle thật; dashboard P7 đã nghiệm thu; pipeline tái lập P8 chưa triển khai.
 
 ## 1. Kiến trúc logic
 
@@ -97,7 +97,7 @@ P5 đã chạy thực: P5 đạt AC-06/07 kỹ thuật, run `p5-20261208T073837`
 
 ## P6 — Kết quả đã xác minh
 
-P6 đạt AC-08/09 kỹ thuật, run `p6-20261208T101115-verified`, apps `app-20261208032127-0031`/`app-20261208032223-0032`; 4338 khách, F=18532, exact M=8911407.904000 GBP; 4 nhóm có profile/chiến lược, bundle complete đã kiểm chứng độc lập. P5 đã commit `6b8a91b`. P6 đã được người dùng nghiệm thu AC-08/09 và commit riêng `9a14b68` ngày 08/12/2026; P7 đạt AC-10 kỹ thuật, đã cải tiến UI/UX và được phép commit/push trên nhánh develop; chờ review giao diện mới, chưa P8/P9. AC-01 vẫn mở. [Biên bản và hướng dẫn ảnh thủ công](P6_SEGMENT_ANALYSIS_REPORT.md).
+P6 đạt AC-08/09 kỹ thuật, run `p6-20261208T101115-verified`, apps `app-20261208032127-0031`/`app-20261208032223-0032`; 4338 khách, F=18532, exact M=8911407.904000 GBP; 4 nhóm có profile/chiến lược, bundle complete đã kiểm chứng độc lập. P5 đã commit `6b8a91b`. P6 đã được người dùng nghiệm thu AC-08/09 và commit riêng `9a14b68` ngày 08/12/2026; P7 đã được người dùng nghiệm thu hoàn tất AC-10 cả kỹ thuật và giao diện ngày 08/12/2026 trên nhánh develop; đã bổ sung 7 ảnh thủ công nguyên bản. P8/P9 chưa triển khai. AC-01 vẫn mở. [Biên bản và hướng dẫn ảnh thủ công](P6_SEGMENT_ANALYSIS_REPORT.md).
 
 P6 bổ sung strategies Parquet `/bigdata/results/segment_strategies/<run_id>/`; profiles ở namespace đã thiết kế. Metrics có `_ANALYZE_CLAIM`, `_EXPORT_CLAIM`; bundle exact filenames tại `/bigdata/results/exports/<run_id>/bundle/`. Candidate validating nằm ở metrics; chỉ sau offline gate mới ghi manifest complete/_SUCCESS. HDFS-first, host recovery read-only, không đổi Compose hoặc kiến trúc P1.
 
@@ -113,3 +113,16 @@ Streamlit/Plotly chạy host localhost 127.0.0.1:8501, chỉ đọc bundle 37 fi
 ## Lớp trình bày P7 sau cải tiến
 
 Theme sáng/navy, CSS nhỏ theo key và shell đã pin; sidebar dùng st.navigation(hidden)+st.page_link để tên ứng dụng ở đầu. Metadata ở expander, không đổi gate backend. formatting.py tạo bản sao numeric cho thống kê, Styler formatViệtNam nhưng giữ kiểu sort; CSV và tiền nguồn Decimal không đổi. Parser tiền ưu tiên nghìnViệtNam ở1.000, nhận comma decimal và legacydecimal rõ ràng. Ngày lịch sử/ThamchiếuRFM có nhãn; Reference luôn hiện đúnglog_standard. Dưới 1200px KPI4thẻ thành2×2,cặpchartxếpdọc. Nhánh develop, chưa P8/P9.
+
+P7 đã được người dùng nghiệm thu AC-10 cả kỹ thuật và UI ngày 08/12/2026; [7 ảnh/caption/hash](../report/screenshots/P7/manifest.json) bổ sung ngoài evidence cũ. Lần bổ sung này không đổi mã Dashboard, schema, loader, bundle hoặc cấu hình. AC-01 chỉ theo dõi trong tài liệu quản lý. P8-UI-01 (tiền tố KPI lặp) hoãn sửa lớp hiển thị tới P8, không thiết kế lại.
+
+
+## P8 — Lớp tái lập và môi trường tách biệt
+
+P8 dùng docker-compose.p8.yml độc lập: project customer-segmentation-p8, subnet/host ports19870/18080/18081 riêng, image Spark ghim digest và NumPy/SciPy wheel hashes. Python3.8 driver/executor cùng image, dependency không nằm trong /tmp. NN/DN/scratch bind vào P8_STORAGE_DIR mới, không sửa Docker volume P1–P7. Lần kiểm chứng dùng ổ F vì dung lượng C chứa Docker VHD ban đầu thấp; ghi điều kiện lưu trữ trong benchmark, không coi logical free WSL là dung lượng vật lý host.
+
+scripts/run_pipeline.ps1 gọi scripts/pipeline.py, dùng StageStore/exclusive claims, per-stage config/manifest/command logs và recovery chỉ đọc file đã complete. Computational adapters jobs/09_reproduce.py tái sử dụng helper P2 explore/P3 cleaning/P4 RFM/P5 preprocessing/candidate/ARI/P6 profiles; entry points/guard lịch sử giữ nguyên. Dữ liệu mới dưới /bigdata/reproduction/<p8-run>/, benchmark/sensitivity riêng; không chọn latest.
+
+Dashboard giữ đường v1 đã nghiệm thu. Đường dashboard-bundle-v2 cần operator trust ngoài bundle, ghim source/model/mapping/stage/manifest rồi semantic verification độc lập; immutable byte snapshot gồm trust là cache key. Model/mapping approval là gate tường minh sau đọc metrics/profile mới; không áp nhãn C0–C3 của model lịch sử. P6 official bundle và model P5 không thay thế. Source checksum, model tree và phần output payload phải được kiểm lại khi resume; xem [contract P8](DATA_CONTRACT.md) và [biên bản thực nghiệm](P8_REPRODUCIBILITY_BENCHMARK_REPORT.md).
+
+Hai chế độ: demo offline không Docker/Spark/Internet sau setup; reproduce chạy cluster và tạo bundle mới có trust đã kiểm. New bundle có thể mở trên port riêng, không tự đổi nguồn Dashboard nghiên cứu chính. P8 chỉ sửa phần tiền tố KPI lặp ở UI, không thay thiết kế. P9 chưa triển khai; AC-01 vẫn chỉ trong tài liệu quản lý.

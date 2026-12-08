@@ -1,5 +1,7 @@
 # Đối chiếu rubric chính thức và minh chứng
 
+> Trạng thái hiện tại 08/12/2026: P1–P7 đã nghiệm thu. P8 đạt kỹ thuật AC-11, AC-A2 và các phần AC-A3 theo [báo cáo P8](P8_REPRODUCIBILITY_BENCHMARK_REPORT.md); chờ người dùng review/nghiệm thu P8. AC-01 vẫn mở, không hiện trên Dashboard. P9 chưa triển khai. Các đoạn P7 bên dưới là ghi nhận tại mốc lịch sử.
+
 Nguồn: [Kế hoạch đồ án môn Nhập môn Big Data](Ke%20hoach%20Do%20an%20mon%20hoc%20Nhap%20mon%20Big%20data_SV%20%281%29.docx), mục III (trang 4), mục II và đề tài 6. Cả hai giai đoạn dùng cùng rubric 10 điểm, 6 tiêu chí. Không tự chia nhỏ điểm hoặc cam kết điểm số.
 
 | Tiêu chí chính thức | CLO | Điểm | Cách đáp ứng đề xuất | Minh chứng bắt buộc chuẩn bị |
@@ -31,8 +33,8 @@ Nguồn: [Kế hoạch đồ án môn Nhập môn Big Data](Ke%20hoach%20Do%20an
 | E03 | Chất lượng dữ liệu, ETL, kiểm thử RFM | P3 ETL đạt kỹ thuật `p3-20261208T032545-verified`; clean/readback và first-reason diagnostics đã đối soát; P4 RFM đạt AC-05 kỹ thuật, xem biên bản P4 bên dưới | [Biên bản P2](P2_DATA_ACQUISITION_REPORT.md), exploration JSON/log/fixture riêng; [Data Exploration](../report/screenshots/P2/P2_04_Data_Exploration.png), [Data Diagnostics](../report/screenshots/P2/P2_05_Data_Diagnostics.png); không chạy lại P2 |
 | E04 | Baseline, K sweep, cải tiến, kết quả model | P5 đạt AC-06/07 kỹ thuật, run `p5-20261208T073837`, 15 K-means + 7 Bisecting; chọn `kmeans-log_standard-k4-s42`, silhouette0.499032, 4338 khách; reload/readback/từng khách PASS, 0 vi phạm. AC-A1 và phần seed AC-A3 có minh chứng, P5 đã được người dùng nghiệm thu AC-06/07, AC-A1 và phần seed AC-A3; cho phép chốt commit riêng và triển khai P6, AC-01 vẫn mở | [biên bản P5](P5_MODEL_TRAINING_REPORT.md), model_metrics, model_selection, stability, HDFS models/predictions, 4 biểu đồ thật |
 | E05 | Hồ sơ cụm và chiến lược | P6 AC-08 đạt kỹ thuật `p6-20261208T101115-verified`, 4 nhóm và KPI đề xuất có giới hạn; đã được người dùng nghiệm thu ngày 08/12/2026 | [Biên bản P6](P6_SEGMENT_ANALYSIS_REPORT.md), segment_profiles/strategies, 4 PNG thật |
-| E06 | Dashboard, bộ lọc, tra cứu, export | Export P6 AC-09 đã nghiệm thu; P7 đạt AC-10 kỹ thuật: 6 trang tương tác, 8 P7 tests và browser thật/filter/exact CSV, chờ người dùng nghiệm thu | [Manifest bundle P6](../outputs/p6-20261208T101115-verified/dashboard_bundle/manifest.json), verifier độc lập; [biên bản P7](P7_DASHBOARD_REPORT.md), [minh chứng P7](../outputs/p7-20261208T132840/), hướng dẫn chụp thủ công; AC-08/09 đã nghiệm thu |
-| E07 | Benchmark (nâng cao) | Chưa thực hiện | outputs/benchmark/ |
+| E06 | Dashboard, bộ lọc, tra cứu, export | Export P6 AC-09 đã nghiệm thu; P7 AC-10 đã được người dùng nghiệm thu cả kỹ thuật và giao diện ngày 08/12/2026: 6 trang tương tác, 14 P7 tests đã lưu, browser/filter/exact CSV và 7 ảnh nguyên bản | [Manifest bundle P6](../outputs/p6-20261208T101115-verified/dashboard_bundle/manifest.json), verifier độc lập; [biên bản P7](P7_DASHBOARD_REPORT.md), [minh chứng P7](../outputs/p7-20261208T132840/), [UX](../outputs/p7-ux-20261208T141444/), [7 ảnh/caption/hash](../report/screenshots/P7/manifest.json); AC-08/09 đã nghiệm thu |
+| E07 | Benchmark (nâng cao) | P8 1/2/5/10× thực trên Spark/HDFS;3trial/scale, A/Bbaseline riêng, count/money/readback và resource quan sát | [P8report](P8_REPRODUCIBILITY_BENCHMARK_REPORT.md), [6PNG/results/manifest](../report/P8/), outputs/p8-20261208T150917/benchmark-r1 và benchmark-10x |
 | E08 | Word/PPT, hướng dẫn, phân công và đóng gói | Có dàn ý, chưa hoàn thiện | report, README |
 
 Khi hoàn thành một mục, cập nhật trạng thái bằng đường dẫn tệp thực, run_id, ngày thực hiện và người thực hiện. Không đánh dấu hoàn thành chỉ vì đã viết code.
@@ -57,9 +59,15 @@ Minh chứng bổ sung cho E04/E08: [7 ảnh P5 thủ công](../report/screensho
 
 ## P6 — Kết quả đã xác minh
 
-P6 đạt AC-08/09 kỹ thuật, run `p6-20261208T101115-verified`, apps `app-20261208032127-0031`/`app-20261208032223-0032`; 4338 khách, F=18532, exact M=8911407.904000 GBP; 4 nhóm có profile/chiến lược, bundle complete đã kiểm chứng độc lập. P5 đã commit `6b8a91b`. P6 đã được người dùng nghiệm thu AC-08/09 và commit riêng `9a14b68` ngày 08/12/2026; P7 đạt AC-10 kỹ thuật, đã cải tiến UI/UX và được phép commit/push trên nhánh develop; chờ review giao diện mới, chưa P8/P9. AC-01 vẫn mở. [Biên bản và hướng dẫn ảnh thủ công](P6_SEGMENT_ANALYSIS_REPORT.md).
+P6 đạt AC-08/09 kỹ thuật, run `p6-20261208T101115-verified`, apps `app-20261208032127-0031`/`app-20261208032223-0032`; 4338 khách, F=18532, exact M=8911407.904000 GBP; 4 nhóm có profile/chiến lược, bundle complete đã kiểm chứng độc lập. P5 đã commit `6b8a91b`. P6 đã được người dùng nghiệm thu AC-08/09 và commit riêng `9a14b68` ngày 08/12/2026; P7 đã được người dùng nghiệm thu hoàn tất AC-10 cả kỹ thuật và giao diện ngày 08/12/2026 trên nhánh develop; đã bổ sung 7 ảnh thủ công nguyên bản. P8/P9 chưa triển khai. AC-01 vẫn mở. [Biên bản và hướng dẫn ảnh thủ công](P6_SEGMENT_ANALYSIS_REPORT.md).
 
 
 ## P7 — Cải tiến UI/UX ngày 08/12/2026
 
-Run p7-ux-20261208T141444, nhánh develop: 14 kiểm thử P7 PASS; regression 86 bài: 57 pass, 29 skip; browser 18/18 lượt đúng 1920×1080/1440×900/1024×900. [Biên bản](P7_DASHBOARD_REPORT.md), [thiết kế](P7_UI_UX_DESIGN.md), [minh chứng UX](../outputs/p7-ux-20261208T141444/). Verifier và dữ liệu P6 giữ nguyên; lỗi numeric-sort/sys.path/tiền Việt Nam/Reference đã sửa. Chức năng bản đầu đã được người dùng kiểm; giao diện mới chờ review. Được phép commit/push develop, chưa P8/P9. AC-01 có căn cứ ở Word mục IV tuần 8–9 và vẫn mở trong tài liệu quản lý, không hiển thị trong UI. Minh chứng cũ bảo toàn, ảnh thủ công mới chưa bổ sung.
+Run p7-ux-20261208T141444, nhánh develop: 14 kiểm thử P7 PASS; regression 86 bài: 57 pass, 29 skip; browser 18/18 lượt đúng 1920×1080/1440×900/1024×900. [Biên bản](P7_DASHBOARD_REPORT.md), [thiết kế](P7_UI_UX_DESIGN.md), [minh chứng UX](../outputs/p7-ux-20261208T141444/). Verifier và dữ liệu P6 giữ nguyên; lỗi numeric-sort/sys.path/tiền Việt Nam/Reference đã sửa. Người dùng đã kiểm tra trực tiếp cả sáu trang sau cải tiến và nghiệm thu hoàn tất P7 — AC-10 cả kỹ thuật lẫn giao diện ngày 08/12/2026; P8/P9 chưa triển khai. AC-01 có căn cứ ở Word mục IV tuần 8–9 và vẫn mở trong tài liệu quản lý, không hiển thị trong UI. Minh chứng cũ bảo toàn; đã bổ sung [7 ảnh thủ công nguyên bản, kích thước/SHA-256 và caption](../report/screenshots/P7/manifest.json) ngoài các ZIP lịch sử. Các số kiểm thử trên thuộc run UX đã lưu, không chạy lại trong lượt bổ sung ảnh.
+
+Bổ sung E06/E08: [7 ảnh Dashboard mới và caption P7.UI.1–7](../report/screenshots/P7/README.md), [manifest tên/kích thước/SHA-256](../report/screenshots/P7/manifest.json), dùng cho Word/PPT; không tuyên bố Word/PPT P9 đã hoàn thành. P7 đã nghiệm thu đầy đủ; lỗi thẩm mỹ P8-UI-01 được ghi trong kế hoạch, không đổi kết quả thực nghiệm hoặc yêu cầu thiết kế lại.
+
+## Bổ sung P8 — tái lập và độ nhạy
+
+E02–E06 được kiểm lại bằng fresh cluster/namespace, không lấy output lịch sử làm E2E. E07 có measured CSV/JSON/4biểu đồ benchmark, thêm2sensitivity; AC-A3 maxIter30/60/100, dedup5192dòng, P99cap47khách. E08 nhận README/lock/scripts/caption và verified offline bundle, chưa coi Word/PPT/bộ nộp P9 hoàn thành. [Báo cáo P8](P8_REPRODUCIBILITY_BENCHMARK_REPORT.md), [data summary public](../report/P8/results.json). AC-01 vẫn chờ giảng viên.
