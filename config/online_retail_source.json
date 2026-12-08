@@ -1,0 +1,9 @@
+{
+  "source_page": "https://archive.ics.uci.edu/dataset/352/online+retail",
+  "doi": "10.24432/C5BW33",
+  "workbook_sha256": "43465a06f2ccf7c8b5bd2892bc7defb52f97487934fe93b16ae4c3936424676d",
+  "raw_csv_sha256": "7615e19743f2c3e8e641375743c276dbb0ed64a70cf210464ce72c335db3d221",
+  "identity_basis": "UCI bytes acquired and verified in P2; source identity pins, not expected output metrics",
+  "dataset_kind": "research_candidate",
+  "instructor_approval": "pending"
+}
