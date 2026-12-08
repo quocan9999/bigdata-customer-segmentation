@@ -134,7 +134,7 @@ Dashboard:17P7 tests trong host suite; sáu trang bundle mới AppTest pass ở 
 
 Một máy, một Worker/DataNode; trials tuần tự, warm cache OS, n3/scale, sampled resource maxima. Chưa đo cloud/multi-machine/failover/pandas tốc độ hay cold-cache. Chưa kiểm lần thứ hai fulltraining từ clone hoặc hệ điều hành khác; clone dependency/offline kiểm độc lập, cluster mới E2E thật đã có. Source downloaded XLSX được dùng lại sau SHA, nhánh download có sẵn nhưng không thử tải mới. RFM/profile quantile xấp xỉ theo rank; Decimal tiền đối soát exact.
 
-AC-01 chưa có xác nhận giảng viên. KPI chỉ đề xuất, không measured campaign lift/churn. Đã nhận năm ảnh Terminal nguyên bản; ba ảnh UI P8 còn thiếu. Công cụ browser từ chối lưu screenshot do workspace scope; **không thử đường vòng**. Trong lượt hoàn thiện, điều khiển browser tiếp tục lỗi, lệnh mở URL bằng Start-Process bị bộ kiểm duyệt tự động chặn (“blocked by policy”); dịch vụ HTTP vẫn hoạt động. Người dùng cần mở ba liên kết trong hướng dẫn và mở rộng “Thông tin dữ liệu” để chụp Dashboard. Scientific PNG là từ số liệu thật, không ảnh dựng UI.
+AC-01 chưa có xác nhận giảng viên. KPI chỉ là đề xuất, không phải campaign lift/churn đã đo. Ngày 09/12/2026 đã nhận đủ tám ảnh P8 nguyên bản, gồm năm Terminal và ba UI. Trước đó công cụ browser lỗi/từ chối lưu ảnh và lệnh mở URL bị policy chặn; không vượt chặn hoặc tạo ảnh thay thế. Người dùng đã tự chụp và xác nhận review ba ảnh UI đạt yêu cầu. Scientific PNG được tạo từ số liệu thật, không phải ảnh dựng UI.
 
 ## 14. Danh sách thay đổi và bàn giao
 
@@ -160,20 +160,22 @@ Các commit P8 gốc trên `develop` tách theo lỗi/môi trường/tái lập/
 
 ## 16. Chụp ảnh minh chứng và chốt sau review
 
-Đã nhận **5/8 PNG screenshot** nguyên byte, mỗi ảnh1440×852px, decode/load thành công; nguồn và SHA tại [manifest ảnh](../report/screenshots/P8/manifest.json), caption tại [README ảnh](../report/screenshots/P8/README.md). Năm ảnh là replay JSON/CSV/log đã lưu, không lần chạy Spark mới. Ảnh validation giữ đúng receipts trước nghiệm thu: code kiểm clone de9d8bb và HEAD bàn giao cũ59255a6; không sửa ảnh để thay trạng thái lịch sử.
+Đã hoàn tất **8/8 PNG screenshot** nguyên byte: năm ảnh Terminal1440×852px, hai ảnh HDFS/Spark1912×962px và ảnh Dashboard1912×1491px. Tất cả decode/load thành công; nguồn, bytes và SHA tại [manifest ảnh](../report/screenshots/P8/manifest.json), caption tại [README ảnh](../report/screenshots/P8/README.md). Năm ảnh Terminal là replay JSON/CSV/log đã lưu, không lần chạy Spark mới. Ảnh validation giữ đúng receipts trước nghiệm thu: code kiểm clone de9d8bb và HEAD bàn giao cũ59255a6; không sửa ảnh để thay trạng thái lịch sử.
 
 | Ảnh | Trạng thái |
 | --- | --- |
 | P8_01_Environment_Reproduction.png | Đã lưu, probe app0000 và driver/executor khớp |
 | P8_02_End_To_End_Pipeline.png | Đã lưu,9stage và apps0001–0006 khớp; host prepare/upload/export |
-| P8_03_HDFS_Benchmark.png | CHƯA NHẬN, mở HDFS19870/benchmark |
-| P8_04_Spark_Benchmark_Applications.png | CHƯA NHẬN, mở Spark Master18080 |
+| P8_03_HDFS_Benchmark.png | Đã lưu; hai run r1/10x đúng namespace HDFS /bigdata/benchmark/ |
+| P8_04_Spark_Benchmark_Applications.png | Đã lưu; đúng cluster P8, đủ 12 ứng dụng lịch sử và Worker ALIVE |
 | P8_05_Benchmark_Results.png | Đã lưu, baseline A/B và metrics khớp |
 | P8_06_Regression_Validation.png | Đã lưu, audit0011/host96/container62 và receipts đúng mốc |
 | P8_07_Sensitivity_Results.png | Đã lưu, app0010 và5scenario khớp |
-| P8_08_Dashboard_Reproduced_Bundle.png | CHƯA NHẬN, mở8502/Tổng quan và “Thông tin dữ liệu” |
+| P8_08_Dashboard_Reproduced_Bundle.png | Đã lưu; Tổng quan và sidebar run/model/schema/checksum đúng bundle tái lập |
 
-[Hướng dẫn chụp](P8_SCREENSHOT_GUIDE.md) có ba URL và yêu cầu nội dung. HDFS/Spark/Dashboard đã được kiểm HTTP; Spark giữ đủ12app lịch sử (gồm một app permission fail trước benchmark), không restart dịch vụ. Công cụ điều khiển không hoạt động và lệnh mở URL bị policy chặn; không dùng phương thức khác để vượt chặn hoặc lưu ảnh thay thế.
+[Kiểm kê ảnh](P8_SCREENSHOT_GUIDE.md) đã đủ tám ảnh, không còn ảnh UI chờ bổ sung. HDFS hiển thị đúng hai run benchmark. Spark Master thuộc subnet P8 10.204.8.0/24, có E2E apps0001–0006, benchmark0008/0009, sensitivity0010 và audit0011; vẫn giữ app0007 lỗi permission trước đo. FINISHED trên UI không thay driver exit/gate.
+
+Ảnh Dashboard hiển thị run `p8-e2e-20261208T150917`, schema `dashboard-bundle-v2`, model `kmeans-log_standard-k4-s42`, 4.338 khách, 18.532 hóa đơn, khoảng8,91triệu GBP và bốn phân khúc. SHA-256 trên ảnh được ghép các dòng hiển thị và khớp bytes manifest/external trust: `bc09be79f81ef383876698a65d3b6531cde3c391b6873be046b897b72272f74e`. Dashboard offline không có Spark Application ID riêng. 0 B trên dòng thư mục HDFS không phản ánh kích thước dữ liệu bên trong.
 
 ### Sửa ba biểu đồ trình bày
 
@@ -183,4 +185,8 @@ PNG ETL01/maxIter05/policy06 giữ nguyên byte, dùng bản độ phân giải 
 
 ### Biên bản kiểm tra nhẹ sau sửa
 
-Syntax Python, partial-render guards, PNG decode/size/SHA, screenshot/chart manifests, số liệu từ nguồn, link tài liệu, git diff/check và preservation baseline được kiểm; không chạy toàn Spark pipeline, model training, benchmark hoặc sensitivity. [Receipt finalization](../outputs/p8-finalization-20261208T215943/finalization_validation.json) tách riêng với gate ZIP P8 gốc, [receipt Git mới](../outputs/p8-finalization-20261208T215943/git_delivery.json) ghi commit cuối. Nghiệm thu kỹ thuật hoàn tất; ảnh UI còn3, P9 chưa triển khai.
+Syntax Python, partial-render guards, PNG decode/size/SHA, screenshot/chart manifests, số liệu từ nguồn, link tài liệu, git diff/check và preservation baseline được kiểm; không chạy toàn Spark pipeline, model training, benchmark hoặc sensitivity. [Receipt finalization](../outputs/p8-finalization-20261208T215943/finalization_validation.json) tách riêng với gate ZIP P8 gốc, [receipt Git của lượt finalization trước](../outputs/p8-finalization-20261208T215943/git_delivery.json) ghi commit ở mốc đó. Đây là receipt của lượt hoàn thiện trước. Ngày 09/12/2026 đã hoàn tất bổ sung ba UI, hồ sơ đủ 8/8; nghiệm thu kỹ thuật giữ nguyên, P9 chưa triển khai.
+
+### Hoàn tất tám ảnh ngày 09/12/2026
+
+Ba ảnh UI đã được người dùng xác nhận review đạt yêu cầu, sao chép nguyên byte từ attachment đã nhận; không resize/crop/nén lại. Kiểm tra tám PNG, manifest, định danh, hash bundle, caption/link tài liệu và bảo toàn dữ liệu/biểu đồ/ZIP; không chạy lại thực nghiệm. [Manifest ảnh](../report/screenshots/P8/manifest.json) là kiểm kê hiện hành, các receipt 5/8 và ZIP trước đó giữ đúng trạng thái lịch sử. Commit bổ sung chỉ gồm ba PNG, manifest/README ảnh và tài liệu; dừng tại P8, chưa tạo Word/PPT/ZIP nộp bài P9.

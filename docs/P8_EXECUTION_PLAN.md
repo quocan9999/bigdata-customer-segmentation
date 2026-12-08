@@ -1,6 +1,6 @@
 # P8 — Kế hoạch thực hiện và quyết định kỹ thuật
 
-> Trạng thái hiện hành 08/12/2026: người dùng đã nghiệm thu kỹ thuật P8 — AC-11, AC-A2 và toàn bộ các phần AC-A3 sau review độc lập. P1–P7 đã nghiệm thu. Hồ sơ ảnh P8 hiện **5/8**; ba ảnh UI chưa nhận. AC-01 vẫn mở trong tài liệu quản lý, không hiện trên Dashboard. P9 chưa triển khai. Các ghi nhận P7 bên dưới thuộc mốc lịch sử; xem [biên bản P8](P8_REPRODUCIBILITY_BENCHMARK_REPORT.md) và [bàn giao thống nhất](HANDOFF_WORD_PPT.md).
+> Trạng thái hiện hành 09/12/2026: người dùng đã nghiệm thu kỹ thuật P8 — AC-11, AC-A2 và toàn bộ các phần AC-A3 sau review độc lập. P1–P7 đã nghiệm thu. Hồ sơ ảnh P8 đã hoàn tất **8/8**, gồm năm ảnh Terminal và ba ảnh UI nguyên bản đã kiểm tra. AC-01 vẫn mở trong tài liệu quản lý, không hiện trên Dashboard. P9 chưa triển khai. Các ghi nhận P7 bên dưới thuộc mốc lịch sử; xem [biên bản P8](P8_REPRODUCIBILITY_BENCHMARK_REPORT.md) và [bàn giao thống nhất](HANDOFF_WORD_PPT.md).
 
 > Thực hiện theo writing-plans và subagent-driven-development; đặc tả là yêu cầu P8 trực tiếp của người dùng ngày 08/12/2026, lưu nguyên văn trong thư mục evidence P8. Người dùng đã giao quyền xử lý quyết định kỹ thuật, kiểm thử, commit/push develop; không chờ phê duyệt lại thiết kế.
 
@@ -75,10 +75,10 @@ Files: jobs/10_sensitivity.py, scripts/run_sensitivity.py, tests/test_sensitivit
 - 08/12/2026: ảnh P7 là bổ sung đang có trong worktree, không giả định đã có commit ảnh; lưu và kiểm riêng, không commit lại P7 source.
 - 08/12/2026: lượng RAM host còn ít; chạy tuần tự, đo thực tế trước 10x; môi trường sạch dùng project riêng. Không tự tăng resource limits.
 
-## Kết quả thực hiện 08/12/2026
+## Kết quả thực nghiệm 08/12/2026 và bổ sung ảnh 09/12/2026
 
-Các bước kỹ thuật đã thực hiện và lưu bằng chứng tại [biên bản P8](P8_REPRODUCIBILITY_BENCHMARK_REPORT.md): freshcluster E2E, benchmark10× khả thi, sensitivity đủ5case, host130/container66, clonevenv/offline6pages, preservation2217file, HDFSHEALTHY. Chụp ảnh tự động bị tool từ chối workspace scope: không vượt policy; đã nhận năm ảnh Terminal nguyên bản, ba ảnh UI còn thiếu. Người dùng đã nghiệm thu kỹ thuật P8; AC-01 vẫn mở, P9 chưa làm. ZIP/Git receipts cuối nằm ngoài freeze manifest để tránh vòng hash.
+Các bước kỹ thuật đã thực hiện và lưu bằng chứng tại [biên bản P8](P8_REPRODUCIBILITY_BENCHMARK_REPORT.md): freshcluster E2E, benchmark10× khả thi, sensitivity đủ5case, host130/container66, clonevenv/offline6pages, preservation2217file, HDFSHEALTHY. Chụp ảnh tự động bị tool từ chối workspace scope: không vượt policy; đã nhận đủ tám ảnh nguyên bản (năm Terminal và ba UI). Người dùng đã nghiệm thu kỹ thuật P8; AC-01 vẫn mở, P9 chưa làm. ZIP/Git receipts cuối nằm ngoài freeze manifest để tránh vòng hash.
 
 ## Hoàn thiện sau review
 
-Chỉ sửa plot script và ba PNG02/03/04; bảo toàn PNG01/05/06, results và toàn bộ experimental outputs/ZIP. Lưu năm ảnh Terminal vào report/screenshots/P8 với manifest/caption. Kiểm syntax, PNG/hash/source equality, tài liệu/đường dẫn và Git; không chạy lại Spark/test container hoặc model fits. HDFS/Spark/Dashboard HTTP hoạt động; browser automation lỗi, lệnh mở URL bị bộ kiểm duyệt tự động chặn nên người dùng cần mở ba link và chụp thủ công.
+Chỉ sửa plot script và ba PNG02/03/04; bảo toàn PNG01/05/06, results và toàn bộ experimental outputs/ZIP. Lưu năm ảnh Terminal vào report/screenshots/P8 với manifest/caption. Kiểm syntax, PNG/hash/source equality, tài liệu/đường dẫn và Git; không chạy lại Spark/test container hoặc model fits. HDFS/Spark/Dashboard HTTP hoạt động; ở lượt trước browser automation lỗi và lệnh mở URL bị chặn nên người dùng tự chụp. Ngày 09/12/2026 đã nhận đủ ba UI, kiểm tra và cập nhật hồ sơ 8/8; không còn ảnh P8 chờ chụp.

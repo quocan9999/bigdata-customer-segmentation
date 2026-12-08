@@ -1,6 +1,6 @@
 # Kế hoạch thực nghiệm và đánh giá
 
-> Trạng thái hiện hành 08/12/2026: người dùng đã nghiệm thu kỹ thuật P8 — AC-11, AC-A2 và toàn bộ các phần AC-A3 sau review độc lập. P1–P7 đã nghiệm thu. Hồ sơ ảnh P8 hiện **5/8**; ba ảnh UI chưa nhận. AC-01 vẫn mở trong tài liệu quản lý, không hiện trên Dashboard. P9 chưa triển khai. Các ghi nhận P7 bên dưới thuộc mốc lịch sử; xem [biên bản P8](P8_REPRODUCIBILITY_BENCHMARK_REPORT.md) và [bàn giao thống nhất](HANDOFF_WORD_PPT.md).
+> Trạng thái hiện hành 09/12/2026: người dùng đã nghiệm thu kỹ thuật P8 — AC-11, AC-A2 và toàn bộ các phần AC-A3 sau review độc lập. P1–P7 đã nghiệm thu. Hồ sơ ảnh P8 đã hoàn tất **8/8**, gồm năm ảnh Terminal và ba ảnh UI nguyên bản đã kiểm tra. AC-01 vẫn mở trong tài liệu quản lý, không hiện trên Dashboard. P9 chưa triển khai. Các ghi nhận P7 bên dưới thuộc mốc lịch sử; xem [biên bản P8](P8_REPRODUCIBILITY_BENCHMARK_REPORT.md) và [bàn giao thống nhất](HANDOFF_WORD_PPT.md).
 
 Trạng thái: ma trận P5 đã chạy thực và được kiểm chứng kỹ thuật; xem [biên bản P5](P5_MODEL_TRAINING_REPORT.md). AC-A2 benchmark chưa chạy, P6/marketing chưa triển khai. Mục tiêu là baseline, cải tiến, phân tích so sánh và giải thích kết quả theo mục II, IV của tài liệu giảng viên.
 

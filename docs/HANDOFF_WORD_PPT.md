@@ -1,6 +1,6 @@
 # Bàn giao dữ liệu đã xác minh cho Word/PPT — sau nghiệm thu kỹ thuật P8
 
-Ngày 08/12/2026: người dùng đồng ý nghiệm thu kỹ thuật **AC-11, AC-A2 và đầy đủ các phần AC-A3** sau review độc lập. P1–P7 đã nghiệm thu. AC-01 vẫn mở, chỉ trong quản lý; P9 chưa triển khai. Hồ sơ screenshot P8 hiện **5/8**; ba ảnh UI còn chờ người dùng chụp. Tài liệu này là nguồn bàn giao thống nhất, không phải Word/PPT chính thức hoặc bộ nộp cuối.
+Ngày 08/12/2026: người dùng đồng ý nghiệm thu kỹ thuật **AC-11, AC-A2 và đầy đủ các phần AC-A3** sau review độc lập. P1–P7 đã nghiệm thu. AC-01 vẫn mở, chỉ trong quản lý; P9 chưa triển khai. Ngày 09/12/2026 đã hoàn tất hồ sơ screenshot P8 **8/8**, gồm năm ảnh Terminal và ba ảnh UI được người dùng xác nhận review đạt yêu cầu. Tài liệu này là nguồn bàn giao thống nhất, không phải Word/PPT chính thức hoặc bộ nộp cuối.
 
 ## 1. Đề tài, nguồn và kiến trúc
 
@@ -134,7 +134,7 @@ Clone code được kiểm tại `de9d8bb854d58167d627cd25c53dfc779541236b`; rec
 | P5 | [Ảnh/manifest](../report/screenshots/P5/), caption theo [biên bản](P5_MODEL_TRAINING_REPORT.md) | [Biểu đồ và giới hạn đã ghi](P5_MODEL_TRAINING_REPORT.md) |
 | P6 | [Ảnh/manifest](../report/screenshots/P6/), caption theo [biên bản](P6_SEGMENT_ANALYSIS_REPORT.md) | [Biểu đồ và giới hạn đã ghi](P6_SEGMENT_ANALYSIS_REPORT.md) |
 | P7 | [Ảnh/manifest](../report/screenshots/P7/), caption theo [biên bản](P7_DASHBOARD_REPORT.md) | [Biểu đồ và giới hạn đã ghi](P7_DASHBOARD_REPORT.md) |
-| P8 | [5 ảnh Terminal/caption](../report/screenshots/P8/README.md), [manifest](../report/screenshots/P8/manifest.json);3 UI chưa nhận | [6 PNG/results/manifest](../report/P8/), caption dưới đây |
+| P8 | [8 ảnh nguyên bản/caption](../report/screenshots/P8/README.md), [manifest](../report/screenshots/P8/manifest.json); đủ 5 Terminal + 3 UI | [6 PNG/results/manifest](../report/P8/), caption dưới đây |
 
 | PNG gốc độ phân giải cao | Caption |
 | --- | --- |
@@ -145,7 +145,7 @@ Clone code được kiểm tại `de9d8bb854d58167d627cd25c53dfc779541236b`; rec
 | [P8_05_MaxIter_Sensitivity.png](../report/P8/P8_05_MaxIter_Sensitivity.png) | P8.5. maxIter30/60/100 cùngpreprocessing P5; actual 30/37/37, silhouette và ARI. Không chứng minh global optimum. |
 | [P8_06_Policy_Sensitivity.png](../report/P8/P8_06_Policy_Sensitivity.png) | P8.6. ARI common ID và sizes xếp theo quy mô trong từng model, không đồng nhất label; dedup/cap là policy riêng, không là bằng chứng lỗi/financial loss. |
 
-Giữ nguyên tỷ lệ ảnh, không dùng ảnh sensitivity từ chat đã giảm độ phân giải. Ba PNG 02/03/04 đã sửa presentation-only; PNG 01/05/06 giữ byte. Bản trước vẫn có trong Git 59255a6 và ZIP gốc. [Screenshot guide](P8_SCREENSHOT_GUIDE.md) ghi 3 URL còn thiếu và checklist 5/8. Ảnh Terminal là replay saved results, không minh chứng một lần chạy mới; status trước nghiệm thu trên ảnh giữ nguyên.
+Giữ nguyên tỷ lệ ảnh, không dùng ảnh sensitivity từ chat đã giảm độ phân giải. Ba PNG 02/03/04 đã sửa presentation-only; PNG 01/05/06 giữ byte. Bản trước vẫn có trong Git 59255a6 và ZIP gốc. [Screenshot guide](P8_SCREENSHOT_GUIDE.md) kiểm kê đủ 8/8 ảnh và ba URL UI đã được chụp. Ảnh Terminal là replay saved results, không minh chứng một lần chạy mới; status trước nghiệm thu trên ảnh giữ nguyên.
 
 ## 9. Demo offline, tái lập và bộ evidence
 
@@ -163,6 +163,6 @@ GitHub [develop](https://github.com/quocan9999/bigdata-customer-segmentation/tre
 
 ## 10. Giới hạn và điểm bàn giao còn mở
 
-Một Worker/DataNode trên một máy; warm OS/HDFS cache, sampled resources, n=3/scale; chưa multi-machine/HA/cold-cache/pandas benchmark. Dữ liệu 2010–2011, tên nhóm tương đối, không dự đoán churn/lợi nhuận/campaign lift. AC-01 chờ giảng viên. Ba ảnh UI P8 cần người dùng chụp; tool điều khiển/lưu ảnh bị lỗi/chặn, không vượt policy.
+Một Worker/DataNode trên một máy; warm OS/HDFS cache, sampled resources, n=3/scale; chưa multi-machine/HA/cold-cache/pandas benchmark. Dữ liệu 2010–2011, tên nhóm tương đối, không dự đoán churn/lợi nhuận/campaign lift. AC-01 chờ giảng viên. Ba ảnh UI P8 đã được người dùng cung cấp và xác nhận review đạt yêu cầu; hồ sơ đủ 8/8. Các lỗi/chặn công cụ trước đó không bị vượt qua, không tạo ảnh thay thế.
 
 Nguồn, số liệu 22 models, profiles/strategies, benchmark/sensitivity, ảnh/caption và README đã sẵn cho P9. Chưa xác nhận tên thành viên/mức đóng góp, chưa tạo Word/PPT/ZIP nộp bài hoặc merge main. Khi P9 được yêu cầu riêng, chỉ dùng kết quả/nguồn có căn cứ, không suy đoán từ log hoặc tự tạo đóng góp/tham khảo.

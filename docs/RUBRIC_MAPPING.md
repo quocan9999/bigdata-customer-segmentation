@@ -1,6 +1,6 @@
 # Đối chiếu rubric chính thức và minh chứng
 
-> Trạng thái hiện hành 08/12/2026: người dùng đã nghiệm thu kỹ thuật P8 — AC-11, AC-A2 và toàn bộ các phần AC-A3 sau review độc lập. P1–P7 đã nghiệm thu. Hồ sơ ảnh P8 hiện **5/8**; ba ảnh UI chưa nhận. AC-01 vẫn mở trong tài liệu quản lý, không hiện trên Dashboard. P9 chưa triển khai. Các ghi nhận P7 bên dưới thuộc mốc lịch sử; xem [biên bản P8](P8_REPRODUCIBILITY_BENCHMARK_REPORT.md) và [bàn giao thống nhất](HANDOFF_WORD_PPT.md).
+> Trạng thái hiện hành 09/12/2026: người dùng đã nghiệm thu kỹ thuật P8 — AC-11, AC-A2 và toàn bộ các phần AC-A3 sau review độc lập. P1–P7 đã nghiệm thu. Hồ sơ ảnh P8 đã hoàn tất **8/8**, gồm năm ảnh Terminal và ba ảnh UI nguyên bản đã kiểm tra. AC-01 vẫn mở trong tài liệu quản lý, không hiện trên Dashboard. P9 chưa triển khai. Các ghi nhận P7 bên dưới thuộc mốc lịch sử; xem [biên bản P8](P8_REPRODUCIBILITY_BENCHMARK_REPORT.md) và [bàn giao thống nhất](HANDOFF_WORD_PPT.md).
 
 Nguồn: [Kế hoạch đồ án môn Nhập môn Big Data](Ke%20hoach%20Do%20an%20mon%20hoc%20Nhap%20mon%20Big%20data_SV%20%281%29.docx), mục III (trang 4), mục II và đề tài 6. Cả hai giai đoạn dùng cùng rubric 10 điểm, 6 tiêu chí. Không tự chia nhỏ điểm hoặc cam kết điểm số.
 
@@ -72,4 +72,4 @@ Bổ sung E06/E08: [7 ảnh Dashboard mới và caption P7.UI.1–7](../report/s
 
 E02–E06 được kiểm lại bằng fresh cluster/namespace, không lấy output lịch sử làm E2E. E07 có measured CSV/JSON/4biểu đồ benchmark, thêm2sensitivity; AC-A3 maxIter30/60/100, dedup5192dòng, P99cap47khách. E08 nhận README/lock/scripts/caption và verified offline bundle, chưa coi Word/PPT/bộ nộp P9 hoàn thành. [Báo cáo P8](P8_REPRODUCIBILITY_BENCHMARK_REPORT.md), [data summary public](../report/P8/results.json). AC-01 vẫn chờ giảng viên.
 
-Người dùng xác nhận nghiệm thu kỹ thuật P8 sau kiểm tra độc lập mã nguồn, ZIP CRC/926 hash và số liệu. E07 dùng ba PNG benchmark đã sửa presentation-only cùng PNG thời gian/sensitivity giữ nguyên; E08 nhận [năm ảnh Terminal/caption](../report/screenshots/P8/README.md), ba ảnh UI còn thiếu. P9 chưa làm.
+Người dùng xác nhận nghiệm thu kỹ thuật P8 sau kiểm tra độc lập mã nguồn, ZIP CRC/926 hash và số liệu. E07 dùng ba PNG benchmark đã sửa presentation-only cùng PNG thời gian/sensitivity giữ nguyên; E08 nhận [tám ảnh Terminal/UI và caption](../report/screenshots/P8/README.md) đã hoàn tất ngày 09/12/2026. P9 chưa làm.
