@@ -1,6 +1,6 @@
 # P7 — Dashboard Phân tích khách hàng
 
-Ngày kiểm chứng: 08/12/2026. Nhánh làm việc: **develop**. Người dùng đã kiểm tra sáu trang bản đầu và yêu cầu cải tiến UI/UX; bản mới đạt kỹ thuật, chờ review giao diện. Được ủy quyền commit/push P7; dừng trước P8/P9.
+Ngày kiểm chứng: 08/12/2026. Nhánh làm việc: **develop**. Người dùng đã kiểm tra trực tiếp cả sáu trang sau cải tiến UI/UX và xác nhận nghiệm thu hoàn tất P7 — AC-10 cả kỹ thuật lẫn giao diện ngày 08/12/2026. Đã nhận và lưu bảy ảnh thủ công nguyên bản; P8/P9 chưa triển khai.
 
 ## 1. Phiên bản và nguồn dữ liệu
 
@@ -64,7 +64,7 @@ Các giá trị UI lấy từ bundle, không hardcode KPI. Không tuyên bố K4
 
 Browser đã thao tác: nhập cận trên1.000 trả2.670khách; ID12346+khoảng77.183,600000 trả1khách; xem chi tiết; IDkhông có trảempty không có CSV; reset khôi phục input/KPI; đổi Native/Chuẩn hóa→Reference nhãn đúng. [CSV tải thật HTTP200](../outputs/p7-ux-20261208T141444/browser_export.csv) khớp byte-for-byte kết quả nguồn lọc, UTF-8 BOM, 170byte, Monetary77183.600000; [đối soát](../outputs/p7-ux-20261208T141444/csv_validation.json).
 
-Tool vẫn bị giới hạn ghi PNG vào worktree đã ghi nhận ở P7 trước. Không đổi đường dẫn hoặc tái tạo payload để vượt giới hạn. Đã xem ảnh inline; **chưa có PNG UX trên đĩa**. Giữ server localhost8501 cho người dùng chụp thủ công.
+Tại lần kiểm chứng UX trước, tool bị giới hạn ghi PNG và chỉ xem được ảnh inline; log/ZIP của mốc đó giữ nguyên. Nay người dùng đã cung cấp **7 PNG chụp thủ công giao diện mới**, được lưu nguyên byte tại [report/screenshots/P7](../report/screenshots/P7/) với [manifest riêng](../report/screenshots/P7/manifest.json). Ảnh bổ sung và xác nhận nghiệm thu mới không thay thế hoặc sửa nội dung ZIP cũ.
 
 ## 6. Dataset approval và AC-01
 
@@ -86,14 +86,34 @@ Mở [localhost:8501](http://localhost:8501). Launcher bind127.0.0.1, hỗ trợ
 
 Python3.11.9; Streamlit1.68.0; Plotly7.2.0; pandas3.1.2; Jinja2 3.1.6. Dependency Spark không đổi. Bộ test dùng requirements-dashboard-dev.txt; chạy `python -X utf8 -m unittest discover -s tests -v` bằng Python trong venv. Không cần Hadoop/Spark chạy khi demo. Cài dependency lần đầu cần mạng. Ctrl+C dừng đúng server.
 
-Chụp thủ công ở1440px+ sau khi trang hoàn tất; cuộn thêm phần dưới, không ép trang dài làm chữ quá nhỏ. Tên dự kiến (chưa phải file đã có): P7_01_Overview.png, P7_02_Data_Quality.png, P7_03_RFM_Analysis.png, P7_04_Model_Evaluation.png, P7_05_Segments_Strategy.png, P7_06_Customer_Lookup.png, P7_07_Empty_Reset_Export.png. Lưu `report/screenshots/P7/`; khi bổ sung ảnh tạo manifest riêng, không thay ZIP cũ.
+Bảy ảnh thực tế đã lưu theo tên người dùng xác nhận tại mục 10, thay cho danh sách tên dự kiến trước đây. Khi đưa vào Word/PPT, giữ tỷ lệ và tách trang/slide cho ảnh dài để đọc được chữ; không cắt, co giãn hoặc ghi đè bản gốc. Ảnh tra cứu thể hiện trạng thái mặc định; minh chứng tương tác empty/reset/CSV nằm trong log kiểm chứng UX trước.
 
 ## 8. Git và giới hạn
 
 Đã kiểm status/branch/worktree/remote/history; local/remote develop chưa tồn tại nên đổi tên nhánh tại worktree hiện tại, không checkout main hoặc viết lại lịch sử. Sau kiểm thử/review staged diff, commit P7 và push bình thường theo ủy quyền. [GitHub develop](https://github.com/quocan9999/bigdata-customer-segmentation/tree/develop); proof HEAD local=remote và SHA commit được lưu trong biên bản bàn giao của run UX. Không force push/merge main/xóa nhánh remote. Không commit raw, ZIP, logs, venv/cache hoặc secrets.
 
-Giữ nguyên toàn bộ minh chứng P1–P7 đầu, nguồn P1–P6 và bundle. AC-10 đạt kỹ thuật, giao diện mới chờ người dùng review. AC-01 mở; P8/P9 chưa triển khai. Giới hạn còn lại: dữ liệu lịch sử, KPI chiến lược chưa đo, chưa đo benchmark/độ nhạy bổ sung; ảnh thủ công mới chờ bổ sung.
+Giữ nguyên toàn bộ minh chứng P1–P7 đầu, nguồn P1–P6 và bundle. AC-10 đã được người dùng nghiệm thu cả kỹ thuật và giao diện; đủ 7 ảnh thủ công. AC-01 mở trong tài liệu quản lý, không hiện trên Dashboard; P8/P9 chưa triển khai. Giới hạn còn lại: dữ liệu lịch sử, KPI chiến lược chưa đo, chưa đo benchmark/độ nhạy bổ sung. Lỗi thẩm mỹ P8-UI-01 được ghi ở mục 10, chưa sửa trong lần bổ sung ảnh.
 
 ## 9. Xác minh bàn giao develop
 
 Commit mã nguồn/UI P7: [`ecb8c70211887bc84aae91bfc4b78d53edb59cdf`](https://github.com/quocan9999/bigdata-customer-segmentation/commit/ecb8c70211887bc84aae91bfc4b78d53edb59cdf). Đã chạy `git push -u origin develop` thành công và đối chiếu remote HEAD bằng local. Cập nhật tài liệu bàn giao được commit riêng; [Git receipt cuối](../outputs/p7-ux-20261208T141444/git_delivery.json) ghi HEAD cuối và xác minh lần cuối. Nhánh develop giữ toàn bộ lịch sử P1–P7, không force/merge main/xóa nhánh remote; main không checkout hoặc thay đổi.
+
+## 10. Ảnh thủ công và nghiệm thu hoàn tất P7
+
+Ngày 08/12/2026, người dùng xác nhận trực tiếp trong chat: đã kiểm tra cả sáu trang sau cải tiến UI/UX, giao diện mới đạt yêu cầu và nghiệm thu hoàn tất **P7 — AC-10**. Đây là xác nhận cả kỹ thuật lẫn giao diện; không còn chờ review P7. AC-01 tiếp tục mở trong tài liệu quản lý, không hiển thị trên Dashboard.
+
+Đủ **7/7 PNG** mở và giải mã được, SHA-256 nguồn/đích trùng khớp, sao chép nguyên byte; không crop/resize/nén lại. [Manifest ảnh](../report/screenshots/P7/manifest.json) ghi tên, nguồn, số byte, chiều rộng/cao, SHA-256 và caption. Thời điểm chụp không được suy từ mtime clipboard. Run/App ID không hiện trên ảnh; liên hệ phiên bản UX `p7-ux-20261208T141444` và bundle P6 `p6-20261208T101115-verified` dựa trên xác nhận người dùng và hồ sơ phiên bản. P7 đọc offline, không có Spark Application ID riêng.
+
+| Hình | Ảnh nguyên bản | Kích thước (px) | Caption Word/PPT |
+| --- | --- | --- | --- |
+| P7.UI.1 | [P7_01_Overview.png](../report/screenshots/P7/P7_01_Overview.png) | 1432 × 1488 | Tổng quan Dashboard mới: bốn KPI khách hàng, giá trị mua, hóa đơn và phân khúc; insight VIP, cơ cấu khách, giá trị mua và bảng bốn nhóm. Giá trị mua lịch sử không phải doanh thu ròng hoặc lợi nhuận. |
+| P7.UI.2 | [P7_02_Data_Quality.png](../report/screenshots/P7/P7_02_Data_Quality.png) | 1432 × 908 | Chất lượng dữ liệu: dòng ban đầu/hợp lệ/bị loại và tỷ lệ giữ lại, luồng xử lý, lý do loại bỏ đầu tiên và thuộc tính thiếu trong nguồn. Mỗi dòng chỉ tính vào lý do loại bỏ đầu tiên. |
+| P7.UI.3 | [P7_03_RFM_Analysis.png](../report/screenshots/P7/P7_03_RFM_Analysis.png) | 1432 × 1196 | Phân tích RFM tại ngày tham chiếu 10/12/2011: KPI trung vị, histogram và boxplot Recency ở thang gốc, bảng thống kê R/F/M. Ảnh thể hiện công tắc log10 tắt; ngoại lệ vẫn được giữ. |
+| P7.UI.4 | [P7_04_Model_Evaluation.png](../report/screenshots/P7/P7_04_Model_Evaluation.png) | 1432 × 1111 | Đánh giá mô hình K-means bốn cụm: KPI mô hình chọn, silhouette Native theo K trong không gian Log1p + chuẩn hóa và cơ cấu cụm baseline/chuẩn hóa/log. Native chỉ so trực tiếp cùng không gian đặc trưng; nhãn cụm giữa các mô hình không đồng nhất. |
+| P7.UI.5 | [P7_05_Segment_Analysis.png](../report/screenshots/P7/P7_05_Segment_Analysis.png) | 1431 × 1666 | Phân khúc khách hàng: bốn thẻ hồ sơ, bộ lọc nhóm, so sánh trung vị Recency và scatter Recency–Monetary cho toàn bộ khách. Trục log10 chỉ đổi cách hiển thị, không đổi dữ liệu hoặc huấn luyện lại. |
+| P7.UI.6 | [P7_06_Marketing_Strategy.png](../report/screenshots/P7/P7_06_Marketing_Strategy.png) | 1195 × 1003 | Phần Chiến lược chăm sóc trong trang Phân khúc khách hàng, gồm hành động và KPI đề xuất cho bốn nhóm. KPI chưa đo, dữ liệu không xác nhận churn. Ảnh giữ nguyên lỗi nhãn lặp “KPI đề xuất: Đề xuất:” để theo dõi sửa tại P8; đây không phải trang Dashboard thứ bảy. |
+| P7.UI.7 | [P7_07_Customer_Lookup.png](../report/screenshots/P7/P7_07_Customer_Lookup.png) | 1432 × 1149 | Tra cứu khách hàng ở trạng thái mặc định: bộ lọc, KPI tổng, bảng khách thực tế, nút tải CSV và bộ chọn chi tiết. Ảnh chưa chọn một khách cụ thể; không dùng ảnh tĩnh này để chứng minh thao tác empty/reset/tải CSV đã chạy. |
+
+**P8-UI-01 — lỗi thẩm mỹ nhỏ, hoãn tới P8:** nhãn “KPI đề xuất: Đề xuất:” lặp tiền tố trong phần Chiến lược chăm sóc (ảnh P7.UI.6). Khi triển khai P8, chỉ sửa lớp hiển thị để còn một tiền tố, kiểm tra bốn nhóm; giữ nguyên KPI/CSV/bundle P6 và ảnh gốc. Không cần thiết kế lại Dashboard. Chưa thực hiện thay đổi này; P8/P9 chưa triển khai.
+
+Ảnh là minh chứng bổ sung ngoài ZIP cũ. Các kết quả kiểm thử ở mục 4–5 thuộc thực nghiệm đã lưu, không chạy lại Spark, mô hình hoặc regression trong lượt bổ sung ảnh. Bổ sung ảnh/tài liệu này chưa commit/push; các commit/push ở mục 9 là lịch sử bàn giao trước đó.
